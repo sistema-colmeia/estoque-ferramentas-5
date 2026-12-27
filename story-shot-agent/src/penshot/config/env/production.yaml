@@ -1,0 +1,90 @@
+# Script-to-Shot AI Agent - 生产环境配置
+# 仅在 PENSHOT_APP__ENVIRONMENT=production 时叠加到 settings.yaml 之上。
+# 本文件只能出现 Settings 模型已声明的键，契约测试会校验两侧一致。
+# 地址/模型名等覆盖请用 PENSHOT_* 环境变量；${VAR} 展开只对 api_key 生效。
+
+app:
+  environment: "production"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+  cors_origins:
+    - "https://your-domain.com"
+    - "https://api.your-domain.com"
+
+#################### LLM配置 #####################
+llm:
+  default:
+    base_url: "https://api.openai.com/v1"
+    api_key: "${LLM_API_KEY}"
+    model_name: "gpt-4o"
+    timeout: 60
+    max_tokens: 2000
+    max_retries: 3
+
+  fallback:
+    base_url: "https://api.deepseek.com"
+    api_key: "${LLM_FALLBACK_API_KEY}"
+    model_name: "deepseek-chat"
+    timeout: 60
+    max_tokens: 2000
+    max_retries: 3
+
+#################### 嵌入模型配置 #####################
+embed:
+  default:
+    base_url: "https://api.openai.com/v1"
+    api_key: "${EMBEDDING_API_KEY}"
+    model_name: "text-embedding-3-small"
+    device: "cpu"
+    dimensions: 1536
+    timeout: 60
+    max_retries: 3
+
+  fallback:
+    base_url: ""
+    api_key: "${EMBEDDING_FALLBACK_API_KEY}"
+    model_name: "BAAI/bge-small-zh-v1.5"
+    device: "cpu"
+    timeout: 60
+    max_retries: 3
+
+#################### 分镜配置 #####################
+storyboard:
+  generation:
+    max_duration_deviation: 0.5
+    max_retries: 2
+    default_style: "realistic"
+    supported_styles:
+      - "realistic"
+      - "cinematic"
+      - "documentary"
+
+  structure:
+    max_shots: 100
+
+  output:
+    format: "json"
+
+#################### 路径配置 #####################
+paths:
+  data:
+    input: "/data/script-to-shot/input"
+    output: "/data/script-to-shot/output"
+    memory: "/data/script-to-shot/memory"
+    knowledge: "/data/script-to-shot/knowledge"
+    cache: "/data/script-to-shot/cache"
+
+  logs:
+    base: "/var/log/script-to-shot"
+    app: "/var/log/script-to-shot/app"
+    api: "/var/log/script-to-shot/api"
+    errors: "/var/log/script-to-shot/errors"
+
+  temp:
+    base: "/tmp/script-to-shot"
+    uploads: "/tmp/script-to-shot/uploads"
+    processed: "/tmp/script-to-shot/processed"

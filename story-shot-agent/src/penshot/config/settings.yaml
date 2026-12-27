@@ -1,0 +1,176 @@
+# 应用程序配置文件，包含API、LLM、嵌入模型、分镜生成等各项配置。
+# 此配置只是默认值，系统优先使用环境变量或命令行参数。
+app:
+  name: "Script-to-Shot AI Agent"
+  description: "脚本转分镜AI助手"
+  environment: "development"
+  language: "zh"
+
+api:
+  host: "127.0.0.1"
+  port: 8000
+  workers: 1
+  reload: true
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:8000"
+  api_prefix: "/api"
+  docs_url: "/docs"
+
+#################### LLM配置 #####################
+llm:
+  default:
+    base_url: "https://api.openai.com/v1"
+    api_key: ""
+    model_name: "gpt-4o"
+    timeout: 300
+    response_format: "json_object"
+    temperature: 0.1
+    max_tokens: 5000
+    max_retries: 2
+    retry_delay: 1
+    # 是否开启思考模式（Qwen3 等模型有效）；关闭可避免思考内容占满 max_tokens 导致 JSON 被截断
+    enable_thinking: false
+
+  # 备用llm模型配置
+  fallback:
+    base_url: "http://localhost:11434"
+    api_key: ""
+    model_name: "qwen3:8b"
+    response_format: "json_object"
+    timeout: 500
+    temperature: 0.1
+    max_tokens: 5000
+    max_retries: 2
+    retry_delay: 1
+
+#################### 嵌入模型配置 #####################
+embed:
+  default:
+    base_url: "https://api.openai.com/v1"
+    api_key: ""
+    model_name: "text-embedding-3-small"
+    device: "gpu"
+    normalize_embeddings: true
+    dimensions: 1536
+    timeout: 300
+    max_retries: 2
+
+  # 备用嵌入模型配置
+  fallback:
+    base_url: "http://localhost:11434"
+    api_key: ""
+    model_name: "qllama/bge-small-zh-v1.5"
+    device: "gpu"
+    timeout: 500
+    max_retries: 2
+
+#################### 文生图配置（M0.4.2 角色资产锚点） #####################
+# 仅用于生成静态资产（角色三视图/道具静帧/场景锚点），不涉及任何视频生成。
+image:
+  default:
+    provider: "flux"
+    base_url: ""
+    api_key: ""
+    model_name: "flux-1.1-pro"
+    size: "1024x1024"
+    timeout: 120
+    max_retries: 2
+    output_dir: ""
+    enabled: false
+
+#################### 模型路由配置（M0.4.3） #####################
+# 按规则为每个片段选择目标视频模型与生成模式，规则按 priority 从大到小匹配。
+routing:
+  enabled: true
+  default_model: "kling_3"
+  rules:
+    - name: "critical_text"
+      priority: 100
+      conditions:
+        has_critical_text: true
+      model: "kling_3"
+      mode: "image_to_video"
+    - name: "high_consistency"
+      priority: 90
+      conditions:
+        character_consistency_need: "high"
+      model: "kling_3"
+      mode: "image_to_video"
+    - name: "complex_motion"
+      priority: 80
+      conditions:
+        motion_complexity: "high"
+      model: "sora_2"
+      mode: "text_to_video"
+    - name: "anime_style"
+      priority: 70
+      conditions:
+        style_bias: "anime"
+      model: "kling_3"
+      mode: "text_to_video"
+    - name: "cinematic_long_take"
+      priority: 60
+      conditions:
+        style_bias: "cinematic"
+        min_duration: 8.0
+      model: "runway_gen4"
+      mode: "text_to_video"
+
+#################### 分镜配置 #####################
+storyboard:
+  generation:
+    default_duration_per_shot: 5
+    max_duration_deviation: 0.5
+    max_retries: 2
+    default_style: "realistic"
+    supported_styles:
+      - "realistic"
+      - "anime"
+      - "cinematic"
+      - "cartoon"
+      - "fantasy"
+      - "sci-fi"
+      - "documentary"
+
+  structure:
+    min_shots: 1
+    max_shots: 50
+    default_scenes_per_shot: 1
+    enable_transitions: true
+    include_dialogue: true
+    include_camera_angles: true
+
+  output:
+    format: "json"
+    include_timestamps: true
+    include_visual_descriptions: true
+    include_character_list: true
+    include_location_list: true
+    include_shot_duration: true
+
+#################### 路径配置 #####################
+paths:
+  data:
+    input: "./data/input"
+    output: "./data/output"
+    memory: "./data/memory"
+    knowledge: "./data/knowledge"
+    cache: "./data/cache"
+
+  logs:
+    base: "./logs"
+    app: "./logs/app"
+    api: "./logs/api"
+    errors: "./logs/errors"
+
+  temp:
+    base: "./tmp"
+    uploads: "./tmp/uploads"
+    processed: "./tmp/processed"
+
+#################### 未建模配置 #####################
+# 缓存、并发处理、上传、监控、功能开关等段落已移除：它们此前没有任何模型
+# 接收（extra=ignore 静默丢弃），改了也不生效。新增配置请先在
+# config_models.py 建模型，再回到本文件补键，契约测试会校验两侧一致。

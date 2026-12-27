@@ -1,0 +1,11 @@
+# 开发环境配置文件
+app:
+  environment: "development"
+
+api:
+  reload: true
+
+llm:
+  default:
+    model_name: "gpt-4o-mini"
+    max_tokens: 8000
