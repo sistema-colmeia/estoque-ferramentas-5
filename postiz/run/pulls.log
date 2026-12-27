@@ -1,0 +1,4560 @@
+20:38:46 CADEIA_INICIO
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/17-alpine": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+9e1bad0720cc: Pulling fs layer
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Verifying Checksum
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Download complete
+f2de117a268f: Pull complete
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Retrying in 10 seconds
+91a38d14e48c: Retrying in 9 seconds
+91a38d14e48c: Retrying in 8 seconds
+91a38d14e48c: Retrying in 7 seconds
+91a38d14e48c: Retrying in 6 seconds
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Download complete
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Download complete
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+9e1bad0720cc: Waiting
+171522d3f39a: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+f2de117a268f: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Verifying Checksum
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Verifying Checksum
+f2de117a268f: Download complete
+f2de117a268f: Pull complete
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Verifying Checksum
+91a38d14e48c: Download complete
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:fe535386b763e09dd0b7c445ced9fc912a928a6d04a9c8e056f1a70d497850f1": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+91a38d14e48c: Waiting
+f2de117a268f: Waiting
+24ffd0f373df: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Verifying Checksum
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Download complete
+f2de117a268f: Pull complete
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Download complete
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Download complete
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Download complete
+f2de117a268f: Pull complete
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Retrying in 10 seconds
+91a38d14e48c: Retrying in 9 seconds
+91a38d14e48c: Retrying in 8 seconds
+91a38d14e48c: Retrying in 7 seconds
+91a38d14e48c: Retrying in 6 seconds
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Verifying Checksum
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Download complete
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+171522d3f39a: Waiting
+3df561f1dda2: Waiting
+9e1bad0720cc: Waiting
+6ebf3eb55fed: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+fe535386b763: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+6ebf3eb55fed: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+3df561f1dda2: Waiting
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+f2de117a268f: Waiting
+171522d3f39a: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/17-alpine": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+24ffd0f373df: Waiting
+3df561f1dda2: Waiting
+fe535386b763: Waiting
+6ebf3eb55fed: Waiting
+9e1bad0720cc: Waiting
+171522d3f39a: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+f2de117a268f: Waiting
+6ebf3eb55fed: Pulling fs layer
+91a38d14e48c: Waiting
+171522d3f39a: Pulling fs layer
+24ffd0f373df: Waiting
+9e1bad0720cc: Pulling fs layer
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/17-alpine": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Downloading
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Verifying Checksum
+f2de117a268f: Download complete
+f2de117a268f: Pull complete
+91a38d14e48c: Verifying Checksum
+91a38d14e48c: Download complete
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Download complete
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+171522d3f39a: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+6ebf3eb55fed: Waiting
+fe535386b763: Waiting
+171522d3f39a: Waiting
+3df561f1dda2: Waiting
+9e1bad0720cc: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+f2de117a268f: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unexpected EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+171522d3f39a: Waiting
+fe535386b763: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Retrying in 20 seconds
+916b0eb93fde: Retrying in 19 seconds
+916b0eb93fde: Retrying in 18 seconds
+916b0eb93fde: Retrying in 17 seconds
+916b0eb93fde: Retrying in 16 seconds
+916b0eb93fde: Retrying in 15 seconds
+916b0eb93fde: Retrying in 14 seconds
+916b0eb93fde: Retrying in 13 seconds
+916b0eb93fde: Retrying in 12 seconds
+916b0eb93fde: Retrying in 11 seconds
+916b0eb93fde: Retrying in 10 seconds
+916b0eb93fde: Retrying in 9 seconds
+916b0eb93fde: Retrying in 8 seconds
+916b0eb93fde: Retrying in 7 seconds
+916b0eb93fde: Retrying in 6 seconds
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+unknown blob
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/17-alpine": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+17-alpine: Pulling from library/postgres
+916b0eb93fde: Pulling fs layer
+f2de117a268f: Pulling fs layer
+91a38d14e48c: Pulling fs layer
+24ffd0f373df: Pulling fs layer
+fe535386b763: Pulling fs layer
+3df561f1dda2: Pulling fs layer
+6ebf3eb55fed: Pulling fs layer
+171522d3f39a: Pulling fs layer
+9e1bad0720cc: Pulling fs layer
+f2de117a268f: Waiting
+91a38d14e48c: Waiting
+24ffd0f373df: Waiting
+fe535386b763: Waiting
+3df561f1dda2: Waiting
+6ebf3eb55fed: Waiting
+171522d3f39a: Waiting
+9e1bad0720cc: Waiting
+916b0eb93fde: Retrying in 5 seconds
+916b0eb93fde: Retrying in 4 seconds
+916b0eb93fde: Retrying in 3 seconds
+916b0eb93fde: Retrying in 2 seconds
+916b0eb93fde: Retrying in 1 second
+916b0eb93fde: Verifying Checksum
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+f2de117a268f: Pull complete
+91a38d14e48c: Retrying in 5 seconds
+91a38d14e48c: Retrying in 4 seconds
+91a38d14e48c: Retrying in 3 seconds
+91a38d14e48c: Retrying in 2 seconds
+91a38d14e48c: Retrying in 1 second
+91a38d14e48c: Verifying Checksum
+91a38d14e48c: Download complete
+91a38d14e48c: Pull complete
+24ffd0f373df: Verifying Checksum
+24ffd0f373df: Download complete
+24ffd0f373df: Pull complete
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Retrying in 20 seconds
+fe535386b763: Retrying in 19 seconds
+fe535386b763: Retrying in 18 seconds
+fe535386b763: Retrying in 17 seconds
+fe535386b763: Retrying in 16 seconds
+fe535386b763: Retrying in 15 seconds
+fe535386b763: Retrying in 14 seconds
+fe535386b763: Retrying in 13 seconds
+fe535386b763: Retrying in 12 seconds
+fe535386b763: Retrying in 11 seconds
+fe535386b763: Retrying in 10 seconds
+fe535386b763: Retrying in 9 seconds
+fe535386b763: Retrying in 8 seconds
+fe535386b763: Retrying in 7 seconds
+fe535386b763: Retrying in 6 seconds
+fe535386b763: Retrying in 5 seconds
+fe535386b763: Retrying in 4 seconds
+fe535386b763: Retrying in 3 seconds
+fe535386b763: Retrying in 2 seconds
+fe535386b763: Retrying in 1 second
+fe535386b763: Verifying Checksum
+fe535386b763: Download complete
+3df561f1dda2: Verifying Checksum
+3df561f1dda2: Download complete
+6ebf3eb55fed: Verifying Checksum
+6ebf3eb55fed: Download complete
+fe535386b763: Pull complete
+3df561f1dda2: Pull complete
+6ebf3eb55fed: Pull complete
+171522d3f39a: Verifying Checksum
+171522d3f39a: Download complete
+171522d3f39a: Pull complete
+9e1bad0720cc: Verifying Checksum
+9e1bad0720cc: Download complete
+9e1bad0720cc: Pull complete
+Digest: sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+Status: Downloaded newer image for mirror.gcr.io/library/postgres:17-alpine
+mirror.gcr.io/library/postgres:17-alpine
+21:19:30 PULL_OK mirror.gcr.io/library/postgres:17-alpine (tentativa 31)
+21:19:30 TAG_OK mirror.gcr.io/library/postgres:17-alpine -> postgres:17-alpine
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/redis/manifests/7.2": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fredis%3Apull": EOF
+7.2: Pulling from library/redis
+b1dd3d113aab: Pulling fs layer
+954661aa5fc7: Pulling fs layer
+c461a4d48eae: Pulling fs layer
+2904e9f31483: Pulling fs layer
+6a2cc15ef4e8: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+8847c7c42873: Pulling fs layer
+954661aa5fc7: Waiting
+c461a4d48eae: Waiting
+2904e9f31483: Waiting
+6a2cc15ef4e8: Waiting
+4f4fb700ef54: Waiting
+8847c7c42873: Waiting
+b1dd3d113aab: Retrying in 5 seconds
+b1dd3d113aab: Retrying in 4 seconds
+b1dd3d113aab: Retrying in 3 seconds
+b1dd3d113aab: Retrying in 2 seconds
+b1dd3d113aab: Retrying in 1 second
+b1dd3d113aab: Retrying in 10 seconds
+b1dd3d113aab: Retrying in 9 seconds
+b1dd3d113aab: Retrying in 8 seconds
+b1dd3d113aab: Retrying in 7 seconds
+b1dd3d113aab: Retrying in 6 seconds
+b1dd3d113aab: Retrying in 5 seconds
+b1dd3d113aab: Retrying in 4 seconds
+b1dd3d113aab: Retrying in 3 seconds
+b1dd3d113aab: Retrying in 2 seconds
+b1dd3d113aab: Retrying in 1 second
+b1dd3d113aab: Retrying in 15 seconds
+b1dd3d113aab: Retrying in 14 seconds
+b1dd3d113aab: Retrying in 13 seconds
+b1dd3d113aab: Retrying in 12 seconds
+b1dd3d113aab: Retrying in 11 seconds
+b1dd3d113aab: Retrying in 10 seconds
+b1dd3d113aab: Retrying in 9 seconds
+b1dd3d113aab: Retrying in 8 seconds
+b1dd3d113aab: Retrying in 7 seconds
+b1dd3d113aab: Retrying in 6 seconds
+b1dd3d113aab: Retrying in 5 seconds
+b1dd3d113aab: Retrying in 4 seconds
+b1dd3d113aab: Retrying in 3 seconds
+b1dd3d113aab: Retrying in 2 seconds
+b1dd3d113aab: Retrying in 1 second
+b1dd3d113aab: Verifying Checksum
+b1dd3d113aab: Download complete
+b1dd3d113aab: Pull complete
+954661aa5fc7: Verifying Checksum
+954661aa5fc7: Download complete
+954661aa5fc7: Pull complete
+c461a4d48eae: Verifying Checksum
+c461a4d48eae: Download complete
+c461a4d48eae: Pull complete
+2904e9f31483: Retrying in 5 seconds
+2904e9f31483: Retrying in 4 seconds
+2904e9f31483: Retrying in 3 seconds
+2904e9f31483: Retrying in 2 seconds
+2904e9f31483: Retrying in 1 second
+2904e9f31483: Retrying in 10 seconds
+2904e9f31483: Retrying in 9 seconds
+2904e9f31483: Retrying in 8 seconds
+2904e9f31483: Retrying in 7 seconds
+2904e9f31483: Retrying in 6 seconds
+2904e9f31483: Retrying in 5 seconds
+2904e9f31483: Retrying in 4 seconds
+2904e9f31483: Retrying in 3 seconds
+2904e9f31483: Retrying in 2 seconds
+2904e9f31483: Retrying in 1 second
+2904e9f31483: Retrying in 15 seconds
+2904e9f31483: Retrying in 14 seconds
+2904e9f31483: Retrying in 13 seconds
+2904e9f31483: Retrying in 12 seconds
+2904e9f31483: Retrying in 11 seconds
+2904e9f31483: Retrying in 10 seconds
+2904e9f31483: Retrying in 9 seconds
+2904e9f31483: Retrying in 8 seconds
+2904e9f31483: Retrying in 7 seconds
+2904e9f31483: Retrying in 6 seconds
+2904e9f31483: Retrying in 5 seconds
+2904e9f31483: Retrying in 4 seconds
+2904e9f31483: Retrying in 3 seconds
+2904e9f31483: Retrying in 2 seconds
+2904e9f31483: Retrying in 1 second
+2904e9f31483: Verifying Checksum
+2904e9f31483: Download complete
+2904e9f31483: Pull complete
+6a2cc15ef4e8: Verifying Checksum
+6a2cc15ef4e8: Download complete
+6a2cc15ef4e8: Pull complete
+4f4fb700ef54: Downloading
+4f4fb700ef54: Retrying in 5 seconds
+4f4fb700ef54: Retrying in 4 seconds
+4f4fb700ef54: Retrying in 3 seconds
+4f4fb700ef54: Retrying in 2 seconds
+4f4fb700ef54: Retrying in 1 second
+4f4fb700ef54: Download complete
+4f4fb700ef54: Pull complete
+8847c7c42873: Verifying Checksum
+8847c7c42873: Download complete
+8847c7c42873: Pull complete
+Digest: sha256:8ee762cfc4d740ebe5f1371b108487a129cf5fd68b40156d183fc17f0ae512dc
+Status: Downloaded newer image for mirror.gcr.io/library/redis:7.2
+mirror.gcr.io/library/redis:7.2
+21:22:02 PULL_OK mirror.gcr.io/library/redis:7.2 (tentativa 2)
+21:22:02 TAG_OK mirror.gcr.io/library/redis:7.2 -> redis:7.2
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+error pulling image configuration: download failed after attempts=6: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+46e4f78fd254: Waiting
+91d82016f303: Pulling fs layer
+111f378001d9: Waiting
+cfa3776983f1: Pulling fs layer
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+34ff39ac908b: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+91d82016f303: Waiting
+e91b6b814ba6: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+1be8baae3c53: Waiting
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+91d82016f303: Pulling fs layer
+111f378001d9: Waiting
+cfa3776983f1: Pulling fs layer
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+9be9d0609035: Pulling fs layer
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Download complete
+40748add9f4f: Pull complete
+1be8baae3c53: Download complete
+1be8baae3c53: Pull complete
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 15 seconds
+e91b6b814ba6: Retrying in 14 seconds
+e91b6b814ba6: Retrying in 13 seconds
+e91b6b814ba6: Retrying in 12 seconds
+e91b6b814ba6: Retrying in 11 seconds
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 20 seconds
+e91b6b814ba6: Retrying in 19 seconds
+e91b6b814ba6: Retrying in 18 seconds
+e91b6b814ba6: Retrying in 17 seconds
+e91b6b814ba6: Retrying in 16 seconds
+e91b6b814ba6: Retrying in 15 seconds
+e91b6b814ba6: Retrying in 14 seconds
+e91b6b814ba6: Retrying in 13 seconds
+e91b6b814ba6: Retrying in 12 seconds
+e91b6b814ba6: Retrying in 11 seconds
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:e91b6b814ba6c46c7c62c5e640fa01db6069eedadfc34f171542191ce2e78eea": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+91d82016f303: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+cfa3776983f1: Waiting
+9be9d0609035: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+c362828e9ca3: Waiting
+91d82016f303: Waiting
+9be9d0609035: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Download complete
+40748add9f4f: Pull complete
+1be8baae3c53: Verifying Checksum
+1be8baae3c53: Download complete
+1be8baae3c53: Pull complete
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 15 seconds
+e91b6b814ba6: Retrying in 14 seconds
+e91b6b814ba6: Retrying in 13 seconds
+e91b6b814ba6: Retrying in 12 seconds
+e91b6b814ba6: Retrying in 11 seconds
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+e91b6b814ba6: Retrying in 20 seconds
+e91b6b814ba6: Retrying in 19 seconds
+e91b6b814ba6: Retrying in 18 seconds
+e91b6b814ba6: Retrying in 17 seconds
+e91b6b814ba6: Retrying in 16 seconds
+e91b6b814ba6: Retrying in 15 seconds
+e91b6b814ba6: Retrying in 14 seconds
+e91b6b814ba6: Retrying in 13 seconds
+e91b6b814ba6: Retrying in 12 seconds
+e91b6b814ba6: Retrying in 11 seconds
+e91b6b814ba6: Retrying in 10 seconds
+e91b6b814ba6: Retrying in 9 seconds
+e91b6b814ba6: Retrying in 8 seconds
+e91b6b814ba6: Retrying in 7 seconds
+e91b6b814ba6: Retrying in 6 seconds
+e91b6b814ba6: Retrying in 5 seconds
+e91b6b814ba6: Retrying in 4 seconds
+e91b6b814ba6: Retrying in 3 seconds
+e91b6b814ba6: Retrying in 2 seconds
+e91b6b814ba6: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+46e4f78fd254: Waiting
+cc2ed79b34db: Pulling fs layer
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+34ff39ac908b: Pulling fs layer
+9be9d0609035: Waiting
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+Get "https://mirror.gcr.io/v2/library/postgres/manifests/sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+error pulling image configuration: download failed after attempts=6: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+Get "https://mirror.gcr.io/v2/library/postgres/manifests/sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+error pulling image configuration: download failed after attempts=6: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+e91b6b814ba6: Waiting
+3b9319a24e33: Pulling fs layer
+46e4f78fd254: Waiting
+cc2ed79b34db: Pulling fs layer
+111f378001d9: Waiting
+34ff39ac908b: Pulling fs layer
+c362828e9ca3: Waiting
+91d82016f303: Pulling fs layer
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cfa3776983f1: Pulling fs layer
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+e91b6b814ba6: Waiting
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+c362828e9ca3: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+9be9d0609035: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+error pulling image configuration: download failed after attempts=6: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+c362828e9ca3: Waiting
+111f378001d9: Waiting
+9be9d0609035: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+16: Pulling from library/postgres
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+46e4f78fd254: Waiting
+1be8baae3c53: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+111f378001d9: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+e91b6b814ba6: Waiting
+91d82016f303: Waiting
+c362828e9ca3: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+34ff39ac908b: Waiting
+72bd85048465: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+3b9319a24e33: Waiting
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+cc2ed79b34db: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+1be8baae3c53: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+unexpected EOF
+16: Pulling from library/postgres
+40748add9f4f: Pulling fs layer
+1be8baae3c53: Pulling fs layer
+e91b6b814ba6: Pulling fs layer
+46e4f78fd254: Pulling fs layer
+111f378001d9: Pulling fs layer
+c362828e9ca3: Pulling fs layer
+9be9d0609035: Pulling fs layer
+72bd85048465: Pulling fs layer
+3b9319a24e33: Pulling fs layer
+cc2ed79b34db: Pulling fs layer
+34ff39ac908b: Pulling fs layer
+91d82016f303: Pulling fs layer
+cfa3776983f1: Pulling fs layer
+1be8baae3c53: Waiting
+e91b6b814ba6: Waiting
+46e4f78fd254: Waiting
+111f378001d9: Waiting
+c362828e9ca3: Waiting
+9be9d0609035: Waiting
+72bd85048465: Waiting
+3b9319a24e33: Waiting
+cc2ed79b34db: Waiting
+34ff39ac908b: Waiting
+91d82016f303: Waiting
+cfa3776983f1: Waiting
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+40748add9f4f: Retrying in 20 seconds
+40748add9f4f: Retrying in 19 seconds
+40748add9f4f: Retrying in 18 seconds
+40748add9f4f: Retrying in 17 seconds
+40748add9f4f: Retrying in 16 seconds
+40748add9f4f: Retrying in 15 seconds
+40748add9f4f: Retrying in 14 seconds
+40748add9f4f: Retrying in 13 seconds
+40748add9f4f: Retrying in 12 seconds
+40748add9f4f: Retrying in 11 seconds
+40748add9f4f: Retrying in 10 seconds
+40748add9f4f: Retrying in 9 seconds
+40748add9f4f: Retrying in 8 seconds
+40748add9f4f: Retrying in 7 seconds
+40748add9f4f: Retrying in 6 seconds
+40748add9f4f: Retrying in 5 seconds
+40748add9f4f: Retrying in 4 seconds
+40748add9f4f: Retrying in 3 seconds
+40748add9f4f: Retrying in 2 seconds
+40748add9f4f: Retrying in 1 second
+Get "https://mirror.gcr.io/v2/library/postgres/blobs/sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF
+Error response from daemon: unexpected EOF
+Error response from daemon: Head "https://mirror.gcr.io/v2/library/postgres/manifests/16": Get "https://mirror.gcr.io/v2/token?scope=repository%3Alibrary%2Fpostgres%3Apull": EOF
+Error response from daemon: Get "https://mirror.gcr.io/v2/": EOF

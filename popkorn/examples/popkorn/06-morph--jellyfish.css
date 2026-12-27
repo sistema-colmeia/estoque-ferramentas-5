@@ -1,0 +1,795 @@
+/* Author: AI Generated (Opus 5.5) */
+/* Morph: a jellyfish rockets up from the deep, breaks the surface and blooms into a
+   hot-air balloon, rides the evening wind, then gutters out and plunges back, folding
+   into a jellyfish as it hits the water. Bell ↔ envelope, canals ↔ seams, tentacles ↔
+   ropes, oral arms ↔ basket, gonads ↔ flame. A `d` morph needs the same command sequence
+   in every keyframe; a gradient morph needs the same type and stop count. */
+
+:root {
+  width: 800px;
+  height: 600px;
+  duration: 12s;
+}
+
+/* Body clock: pulses at 4/12/20%, bloom 27–38%, collapse 64–76%, pulse at 90%.
+   The linear() springs overshoot, and the overshoot extrapolates the path */
+@keyframes bell-shape {
+  0%, 9%, 17%, 76%, 86%, 96%, 100% { d: "M 262 286 C 256 190 318 142 402 142 C 486 142 546 190 540 284 C 536 312 512 320 494 300 C 478 324 446 326 432 304 C 416 326 386 326 370 304 C 356 326 326 322 308 302 C 290 320 266 314 262 286 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  4%, 12%, 20%, 81%, 90% { d: "M 292 290 C 284 184 330 124 402 124 C 474 124 520 184 512 288 C 510 312 494 318 480 302 C 468 322 444 326 432 306 C 416 326 388 326 372 306 C 360 326 338 320 324 302 C 310 318 294 312 292 290 Z"; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  27% { d: "M 292 290 C 284 184 330 124 402 124 C 474 124 520 184 512 288 C 510 312 494 318 480 302 C 468 322 444 326 432 306 C 416 326 388 326 372 306 C 360 326 338 320 324 302 C 310 318 294 312 292 290 Z"; animation-timing-function: linear(0, 0.03 10%, 0.16 20%, 0.5 34%, 0.92 48%, 1.1 58%, 1.12 64%, 1.04 74%, 0.98 84%, 1.005 93%, 1); }
+  38% { d: "M 256 192 C 256 112 322 62 402 62 C 482 62 548 112 548 192 C 548 268 488 318 438 352 C 432 358 428 366 425 374 C 412 378 392 378 379 374 C 376 366 372 358 366 352 C 316 318 256 268 256 192 Z"; }
+  64% { d: "M 256 192 C 256 112 322 62 402 62 C 482 62 548 112 548 192 C 548 268 488 318 438 352 C 432 358 428 366 425 374 C 412 378 392 378 379 374 C 376 366 372 358 366 352 C 316 318 256 268 256 192 Z"; animation-timing-function: linear(0, 0.06 14%, 0.3 30%, 0.8 46%, 1.12 58%, 1.15 64%, 1.04 76%, 0.98 87%, 1); }
+}
+
+/* Gores and seams are meridians: the outline's right side scaled about the centre line,
+   so every in-between stays inside the body */
+@keyframes red-shape {
+  0%, 9%, 17%, 76%, 86%, 96%, 100% { d: "M 402 142 C 385.6 142 373.9 190 375.1 284 C 375.3 290 375.7 295 376.3 299 C 376.7 302 377 304 377.4 305 L 426.6 305 C 427 304 427.4 302 427.7 299 C 428.3 295 428.7 290 428.9 284 C 430.1 190 418.4 142 402 142 Z M 402 142 C 448.7 142 482.1 190 478.7 284 C 478.2 290 477.1 295 475.4 299 C 474.3 302 473.2 304 472.1 305 L 506.7 305 C 508.4 304 510 302 511.7 299 C 514.2 295 515.8 290 516.7 284 C 521.7 190 471.8 142 402 142 Z M 402 142 C 332.2 142 282.3 190 287.3 284 C 288.2 290 289.8 295 292.3 299 C 294 302 295.6 304 297.3 305 L 331.9 305 C 330.8 304 329.7 302 328.6 299 C 326.9 295 325.8 290 325.3 284 C 321.9 190 355.3 142 402 142 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  4%, 12%, 20%, 81%, 90% { d: "M 402 124 C 388 124 379 184 380.6 288 C 380.7 294 381.1 298 381.7 302 C 382.1 304 382.5 306 382.9 307 L 421.1 307 C 421.5 306 421.9 304 422.3 302 C 422.9 298 423.3 294 423.5 288 C 425 184 416 124 402 124 Z M 402 124 C 442 124 467.6 184 463.2 288 C 462.6 294 461.5 298 459.8 302 C 458.7 304 457.6 306 456.5 307 L 483.4 307 C 485.1 306 486.8 304 488.4 302 C 490.9 298 492.6 294 493.4 288 C 500.1 184 461.8 124 402 124 Z M 402 124 C 342.2 124 303.9 184 310.6 288 C 311.4 294 313.1 298 315.6 302 C 317.2 304 318.9 306 320.6 307 L 347.5 307 C 346.4 306 345.3 304 344.2 302 C 342.5 298 341.4 294 340.8 288 C 336.4 184 362 124 402 124 Z"; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  27% { d: "M 402 124 C 388 124 379 184 380.6 288 C 380.7 294 381.1 298 381.7 302 C 382.1 304 382.5 306 382.9 307 L 421.1 307 C 421.5 306 421.9 304 422.3 302 C 422.9 298 423.3 294 423.5 288 C 425 184 416 124 402 124 Z M 402 124 C 442 124 467.6 184 463.2 288 C 462.6 294 461.5 298 459.8 302 C 458.7 304 457.6 306 456.5 307 L 483.4 307 C 485.1 306 486.8 304 488.4 302 C 490.9 298 492.6 294 493.4 288 C 500.1 184 461.8 124 402 124 Z M 402 124 C 342.2 124 303.9 184 310.6 288 C 311.4 294 313.1 298 315.6 302 C 317.2 304 318.9 306 320.6 307 L 347.5 307 C 346.4 306 345.3 304 344.2 302 C 342.5 298 341.4 294 340.8 288 C 336.4 184 362 124 402 124 Z"; animation-timing-function: linear(0, 0.03 10%, 0.16 20%, 0.5 34%, 0.92 48%, 1.1 58%, 1.12 64%, 1.04 74%, 0.98 84%, 1.005 93%, 1); }
+  38% { d: "M 402 62 C 386.4 62 373.5 112 373.5 192 C 373.5 268 385.2 318 395 352 C 396.2 358 396.9 366 397.5 374 L 406.5 374 C 407.1 366 407.9 358 409 352 C 418.8 318 430.5 268 430.5 192 C 430.5 112 417.6 62 402 62 Z M 402 62 C 446.5 62 483.2 112 483.2 192 C 483.2 268 449.8 318 422 352 C 418.7 358 416.5 366 414.8 374 L 421.1 374 C 423.6 366 426.9 358 431.9 352 C 473.5 318 523.3 268 523.3 192 C 523.3 112 468.5 62 402 62 Z M 402 62 C 335.5 62 280.7 112 280.7 192 C 280.7 268 330.5 318 372.1 352 C 377.1 358 380.4 366 382.9 374 L 389.2 374 C 387.5 366 385.3 358 382 352 C 354.2 318 320.8 268 320.8 192 C 320.8 112 357.5 62 402 62 Z"; }
+  64% { d: "M 402 62 C 386.4 62 373.5 112 373.5 192 C 373.5 268 385.2 318 395 352 C 396.2 358 396.9 366 397.5 374 L 406.5 374 C 407.1 366 407.9 358 409 352 C 418.8 318 430.5 268 430.5 192 C 430.5 112 417.6 62 402 62 Z M 402 62 C 446.5 62 483.2 112 483.2 192 C 483.2 268 449.8 318 422 352 C 418.7 358 416.5 366 414.8 374 L 421.1 374 C 423.6 366 426.9 358 431.9 352 C 473.5 318 523.3 268 523.3 192 C 523.3 112 468.5 62 402 62 Z M 402 62 C 335.5 62 280.7 112 280.7 192 C 280.7 268 330.5 318 372.1 352 C 377.1 358 380.4 366 382.9 374 L 389.2 374 C 387.5 366 385.3 358 382 352 C 354.2 318 320.8 268 320.8 192 C 320.8 112 357.5 62 402 62 Z"; animation-timing-function: linear(0, 0.06 14%, 0.3 30%, 0.8 46%, 1.12 58%, 1.15 64%, 1.04 76%, 0.98 87%, 1); }
+}
+
+@keyframes teal-shape {
+  0%, 9%, 17%, 76%, 86%, 96%, 100% { d: "M 402 142 C 471.8 142 521.7 190 516.7 284 C 515.8 290 514.2 295 511.7 299 C 510 302 508.4 304 506.7 305 L 525.6 305 C 527.6 304 529.5 302 531.5 299 C 534.4 295 536.4 290 537.4 284 C 543.3 190 484.4 142 402 142 Z M 402 142 C 319.6 142 260.7 190 266.6 284 C 267.6 290 269.6 295 272.5 299 C 274.5 302 276.4 304 278.4 305 L 297.3 305 C 295.6 304 294 302 292.3 299 C 289.8 295 288.2 290 287.3 284 C 282.3 190 332.2 142 402 142 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  4%, 12%, 20%, 81%, 90% { d: "M 402 124 C 461.8 124 500.1 184 493.4 288 C 492.6 294 490.9 298 488.4 302 C 486.8 304 485.1 306 483.4 307 L 498.1 307 C 500.1 306 502.1 304 504 302 C 507 298 508.9 294 509.9 288 C 517.8 184 472.6 124 402 124 Z M 402 124 C 331.4 124 286.2 184 294.1 288 C 295.1 294 297 298 300 302 C 301.9 304 303.9 306 305.9 307 L 320.6 307 C 318.9 306 317.2 304 315.6 302 C 313.1 298 311.4 294 310.6 288 C 303.9 184 342.2 124 402 124 Z"; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  27% { d: "M 402 124 C 461.8 124 500.1 184 493.4 288 C 492.6 294 490.9 298 488.4 302 C 486.8 304 485.1 306 483.4 307 L 498.1 307 C 500.1 306 502.1 304 504 302 C 507 298 508.9 294 509.9 288 C 517.8 184 472.6 124 402 124 Z M 402 124 C 331.4 124 286.2 184 294.1 288 C 295.1 294 297 298 300 302 C 301.9 304 303.9 306 305.9 307 L 320.6 307 C 318.9 306 317.2 304 315.6 302 C 313.1 298 311.4 294 310.6 288 C 303.9 184 342.2 124 402 124 Z"; animation-timing-function: linear(0, 0.03 10%, 0.16 20%, 0.5 34%, 0.92 48%, 1.1 58%, 1.12 64%, 1.04 74%, 0.98 84%, 1.005 93%, 1); }
+  38% { d: "M 402 62 C 468.5 62 523.3 112 523.3 192 C 523.3 268 473.5 318 431.9 352 C 426.9 358 423.6 366 421.1 374 L 424.6 374 C 427.5 366 431.4 358 437.3 352 C 486.4 318 545.2 268 545.2 192 C 545.2 112 480.5 62 402 62 Z M 402 62 C 323.5 62 258.8 112 258.8 192 C 258.8 268 317.6 318 366.7 352 C 372.6 358 376.5 366 379.4 374 L 382.9 374 C 380.4 366 377.1 358 372.1 352 C 330.5 318 280.7 268 280.7 192 C 280.7 112 335.5 62 402 62 Z"; }
+  64% { d: "M 402 62 C 468.5 62 523.3 112 523.3 192 C 523.3 268 473.5 318 431.9 352 C 426.9 358 423.6 366 421.1 374 L 424.6 374 C 427.5 366 431.4 358 437.3 352 C 486.4 318 545.2 268 545.2 192 C 545.2 112 480.5 62 402 62 Z M 402 62 C 323.5 62 258.8 112 258.8 192 C 258.8 268 317.6 318 366.7 352 C 372.6 358 376.5 366 379.4 374 L 382.9 374 C 380.4 366 377.1 358 372.1 352 C 330.5 318 280.7 268 280.7 192 C 280.7 112 335.5 62 402 62 Z"; animation-timing-function: linear(0, 0.06 14%, 0.3 30%, 0.8 46%, 1.12 58%, 1.15 64%, 1.04 76%, 0.98 87%, 1); }
+}
+
+@keyframes seams-shape {
+  0%, 9%, 17%, 76%, 86%, 96%, 100% { d: "M 402 142 C 319.6 142 260.7 190 266.6 284 C 267.6 290 269.6 295 272.5 299 C 274.5 302 276.4 304 278.4 305 M 402 142 C 332.2 142 282.3 190 287.3 284 C 288.2 290 289.8 295 292.3 299 C 294 302 295.6 304 297.3 305 M 402 142 C 355.3 142 321.9 190 325.3 284 C 325.8 290 326.9 295 328.6 299 C 329.7 302 330.8 304 331.9 305 M 402 142 C 385.6 142 373.9 190 375.1 284 C 375.3 290 375.7 295 376.3 299 C 376.7 302 377 304 377.4 305 M 402 142 C 418.4 142 430.1 190 428.9 284 C 428.7 290 428.3 295 427.7 299 C 427.4 302 427 304 426.6 305 M 402 142 C 448.7 142 482.1 190 478.7 284 C 478.2 290 477.1 295 475.4 299 C 474.3 302 473.2 304 472.1 305 M 402 142 C 471.8 142 521.7 190 516.7 284 C 515.8 290 514.2 295 511.7 299 C 510 302 508.4 304 506.7 305 M 402 142 C 484.4 142 543.3 190 537.4 284 C 536.4 290 534.4 295 531.5 299 C 529.5 302 527.6 304 525.6 305"; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  4%, 12%, 20%, 81%, 90% { d: "M 402 124 C 331.4 124 286.2 184 294.1 288 C 295.1 294 297 298 300 302 C 301.9 304 303.9 306 305.9 307 M 402 124 C 342.2 124 303.9 184 310.6 288 C 311.4 294 313.1 298 315.6 302 C 317.2 304 318.9 306 320.6 307 M 402 124 C 362 124 336.4 184 340.8 288 C 341.4 294 342.5 298 344.2 302 C 345.3 304 346.4 306 347.5 307 M 402 124 C 388 124 379 184 380.6 288 C 380.7 294 381.1 298 381.7 302 C 382.1 304 382.5 306 382.9 307 M 402 124 C 416 124 425 184 423.5 288 C 423.3 294 422.9 298 422.3 302 C 421.9 304 421.5 306 421.1 307 M 402 124 C 442 124 467.6 184 463.2 288 C 462.6 294 461.5 298 459.8 302 C 458.7 304 457.6 306 456.5 307 M 402 124 C 461.8 124 500.1 184 493.4 288 C 492.6 294 490.9 298 488.4 302 C 486.8 304 485.1 306 483.4 307 M 402 124 C 472.6 124 517.8 184 509.9 288 C 508.9 294 507 298 504 302 C 502.1 304 500.1 306 498.1 307"; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  27% { d: "M 402 124 C 331.4 124 286.2 184 294.1 288 C 295.1 294 297 298 300 302 C 301.9 304 303.9 306 305.9 307 M 402 124 C 342.2 124 303.9 184 310.6 288 C 311.4 294 313.1 298 315.6 302 C 317.2 304 318.9 306 320.6 307 M 402 124 C 362 124 336.4 184 340.8 288 C 341.4 294 342.5 298 344.2 302 C 345.3 304 346.4 306 347.5 307 M 402 124 C 388 124 379 184 380.6 288 C 380.7 294 381.1 298 381.7 302 C 382.1 304 382.5 306 382.9 307 M 402 124 C 416 124 425 184 423.5 288 C 423.3 294 422.9 298 422.3 302 C 421.9 304 421.5 306 421.1 307 M 402 124 C 442 124 467.6 184 463.2 288 C 462.6 294 461.5 298 459.8 302 C 458.7 304 457.6 306 456.5 307 M 402 124 C 461.8 124 500.1 184 493.4 288 C 492.6 294 490.9 298 488.4 302 C 486.8 304 485.1 306 483.4 307 M 402 124 C 472.6 124 517.8 184 509.9 288 C 508.9 294 507 298 504 302 C 502.1 304 500.1 306 498.1 307"; animation-timing-function: linear(0, 0.03 10%, 0.16 20%, 0.5 34%, 0.92 48%, 1.1 58%, 1.12 64%, 1.04 74%, 0.98 84%, 1.005 93%, 1); }
+  38% { d: "M 402 62 C 323.5 62 258.8 112 258.8 192 C 258.8 268 317.6 318 366.7 352 C 372.6 358 376.5 366 379.4 374 M 402 62 C 335.5 62 280.7 112 280.7 192 C 280.7 268 330.5 318 372.1 352 C 377.1 358 380.4 366 382.9 374 M 402 62 C 357.5 62 320.8 112 320.8 192 C 320.8 268 354.2 318 382 352 C 385.3 358 387.5 366 389.2 374 M 402 62 C 386.4 62 373.5 112 373.5 192 C 373.5 268 385.2 318 395 352 C 396.2 358 396.9 366 397.5 374 M 402 62 C 417.6 62 430.5 112 430.5 192 C 430.5 268 418.8 318 409 352 C 407.9 358 407.1 366 406.5 374 M 402 62 C 446.5 62 483.2 112 483.2 192 C 483.2 268 449.8 318 422 352 C 418.7 358 416.5 366 414.8 374 M 402 62 C 468.5 62 523.3 112 523.3 192 C 523.3 268 473.5 318 431.9 352 C 426.9 358 423.6 366 421.1 374 M 402 62 C 480.5 62 545.2 112 545.2 192 C 545.2 268 486.4 318 437.3 352 C 431.4 358 427.5 366 424.6 374"; }
+  64% { d: "M 402 62 C 323.5 62 258.8 112 258.8 192 C 258.8 268 317.6 318 366.7 352 C 372.6 358 376.5 366 379.4 374 M 402 62 C 335.5 62 280.7 112 280.7 192 C 280.7 268 330.5 318 372.1 352 C 377.1 358 380.4 366 382.9 374 M 402 62 C 357.5 62 320.8 112 320.8 192 C 320.8 268 354.2 318 382 352 C 385.3 358 387.5 366 389.2 374 M 402 62 C 386.4 62 373.5 112 373.5 192 C 373.5 268 385.2 318 395 352 C 396.2 358 396.9 366 397.5 374 M 402 62 C 417.6 62 430.5 112 430.5 192 C 430.5 268 418.8 318 409 352 C 407.9 358 407.1 366 406.5 374 M 402 62 C 446.5 62 483.2 112 483.2 192 C 483.2 268 449.8 318 422 352 C 418.7 358 416.5 366 414.8 374 M 402 62 C 468.5 62 523.3 112 523.3 192 C 523.3 268 473.5 318 431.9 352 C 426.9 358 423.6 366 421.1 374 M 402 62 C 480.5 62 545.2 112 545.2 192 C 545.2 268 486.4 318 437.3 352 C 431.4 358 427.5 366 424.6 374"; animation-timing-function: linear(0, 0.06 14%, 0.3 30%, 0.8 46%, 1.12 58%, 1.15 64%, 1.04 76%, 0.98 87%, 1); }
+}
+
+/* Glass to silk via pink: a straight lerp from translucent cyan to orange goes grey */
+@keyframes bell-paint {
+  0%, 27%, 76%, 100% {
+    fill: radial-gradient(circle 190px at 402px 236px from 352px 182px, rgba(235, 252, 255, 0.6) 0%, rgba(130, 215, 255, 0.28) 42%, rgba(80, 140, 240, 0.22) 78%, rgba(170, 120, 255, 0.42) 100%);
+    stroke: rgba(215, 250, 255, 0.9);
+    stroke-width: 2.2;
+  }
+  32.5%, 70% {
+    fill: radial-gradient(circle 230px at 402px 212px from 342px 150px, rgba(255, 238, 248, 0.88) 0%, rgba(255, 166, 214, 0.74) 42%, rgba(226, 112, 190, 0.74) 78%, rgba(160, 80, 190, 0.86) 100%);
+    stroke: rgba(255, 220, 240, 0.8);
+    stroke-width: 1.6;
+  }
+  38%, 64% {
+    fill: radial-gradient(circle 280px at 402px 200px from 322px 118px, #fff7e0 0%, #ffd98c 38%, #f2a058 72%, #b85434 100%);
+    stroke: rgba(110, 40, 30, 0.55);
+    stroke-width: 1.2;
+  }
+}
+
+/* Over the fabric: a glowing rim on the jelly, form shading on the envelope */
+@keyframes shade-paint {
+  0%, 27%, 76%, 100% { fill: radial-gradient(circle 190px at 402px 236px from 362px 190px, rgba(255, 255, 255, 0.1) 0%, rgba(150, 230, 255, 0) 55%, rgba(150, 230, 255, 0.16) 84%, rgba(200, 250, 255, 0.7) 100%); }
+  38%, 64% { fill: radial-gradient(circle 290px at 402px 200px from 318px 128px, rgba(255, 245, 225, 0.38) 0%, rgba(255, 230, 200, 0) 40%, rgba(80, 20, 50, 0.26) 78%, rgba(40, 10, 40, 0.62) 100%); }
+}
+
+/* The light each world casts on the hero: cyan below, sunset gold above */
+@keyframes aura-paint {
+  0%, 25%, 76%, 100% { fill: radial-gradient(circle 280px at 402px 236px, rgba(90, 210, 255, 0.3) 0%, rgba(90, 170, 255, 0.09) 45%, rgba(90, 170, 255, 0) 100%); }
+  36%, 64% { fill: radial-gradient(circle 300px at 402px 230px, rgba(255, 196, 120, 0.3) 0%, rgba(255, 130, 90, 0.1) 45%, rgba(255, 130, 90, 0) 100%); }
+}
+
+@keyframes sheen-shape {
+  0%, 76%, 100% { d: "M 306 236 C 306 196 332 168 370 160 C 344 176 326 202 322 240 C 318 248 308 246 306 236 Z"; }
+  27% { d: "M 306 236 C 306 196 332 168 370 160 C 344 176 326 202 322 240 C 318 248 308 246 306 236 Z"; animation-timing-function: linear(0, 0.03 10%, 0.16 20%, 0.5 34%, 0.92 48%, 1.1 58%, 1.12 64%, 1.04 74%, 0.98 84%, 1.005 93%, 1); }
+  38% { d: "M 284 196 C 286 134 324 90 370 78 C 336 104 314 140 306 200 C 302 212 286 210 284 196 Z"; }
+  64% { d: "M 284 196 C 286 134 324 90 370 78 C 336 104 314 140 306 200 C 302 212 286 210 284 196 Z"; animation-timing-function: linear(0, 0.06 14%, 0.3 30%, 0.8 46%, 1.12 58%, 1.15 64%, 1.04 76%, 0.98 87%, 1); }
+}
+
+/* Jelly parts fade as the bloom starts; balloon parts arrive once the silhouette has formed */
+@keyframes jelly-out {
+  0%, 27%, 77%, 100% { opacity: 1; }
+  33%, 70% { opacity: 0; }
+}
+
+@keyframes fabric-in {
+  0%, 34%, 68%, 100% { opacity: 0; }
+  41%, 62% { opacity: 1; }
+}
+
+/* Path across the frame: drift up the deep, rocket through the surface, ride the wind
+   to the right, hang, then fall in an arc and plunge */
+@keyframes travel {
+  0%, 4%, 100% { translate: -96px 60px; animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  9% { translate: -40px 18px; animation-timing-function: ease-in-out; }
+  12% { translate: -34px 24px; animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  17% { translate: -10px -24px; animation-timing-function: ease-in-out; }
+  20% { translate: -8px -10px; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+  27% { translate: 0px -64px; animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1); }
+  38% { translate: 20px -34px; animation-timing-function: ease-in-out; }
+  46% { translate: 64px -74px; animation-timing-function: ease-in-out; }
+  54% { translate: 110px -92px; animation-timing-function: ease-in-out; }
+  60% { translate: 116px -84px; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  68% { translate: 40px 10px; animation-timing-function: linear; }
+  72% { translate: 10px 40px; animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1); }
+  80% { translate: 90px 56px; animation-timing-function: ease-in-out; }
+  81% { translate: 92px 58px; animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  86% { translate: 40px 14px; animation-timing-function: ease-in-out; }
+  90% { translate: 24px 30px; animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
+  96% { translate: -60px 50px; animation-timing-function: ease-in-out; }
+}
+
+/* Lean into each move; the balloon rocks in the wind and tips as it falls */
+@keyframes sway {
+  0%, 4%, 100% { rotate: -10deg; }
+  9% { rotate: 8deg; }
+  14% { rotate: 14deg; }
+  20% { rotate: 6deg; }
+  27% { rotate: 2deg; }
+  38% { rotate: -2deg; }
+  44% { rotate: 3.5deg; }
+  50% { rotate: -2.5deg; }
+  56% { rotate: 2deg; }
+  61% { rotate: -1deg; }
+  67% { rotate: -9deg; }
+  73% { rotate: 8deg; }
+  80% { rotate: 4deg; }
+  85% { rotate: -14deg; }
+  92% { rotate: -18deg; }
+}
+
+/* The fringe narrows on each stroke, streams behind the rise, reels in as rope, then flares */
+@keyframes fringe {
+  0%, 9%, 17%, 76%, 86%, 96%, 100% { transform: translate(0px, 0px) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  4%, 12%, 81%, 90% { transform: translate(0px, -6px) scale(0.8, 1); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  20% { transform: translate(0px, -6px) scale(0.76, 1); animation-timing-function: ease-in-out; }
+  27% { transform: translate(0px, -4px) scale(0.7, 1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  38% { transform: translate(0px, 72px) scale(0.13, 1); }
+  64% { transform: translate(0px, 72px) scale(0.13, 1); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+}
+
+@keyframes tentacle {
+  0%, 100% { d: "M 0 0 C -14 50 16 92 0 140 C -16 186 12 214 -6 250"; stroke-width: 3.4; }
+  6%, 14%, 88% { d: "M 0 0 C -4 56 6 104 0 156 C -6 204 4 238 -2 268"; animation-timing-function: ease-in-out; }
+  10%, 94% { d: "M 0 0 C 12 48 -14 92 2 138 C 18 184 -10 212 8 246"; animation-timing-function: ease-in-out; }
+  18% { d: "M 0 0 C -14 50 16 92 0 140 C -16 186 12 214 -6 250"; animation-timing-function: ease-in-out; }
+  23% { d: "M 0 0 C -2 70 4 130 0 190 C -4 240 2 280 0 320"; stroke-width: 3.4; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  38%, 64% { d: "M 0 4 C 0 16 0 28 0 40 C 0 42 0 43 0 44"; stroke-width: 10; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  76% { d: "M 0 0 C 18 46 -18 90 4 132 C 22 176 -14 206 10 236"; stroke-width: 3.4; animation-timing-function: ease-in-out; }
+  82% { d: "M 0 0 C -14 50 16 92 0 140 C -16 186 12 214 -6 250"; animation-timing-function: ease-in-out; }
+}
+
+@keyframes tentacle-paint {
+  0%, 27%, 76%, 100% { stroke: linear-gradient(from 0px 0px to 0px 250px, rgba(215, 250, 255, 0.9) 0%, rgba(150, 205, 255, 0.5) 50%, rgba(170, 130, 255, 0) 100%); }
+  38%, 64% { stroke: linear-gradient(from 0px 0px to 0px 44px, #6a4630 0%, #5b3a24 50%, #4a2e1c 100%); }
+}
+
+/* Oral arms and basket share one d track, cross-faded by opacity */
+@keyframes arms-shape {
+  0%, 18%, 100% { d: "M 380 296 C 362 330 386 362 368 398 C 360 420 378 436 390 420 C 398 434 410 434 416 420 C 428 436 446 420 436 398 C 418 362 444 330 424 296 C 410 304 394 304 380 296 Z"; animation-timing-function: ease-in-out; }
+  8%, 86% { d: "M 380 296 C 368 332 376 366 360 402 C 354 424 372 440 384 424 C 392 440 404 440 410 424 C 422 440 440 424 428 402 C 416 366 438 332 424 296 C 410 304 394 304 380 296 Z"; animation-timing-function: ease-in-out; }
+  27% { d: "M 380 296 C 366 336 386 372 372 410 C 366 432 382 446 392 430 C 398 444 408 444 414 430 C 424 446 440 432 432 410 C 418 372 438 336 424 296 C 410 304 394 304 380 296 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  38%, 64% { d: "M 384 414 C 384 424 385 432 387 440 C 391 444 395 445 398 445 C 401 445 404 445 406 445 C 409 445 413 444 417 440 C 419 432 420 424 420 414 C 408 412 396 412 384 414 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  76% { d: "M 380 296 C 362 330 386 362 368 398 C 360 420 378 436 390 420 C 398 434 410 434 416 420 C 428 436 446 420 436 398 C 418 362 444 330 424 296 C 410 304 394 304 380 296 Z"; animation-timing-function: ease-in-out; }
+}
+
+/* Gonads sink into the basket and fold into the burner flame */
+@keyframes core-sink {
+  0%, 77%, 100% { translate: 402px 224px; }
+  27% { translate: 402px 224px; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  40% { translate: 402px 398px; }
+  64% { translate: 402px 398px; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+}
+
+@keyframes core-shape {
+  0%, 77%, 100% { d: "M -11 -11 C -26 -48 26 -48 11 -11 C 48 -26 48 26 11 11 C 26 48 -26 48 -11 11 C -48 26 -48 -26 -11 -11 Z"; fill: #ffa8e2; }
+  27% { d: "M -11 -11 C -26 -48 26 -48 11 -11 C 48 -26 48 26 11 11 C 26 48 -26 48 -11 11 C -48 26 -48 -26 -11 -11 Z"; fill: #ffa8e2; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  40% { d: "M -6 -6 C -1 -30 1 -30 6 -6 C 10 -2 11 2 7 6 C 4 11 -4 11 -7 6 C -11 2 -10 -2 -6 -6 Z"; fill: #ffc24d; }
+  64% { d: "M -6 -6 C -1 -30 1 -30 6 -6 C 10 -2 11 2 7 6 C 4 11 -4 11 -7 6 C -11 2 -10 -2 -6 -6 Z"; fill: #ffc24d; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+}
+
+@keyframes core-glow {
+  0%, 27%, 77%, 100% { r: 64px; fill: radial-gradient(circle 64px at 0px 0px, rgba(255, 150, 225, 0.4) 0%, rgba(255, 150, 225, 0) 100%); }
+  40%, 64% { r: 44px; fill: radial-gradient(circle 44px at 0px 0px, rgba(255, 200, 100, 0.8) 0%, rgba(255, 140, 60, 0) 100%); }
+}
+
+/* Burner: ignites on the breach, lifts again at 46%, gutters out at 60% */
+@keyframes burn {
+  0%, 33%, 39%, 45%, 51%, 57%, 70%, 100% { scale: 1; }
+  35% { scale: 2.1 2.5; }
+  47% { scale: 1.8 2.2; }
+  61% { scale: 0.2 0.3; }
+}
+
+@keyframes burn-glow {
+  0%, 33%, 39%, 45%, 51%, 100% { opacity: 0; }
+  35% { opacity: 1; }
+  47% { opacity: 0.85; }
+}
+
+/* 0.4s divides the 12s loop, so the flicker tiles */
+@keyframes flicker {
+  0%, 100% { scale: 1 0.9; }
+  30% { scale: 0.85 1.15; }
+  60% { scale: 1.08 0.96; }
+}
+
+/* Trails of bubbles on the rise and the plunge */
+@keyframes bubbles {
+  0%, 17%, 29%, 68%, 84%, 100% { translate: 0px 0px; opacity: 0; scale: 0.4; }
+  18%, 69% { translate: 0px 0px; opacity: 0.9; scale: 0.6; animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  28%, 83% { translate: 0px -260px; opacity: 0; scale: 1.2; }
+}
+
+/* Camera: one curve (the surface's screen y), each layer moving at its own rate */
+@keyframes sea-cam {
+  0% { translate: 0px -440px; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16% { translate: 0px -380px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  28% { translate: 0px 300px; animation-timing-function: cubic-bezier(0.15, 0.5, 0.3, 1); }
+  40% { translate: 0px 500px; animation-timing-function: ease-in-out; }
+  54% { translate: 0px 540px; animation-timing-function: ease-in-out; }
+  61% { translate: 0px 520px; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+  70% { translate: 0px 250px; animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1); }
+  83% { translate: 0px -380px; animation-timing-function: ease-in-out; }
+  100% { translate: 0px -440px; }
+}
+
+@keyframes sky-cam {
+  0% { translate: 0px -392px; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16% { translate: 0px -368px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  28% { translate: 0px -96px; animation-timing-function: cubic-bezier(0.15, 0.5, 0.3, 1); }
+  40% { translate: 0px -16px; animation-timing-function: ease-in-out; }
+  54% { translate: 0px 0px; animation-timing-function: ease-in-out; }
+  61% { translate: 0px -8px; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+  70% { translate: 0px -116px; animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1); }
+  83% { translate: 0px -368px; animation-timing-function: ease-in-out; }
+  100% { translate: 0px -392px; }
+}
+
+@keyframes cloud-cam {
+  0% { translate: 0px -686px; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16% { translate: 0px -644px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  28% { translate: 0px -168px; animation-timing-function: cubic-bezier(0.15, 0.5, 0.3, 1); }
+  40% { translate: 0px -28px; animation-timing-function: ease-in-out; }
+  54% { translate: 0px 0px; animation-timing-function: ease-in-out; }
+  61% { translate: 0px -14px; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+  70% { translate: 0px -203px; animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1); }
+  83% { translate: 0px -644px; animation-timing-function: ease-in-out; }
+  100% { translate: 0px -686px; }
+}
+
+@keyframes near-cam {
+  0% { translate: 0px -594px; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16% { translate: 0px -513px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  28% { translate: 0px 405px; animation-timing-function: cubic-bezier(0.15, 0.5, 0.3, 1); }
+  40% { translate: 0px 675px; animation-timing-function: ease-in-out; }
+  54% { translate: 0px 729px; animation-timing-function: ease-in-out; }
+  61% { translate: 0px 702px; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+  70% { translate: 0px 337.5px; animation-timing-function: cubic-bezier(0.1, 0.5, 0.3, 1); }
+  83% { translate: 0px -513px; animation-timing-function: ease-in-out; }
+  100% { translate: 0px -594px; }
+}
+
+@keyframes wave {
+  0% { d: "M -20 0 C 60 -6 140 6 220 0 C 300 -6 380 6 460 0 C 540 -6 620 6 700 0 C 760 -4 800 4 820 0 L 820 1240 L -20 1240 Z"; }
+  100% { d: "M -20 0 C 60 6 140 -6 220 0 C 300 6 380 -6 460 0 C 540 6 620 -6 700 0 C 760 4 800 -4 820 0 L 820 1240 L -20 1240 Z"; }
+}
+
+@keyframes wave-line {
+  0% { d: "M -20 0 C 60 -6 140 6 220 0 C 300 -6 380 6 460 0 C 540 -6 620 6 700 0 C 760 -4 800 4 820 0"; }
+  100% { d: "M -20 0 C 60 6 140 -6 220 0 C 300 6 380 -6 460 0 C 540 6 620 -6 700 0 C 760 4 800 -4 820 0"; }
+}
+
+@keyframes crown {
+  0% { d: "M -60 0 C -48 0 -40 0 -36 0 C -26 0 -16 0 -6 0 C -4 0 0 0 4 0 C 8 0 12 0 16 0 C 22 0 30 0 36 0 C 42 0 52 0 60 0 Z"; opacity: 1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  3% { d: "M -60 0 C -48 -4 -42 -40 -40 -62 C -30 -36 -18 -18 -6 -14 C -4 -40 0 -74 4 -88 C 8 -62 12 -30 16 -18 C 22 -24 30 -52 36 -66 C 42 -40 50 -8 60 0 Z"; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  8% { d: "M -70 0 C -56 0 -50 -6 -46 -10 C -32 -4 -18 -4 -6 -4 C -4 -8 0 -14 4 -14 C 8 -10 12 -4 16 -4 C 24 -4 34 -6 42 -10 C 48 -6 56 0 70 0 Z"; opacity: 0.5; }
+  10%, 100% { opacity: 0; }
+}
+
+@keyframes ripple {
+  0% { rx: 20px; ry: 3px; opacity: 0.9; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  16%, 100% { rx: 260px; ry: 22px; opacity: 0; }
+}
+
+/* Spray thrown out along each droplet's own tilted axis */
+@keyframes spray {
+  0% { translate: 0px 0px; opacity: 0; scale: 0.5; }
+  0.5% { opacity: 1; scale: 1; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  5% { translate: 0px -120px; opacity: 0.9; animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
+  9%, 100% { translate: 0px -40px; opacity: 0; scale: 0.6; }
+}
+
+@keyframes beam-sway {
+  0% { rotate: -30deg; }
+  100% { rotate: -22deg; }
+}
+
+@keyframes kelp {
+  0% { d: "M 0 0 C -16 -60 20 -120 0 -180 C -16 -230 16 -270 6 -320"; }
+  100% { d: "M 0 0 C 12 -60 -14 -126 10 -184 C 28 -232 4 -272 24 -316"; }
+}
+
+@keyframes school {
+  0% { translate: 420px 0px; animation-timing-function: linear; }
+  20% { translate: -140px -70px; animation-timing-function: step-end; }
+  21%, 78% { translate: 1036px 50px; animation-timing-function: linear; }
+  100% { translate: 420px 0px; }
+}
+
+@keyframes fin {
+  0% { rotate: -9deg; }
+  100% { rotate: 9deg; }
+}
+
+@keyframes flock {
+  0%, 40% { translate: -140px 0px; animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1); }
+  63%, 100% { translate: 940px -90px; }
+}
+
+@keyframes flap {
+  0% { d: "M -9 0 Q -5 -6 0 0 Q 5 -6 9 0"; }
+  100% { d: "M -9 -4 Q -5 3 0 0 Q 5 3 9 -4"; }
+}
+
+@keyframes cloud-cross {
+  0% { translate: 900px 0px; }
+  100% { translate: -620px 0px; }
+}
+
+@keyframes drift {
+  0% { translate: -24px 0px; }
+  100% { translate: 24px 0px; }
+}
+
+@keyframes plankton {
+  0% { translate: 0px 0px; opacity: 0; }
+  25%, 75% { opacity: 0.8; }
+  100% { translate: 30px -60px; opacity: 0; }
+}
+
+@define cloud {
+  type: path;
+  d: "M 0 0 C 20 -18 60 -24 86 -12 C 104 -34 152 -34 172 -12 C 198 -18 228 -8 240 6 C 160 14 80 14 0 6 Z";
+  fill: linear-gradient(from 0px 10px to 150px -40px, #ffe0b4 0%, #f3a98e 45%, #9b8fc0 100%);
+}
+
+/* Far: the evening sky, one low sun on the left */
+#sky {
+  animation: sky-cam 12s infinite;
+
+  > #air {
+    type: rect;
+    y: -200px;
+    width: 800px;
+    height: 800px;
+    fill: linear-gradient(180deg, #142456 0%, #2b4590 30%, #7a7cb8 55%, #e09a96 75%, #f8bb80 88%, #ffd89c 100%);
+  }
+
+  > #sun-glow {
+    type: circle;
+    cx: 130px;
+    cy: 430px;
+    r: 460px;
+    fill: radial-gradient(circle 460px at 130px 430px, rgba(255, 226, 160, 0.55) 0%, rgba(255, 170, 120, 0.22) 30%, rgba(255, 150, 120, 0) 100%);
+    mix-blend-mode: plus-lighter;
+  }
+
+  > #sun {
+    type: circle;
+    cx: 130px;
+    cy: 430px;
+    r: 46px;
+    fill: radial-gradient(circle 46px at 130px 430px, #fffdf0 0%, #fff0b8 60%, #ffc978 100%);
+  }
+
+  > #far-clouds {
+    > #far-cloud {
+      use: cloud;
+      repeat: 5;
+      transform: translate(calc(mod(sibling-index() * 3, 5) * 180px - 60px), calc(mod(sibling-index() * 2, 5) * 64px + 70px)) scale(calc(0.8 + mod(sibling-index(), 3) * 0.35), calc(0.6 + mod(sibling-index(), 3) * 0.25));
+      opacity: 0.75;
+      animation: drift 6s ease-in-out infinite alternate;
+      animation-composition: add;
+      animation-delay: calc(sibling-index() * -1.3s);
+    }
+  }
+}
+
+/* Mid: big clouds sweeping past, and a flock crossing while the balloon flies */
+#near-sky {
+  animation: cloud-cam 12s infinite;
+
+  > #near-cloud {
+    use: cloud;
+    repeat: 2;
+    transform: translate(0px, calc(sibling-index() * 190px + 60px)) scale(calc(3.2 - sibling-index() * 0.5), 2.2);
+    animation: cloud-cross 12s linear infinite;
+    animation-delay: calc(sibling-index() * -6s);
+  }
+
+  > #flock {
+    translate: -140px 0px;
+    animation: flock 12s infinite;
+
+    > #bird {
+      repeat: 7;
+      type: path;
+      stroke: #2a1f3a;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(calc(abs(sibling-index() - 4) * -22px), calc(abs(sibling-index() - 4) * 12px + sibling-index() * 4px + 150px)) scale(calc(1 - abs(sibling-index() - 4) * 0.08));
+      animation: flap 0.3s ease-in-out infinite alternate;
+      animation-delay: calc(sibling-index() * -0.07s);
+    }
+  }
+}
+
+/* The sea: surface at y 0 of this layer, the deep below it */
+#sea {
+  animation: sea-cam 12s infinite;
+
+  > #water {
+    type: path;
+    fill: linear-gradient(from 0px 0px to 0px 1240px, #4f8db6 0%, #1d6c98 7%, #0f4a7c 28%, #0a3463 52%, #061a3e 78%, #020a1f 100%);
+    animation: wave 1.5s ease-in-out infinite alternate;
+  }
+
+  /* Sunlight reflected on the water, then let through it */
+  > #glade {
+    type: circle;
+    cx: 130px;
+    r: 100px;
+    transform: translate(130px, 4px) scale(1.4, 0.22) translate(-130px, 0px);
+    fill: radial-gradient(circle 100px at 130px 0px, rgba(255, 236, 190, 0.8) 0%, rgba(255, 200, 150, 0.25) 45%, rgba(255, 200, 150, 0) 100%);
+    mix-blend-mode: plus-lighter;
+  }
+
+  /* Sky light on the surface, warm from above, a bright skin from below */
+  > #skin {
+    type: rect;
+    x: -20px;
+    width: 840px;
+    height: 90px;
+    fill: linear-gradient(180deg, rgba(255, 190, 160, 0.3) 0%, rgba(255, 190, 160, 0) 100%);
+  }
+
+  > #light {
+    type: circle;
+    cx: 140px;
+    cy: 300px;
+    r: 520px;
+    fill: radial-gradient(circle 520px at 140px 300px, rgba(120, 210, 240, 0.28) 0%, rgba(80, 160, 220, 0.1) 40%, rgba(80, 160, 220, 0) 100%);
+    mix-blend-mode: plus-lighter;
+  }
+
+  > #beams {
+    > #beam {
+      repeat: 3;
+      translate: calc(sibling-index() * 170px - 40px) 0px;
+      animation: beam-sway 6s ease-in-out infinite alternate;
+      animation-delay: calc(sibling-index() * -2.3s);
+
+      > #shaft {
+        type: circle;
+        r: 100px;
+        transform: translate(0px, 480px) scale(0.7, 5.2);
+        fill: radial-gradient(circle 100px at 0px 0px, rgba(200, 245, 255, 0.42) 0%, rgba(150, 215, 255, 0.14) 45%, rgba(150, 215, 255, 0) 100%);
+        mix-blend-mode: plus-lighter;
+      }
+    }
+  }
+
+  > #flakes {
+    > #flake {
+      repeat: 30;
+      type: circle;
+      cx: calc(mod(sibling-index() * 31, 77) * 10px + 15px);
+      cy: calc(mod(sibling-index() * 17, 53) * 20px + 60px);
+      r: calc(0.7px + mod(sibling-index() * 5, 3) * 0.45px);
+      fill: #cfeaff;
+      animation: plankton 6s linear infinite;
+      animation-delay: calc(sibling-index() * -0.37s);
+    }
+  }
+
+  > #school {
+    translate: 420px 0px;
+    animation: school 12s infinite;
+
+    > #fish {
+      repeat: 9;
+      translate: calc(mod(sibling-index() * 4, 9) * 15px + mod(sibling-index(), 3) * 6px) calc(mod(sibling-index() * 2, 9) * 9px + 800px);
+      animation: fin 0.4s ease-in-out infinite alternate;
+      animation-delay: calc(sibling-index() * -0.09s);
+
+      > #fish-body {
+        type: path;
+        d: "M -10 0 C -6 -5 2 -5 6 -1 L 12 -5 L 10 0 L 12 5 L 6 1 C 2 5 -6 5 -10 0 Z";
+        fill: linear-gradient(180deg, #a9d6ea 0%, #4f8fb3 100%);
+        opacity: 0.75;
+      }
+    }
+  }
+
+  > #far-kelp {
+    > #stalk {
+      repeat: 6;
+      type: path;
+      stroke: #10405a;
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.7;
+      transform: translate(calc(mod(sibling-index() * 5, 6) * 120px + 80px), 1010px) scale(calc(0.5 + mod(sibling-index(), 3) * 0.12));
+      animation: kelp 3s ease-in-out infinite alternate;
+      animation-delay: calc(sibling-index() * -0.61s);
+    }
+  }
+
+  > #fronds {
+    > #frond {
+      repeat: 7;
+      type: path;
+      stroke: #0a2f3e;
+      stroke-width: calc(12px - mod(sibling-index(), 3) * 3px);
+      stroke-linecap: round;
+      transform: translate(calc(mod(sibling-index() * 3, 7) * 34px + round(down, sibling-index() / 4) * 560px - 20px), 1070px) scale(calc(1 - 2 * mod(sibling-index(), 2)), calc(1.3 - mod(sibling-index() * 2, 3) * 0.2));
+      animation: kelp 3s ease-in-out infinite alternate;
+      animation-delay: calc(sibling-index() * -0.43s);
+    }
+  }
+
+  > #seabed {
+    type: path;
+    d: "M -20 1240 L -20 1000 C 40 980 90 1000 140 1022 C 200 1046 260 1050 330 1060 C 420 1070 520 1056 600 1030 C 680 1004 740 1000 820 1010 L 820 1240 Z";
+    fill: #020a1c;
+  }
+}
+
+/* Paint order is the layering: rope and basket under the envelope, seams over the gores */
+#hero {
+  animation: travel 12s infinite;
+
+  > #body {
+    transform-origin: 402px 230px;
+    scale: 0.92;
+    animation: sway 12s ease-in-out infinite;
+
+    > #aura {
+      type: circle;
+      cx: 402px;
+      cy: 236px;
+      r: 300px;
+      mix-blend-mode: plus-lighter;
+      animation: aura-paint 12s ease-in-out infinite;
+    }
+
+    > #bubbles {
+      > #bubble {
+        repeat: 8;
+        type: circle;
+        cx: calc(mod(sibling-index() * 5, 8) * 22px + 324px);
+        cy: calc(mod(sibling-index() * 3, 8) * 16px + 300px);
+        r: calc(3px + mod(sibling-index() * 3, 4) * 1.6px);
+        fill: radial-gradient(rgba(255, 255, 255, 0) 52%, rgba(215, 248, 255, 0.9) 100%);
+        opacity: 0;
+        animation: bubbles 12s infinite;
+        animation-delay: calc(mod(sibling-index() * 3, 8) * 0.06s);
+      }
+    }
+
+    > #fringe {
+      transform: translate(402px, 298px);
+
+      > #reel {
+        animation: fringe 12s infinite;
+
+        /* Neighbours mirror so they wave in opposite phase; the middle ones lead */
+        > #tentacle {
+          repeat: 6;
+          type: path;
+          stroke-linecap: round;
+          transform: translate(calc(sibling-index() * 40px - 140px), 0px) scale(calc(1 - 2 * mod(sibling-index(), 2)), 1);
+          animation: tentacle 12s infinite, tentacle-paint 12s ease-in-out infinite;
+          animation-delay: calc((2.5 - abs(sibling-index() - 3.5)) * -0.08s);
+        }
+      }
+    }
+
+    > #arms {
+      type: path;
+      fill: linear-gradient(180deg, rgba(255, 170, 230, 0.4) 0%, rgba(160, 130, 255, 0.12) 100%);
+      stroke: rgba(255, 200, 240, 0.45);
+      stroke-width: 1.2;
+      animation: arms-shape 12s infinite, jelly-out 12s ease-in-out infinite;
+    }
+
+    > #basket {
+      type: path;
+      fill: linear-gradient(180deg, #c48a52 0%, #8a5a32 60%, #5c3820 100%);
+      animation: arms-shape 12s infinite, fabric-in 12s ease-in-out infinite;
+    }
+
+    > #weave {
+      type: path;
+      d: "M 382 414 C 394 411 410 411 422 414 M 386 424 C 396 426 408 426 418 424 M 387 433 C 397 435 407 435 417 433";
+      stroke: #3e2414;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      animation: fabric-in 12s ease-in-out infinite;
+    }
+
+    /* The subumbrella, seen through the bell */
+    > #inner {
+      type: path;
+      d: "M 300 290 C 304 216 346 180 402 180 C 458 180 500 216 504 290 C 466 302 338 302 300 290 Z";
+      fill: rgba(140, 215, 255, 0.12);
+      stroke: rgba(200, 245, 255, 0.28);
+      stroke-width: 1.2;
+      animation: jelly-out 12s ease-in-out infinite;
+    }
+
+    > #bell {
+      type: path;
+      stroke-linejoin: round;
+      animation: bell-shape 12s infinite, bell-paint 12s ease-in-out infinite;
+    }
+
+    > #gores-red {
+      type: path;
+      fill: #d8463a;
+      animation: red-shape 12s infinite, fabric-in 12s ease-in-out infinite;
+    }
+
+    > #gores-teal {
+      type: path;
+      fill: #2c8790;
+      animation: teal-shape 12s infinite, fabric-in 12s ease-in-out infinite;
+    }
+
+    > #seams {
+      type: path;
+      stroke: rgba(255, 244, 228, 0.42);
+      stroke-width: 1.1;
+      animation: seams-shape 12s infinite;
+    }
+
+    > #shade {
+      type: path;
+      animation: bell-shape 12s infinite, shade-paint 12s ease-in-out infinite;
+    }
+
+    /* The burner lights the envelope from inside */
+    > #burn-glow {
+      type: circle;
+      cx: 402px;
+      cy: 318px;
+      r: 96px;
+      fill: radial-gradient(circle 96px at 402px 318px, rgba(255, 210, 120, 0.7) 0%, rgba(255, 150, 70, 0.25) 45%, rgba(255, 120, 60, 0) 100%);
+      mix-blend-mode: plus-lighter;
+      opacity: 0;
+      animation: burn-glow 12s ease-out infinite;
+    }
+
+    > #sheen {
+      type: path;
+      fill: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 100%);
+      animation: sheen-shape 12s ease-in-out infinite;
+    }
+
+    > #skirt {
+      type: path;
+      d: "M 366 352 C 390 360 414 360 438 352 L 426 378 C 410 382 394 382 378 378 Z";
+      fill: linear-gradient(90deg, #a33c2c 0%, #7a2a22 100%);
+      animation: fabric-in 12s ease-in-out infinite;
+    }
+
+    > #core {
+      translate: 402px 224px;
+      animation: core-sink 12s ease-in-out infinite;
+
+      > #core-glow {
+        type: circle;
+        r: 64px;
+        mix-blend-mode: plus-lighter;
+        animation: core-glow 12s ease-in-out infinite;
+      }
+
+      > #core-shape {
+        type: path;
+        opacity: 0.5;
+        animation: core-shape 12s ease-in-out infinite;
+      }
+
+      > #burner {
+        transform-origin: 0px 10px;
+        animation: burn 12s ease-out infinite;
+
+        > #tongue {
+          type: path;
+          d: "M 0 -16 C -3 -8 -6 -2 -5 3 C -4 7 -2 8 0 8 C 2 8 4 7 5 3 C 6 -2 3 -8 0 -16 Z";
+          fill: #fff4d0;
+          transform-origin: 0px 8px;
+          animation: flicker 0.4s ease-in-out infinite, fabric-in 12s ease-in-out infinite;
+        }
+      }
+    }
+  }
+}
+
+/* In front of the hero: the water's tint over whatever is submerged, the surface, spray */
+#front {
+  animation: sea-cam 12s infinite;
+
+  > #veil {
+    type: path;
+    fill: linear-gradient(from 0px 0px to 0px 600px, rgba(40, 130, 170, 0.3) 0%, rgba(8, 40, 80, 0.26) 100%);
+    animation: wave 1.5s ease-in-out infinite alternate;
+  }
+
+  > #surface-line {
+    type: path;
+    stroke: rgba(225, 245, 255, 0.7);
+    stroke-width: 2;
+    mix-blend-mode: plus-lighter;
+    animation: wave-line 1.5s ease-in-out infinite alternate;
+  }
+
+  > #splashes {
+    /* One splash stamped twice: the breach and the plunge, shifted with time-offset */
+    > #splash {
+      repeat: 2;
+      translate: calc(sibling-index() * 40px + 364px) 0px;
+      time-offset: calc(sibling-index() * 5100 - 2000);
+
+      > #crown { type: path; fill: rgba(235, 250, 255, 0.7); opacity: 0; animation: crown 12s 1; }
+      > #ring {
+        repeat: 2;
+        type: ellipse;
+        rx: 20px;
+        ry: 3px;
+        stroke: rgba(235, 250, 255, 0.85);
+        stroke-width: 2;
+        opacity: 0;
+        animation: ripple 12s 1;
+        animation-delay: calc(sibling-index() * 0.25s - 0.25s);
+      }
+      > #fan {
+        > #drop {
+          repeat: 9;
+          rotate: calc(sibling-index() * 16deg - 80deg);
+          > #bead {
+            type: circle;
+            r: calc(2px + mod(sibling-index() * 3, 4) * 0.8px);
+            fill: #f2fbff;
+            opacity: 0;
+            animation: spray 12s 1;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Near: soft motes drifting past the lens underwater */
+#near {
+  animation: near-cam 12s infinite;
+
+  > #mote {
+    repeat: 9;
+    type: circle;
+    cx: calc(mod(sibling-index() * 5, 9) * 95px + 20px);
+    cy: calc(mod(sibling-index() * 4, 9) * 150px + 80px);
+    r: calc(5px + mod(sibling-index() * 2, 3) * 4px);
+    fill: radial-gradient(rgba(200, 240, 255, 0.5) 0%, rgba(200, 240, 255, 0) 70%);
+    animation: plankton 4s linear infinite;
+    animation-delay: calc(sibling-index() * -0.45s);
+  }
+}
+
+#vignette {
+  type: rect;
+  width: 800px;
+  height: 600px;
+  fill: radial-gradient(circle 560px at 400px 300px, rgba(4, 8, 24, 0) 55%, rgba(4, 8, 24, 0.5) 100%);
+}

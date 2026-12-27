@@ -1,0 +1,2126 @@
+{
+  "version": "character.v1",
+  "id": "human.sections.v1",
+  "name": "Human · cross-section volume",
+  "description": "A proportionate 1.8 m human without textures. Deformation test: elbows bend to 105°, then each knee to 95° with hip flexion. This checks joint shape, not a walk cycle.",
+  "design_notes": "Elliptical cross sections explicitly control width and depth at pelvis, waist, ribcage, shoulders, neck, head and limbs. One connected implicit union. Anatomical joint centers; half-angle support bones transfer local weights to retain volume at deep bends. No painted surface.",
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "pelvis",
+      "parent": "root",
+      "offset": [
+        0,
+        0.98,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "chest",
+      "parent": "pelvis",
+      "offset": [
+        0,
+        0.43,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "offset": [
+        0,
+        0.12,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "offset": [
+        0,
+        0.105,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "crown",
+      "parent": "head",
+      "offset": [
+        0,
+        0.155,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "shoulder.L",
+      "parent": "chest",
+      "offset": [
+        0.205,
+        -0.015,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "elbow.L",
+      "parent": "shoulder.L",
+      "offset": [
+        0.185,
+        -0.255,
+        0
+      ],
+      "limits": [
+        [
+          -180,
+          180
+        ],
+        [
+          -90,
+          90
+        ],
+        [
+          -180,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "wrist.L",
+      "parent": "elbow.L",
+      "offset": [
+        0.155,
+        -0.225,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "hand.L",
+      "parent": "wrist.L",
+      "offset": [
+        0.052,
+        -0.09,
+        0.005
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "hip.L",
+      "parent": "pelvis",
+      "offset": [
+        0.115,
+        -0.025,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "knee.L",
+      "parent": "hip.L",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "limits": [
+        [
+          -5,
+          105
+        ],
+        [
+          -10,
+          10
+        ],
+        [
+          -10,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "ankle.L",
+      "parent": "knee.L",
+      "offset": [
+        0,
+        -0.45,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "toe.L",
+      "parent": "ankle.L",
+      "offset": [
+        0,
+        -0.035,
+        0.175
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "elbow.L.support",
+      "parent": "shoulder.L",
+      "offset": [
+        0.185,
+        -0.255,
+        0
+      ],
+      "limits": [
+        [
+          -180,
+          180
+        ],
+        [
+          -90,
+          90
+        ],
+        [
+          -180,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "knee.L.support",
+      "parent": "hip.L",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "shoulder.R",
+      "parent": "chest",
+      "offset": [
+        -0.205,
+        -0.015,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "elbow.R",
+      "parent": "shoulder.R",
+      "offset": [
+        -0.185,
+        -0.255,
+        0
+      ],
+      "limits": [
+        [
+          -180,
+          180
+        ],
+        [
+          -90,
+          90
+        ],
+        [
+          -180,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "wrist.R",
+      "parent": "elbow.R",
+      "offset": [
+        -0.155,
+        -0.225,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "hand.R",
+      "parent": "wrist.R",
+      "offset": [
+        -0.052,
+        -0.09,
+        0.005
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "hip.R",
+      "parent": "pelvis",
+      "offset": [
+        -0.115,
+        -0.025,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "knee.R",
+      "parent": "hip.R",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "limits": [
+        [
+          -5,
+          105
+        ],
+        [
+          -10,
+          10
+        ],
+        [
+          -10,
+          10
+        ]
+      ]
+    },
+    {
+      "id": "ankle.R",
+      "parent": "knee.R",
+      "offset": [
+        0,
+        -0.45,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "toe.R",
+      "parent": "ankle.R",
+      "offset": [
+        0,
+        -0.035,
+        0.175
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "elbow.R.support",
+      "parent": "shoulder.R",
+      "offset": [
+        -0.185,
+        -0.255,
+        0
+      ],
+      "limits": [
+        [
+          -180,
+          180
+        ],
+        [
+          -90,
+          90
+        ],
+        [
+          -180,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "knee.R.support",
+      "parent": "hip.R",
+      "offset": [
+        0,
+        -0.44,
+        0
+      ],
+      "limits": [
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ],
+        [
+          -120,
+          120
+        ]
+      ]
+    }
+  ],
+  "primitives": [
+    {
+      "id": "torso",
+      "type": "sections",
+      "edge": "edge.chest",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.22,
+          0.1,
+          0.08
+        ],
+        [
+          -0.12,
+          0.15,
+          0.115
+        ],
+        [
+          0,
+          0.17,
+          0.12
+        ],
+        [
+          0.2,
+          0.155,
+          0.105
+        ],
+        [
+          0.4,
+          0.15,
+          0.105
+        ],
+        [
+          0.65,
+          0.195,
+          0.125
+        ],
+        [
+          0.85,
+          0.215,
+          0.13
+        ],
+        [
+          1,
+          0.195,
+          0.105
+        ],
+        [
+          1.08,
+          0.12,
+          0.08
+        ]
+      ]
+    },
+    {
+      "id": "neck",
+      "type": "sections",
+      "edge": "edge.neck",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.1,
+          0.09,
+          0.08
+        ],
+        [
+          0.25,
+          0.065,
+          0.065
+        ],
+        [
+          0.65,
+          0.055,
+          0.06
+        ],
+        [
+          1.65,
+          0.064,
+          0.065
+        ]
+      ]
+    },
+    {
+      "id": "head",
+      "type": "sections",
+      "edge": "edge.crown",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0.012
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.42,
+          0.055,
+          0.07
+        ],
+        [
+          -0.25,
+          0.075,
+          0.085
+        ],
+        [
+          0.05,
+          0.095,
+          0.095
+        ],
+        [
+          0.42,
+          0.095,
+          0.095
+        ],
+        [
+          0.78,
+          0.082,
+          0.086
+        ],
+        [
+          1.02,
+          0.04,
+          0.05
+        ],
+        [
+          1.07,
+          0.008,
+          0.012
+        ]
+      ]
+    },
+    {
+      "id": "upper_arm.L",
+      "type": "sections",
+      "edge": "edge.elbow.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.12,
+          0.055,
+          0.06
+        ],
+        [
+          0,
+          0.074,
+          0.073
+        ],
+        [
+          0.2,
+          0.071,
+          0.071
+        ],
+        [
+          0.5,
+          0.063,
+          0.062
+        ],
+        [
+          0.8,
+          0.048,
+          0.048
+        ],
+        [
+          1,
+          0.045,
+          0.045
+        ],
+        [
+          1.1,
+          0.042,
+          0.042
+        ]
+      ]
+    },
+    {
+      "id": "forearm.L",
+      "type": "sections",
+      "edge": "edge.wrist.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.12,
+          0.045,
+          0.045
+        ],
+        [
+          0,
+          0.047,
+          0.046
+        ],
+        [
+          0.2,
+          0.056,
+          0.053
+        ],
+        [
+          0.45,
+          0.052,
+          0.049
+        ],
+        [
+          0.75,
+          0.039,
+          0.037
+        ],
+        [
+          1,
+          0.028,
+          0.029
+        ],
+        [
+          1.1,
+          0.028,
+          0.028
+        ]
+      ]
+    },
+    {
+      "id": "hand.L",
+      "type": "sections",
+      "edge": "edge.hand.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.15,
+          0.029,
+          0.03
+        ],
+        [
+          0,
+          0.033,
+          0.031
+        ],
+        [
+          0.3,
+          0.044,
+          0.027
+        ],
+        [
+          0.75,
+          0.042,
+          0.025
+        ],
+        [
+          1,
+          0.03,
+          0.021
+        ],
+        [
+          1.12,
+          0.008,
+          0.01
+        ]
+      ]
+    },
+    {
+      "id": "thigh.L",
+      "type": "sections",
+      "edge": "edge.knee.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.17,
+          0.085,
+          0.1
+        ],
+        [
+          0,
+          0.099,
+          0.1
+        ],
+        [
+          0.22,
+          0.096,
+          0.095
+        ],
+        [
+          0.5,
+          0.084,
+          0.085
+        ],
+        [
+          0.8,
+          0.064,
+          0.067
+        ],
+        [
+          1,
+          0.056,
+          0.059
+        ],
+        [
+          1.08,
+          0.053,
+          0.054
+        ]
+      ]
+    },
+    {
+      "id": "calf.L",
+      "type": "sections",
+      "edge": "edge.ankle.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.1,
+          0.055,
+          0.057
+        ],
+        [
+          0,
+          0.055,
+          0.06
+        ],
+        [
+          0.18,
+          0.066,
+          0.075
+        ],
+        [
+          0.35,
+          0.066,
+          0.075
+        ],
+        [
+          0.65,
+          0.047,
+          0.056
+        ],
+        [
+          0.9,
+          0.034,
+          0.04
+        ],
+        [
+          1.1,
+          0.031,
+          0.034
+        ]
+      ]
+    },
+    {
+      "id": "foot.L",
+      "type": "sections",
+      "edge": "edge.toe.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.32,
+          0.035,
+          0.038
+        ],
+        [
+          0,
+          0.042,
+          0.047
+        ],
+        [
+          0.25,
+          0.045,
+          0.055
+        ],
+        [
+          0.65,
+          0.045,
+          0.038
+        ],
+        [
+          1,
+          0.038,
+          0.03
+        ],
+        [
+          1.15,
+          0.008,
+          0.013
+        ]
+      ]
+    },
+    {
+      "id": "upper_arm.R",
+      "type": "sections",
+      "edge": "edge.elbow.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.12,
+          0.055,
+          0.06
+        ],
+        [
+          0,
+          0.074,
+          0.073
+        ],
+        [
+          0.2,
+          0.071,
+          0.071
+        ],
+        [
+          0.5,
+          0.063,
+          0.062
+        ],
+        [
+          0.8,
+          0.048,
+          0.048
+        ],
+        [
+          1,
+          0.045,
+          0.045
+        ],
+        [
+          1.1,
+          0.042,
+          0.042
+        ]
+      ]
+    },
+    {
+      "id": "forearm.R",
+      "type": "sections",
+      "edge": "edge.wrist.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.12,
+          0.045,
+          0.045
+        ],
+        [
+          0,
+          0.047,
+          0.046
+        ],
+        [
+          0.2,
+          0.056,
+          0.053
+        ],
+        [
+          0.45,
+          0.052,
+          0.049
+        ],
+        [
+          0.75,
+          0.039,
+          0.037
+        ],
+        [
+          1,
+          0.028,
+          0.029
+        ],
+        [
+          1.1,
+          0.028,
+          0.028
+        ]
+      ]
+    },
+    {
+      "id": "hand.R",
+      "type": "sections",
+      "edge": "edge.hand.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.15,
+          0.029,
+          0.03
+        ],
+        [
+          0,
+          0.033,
+          0.031
+        ],
+        [
+          0.3,
+          0.044,
+          0.027
+        ],
+        [
+          0.75,
+          0.042,
+          0.025
+        ],
+        [
+          1,
+          0.03,
+          0.021
+        ],
+        [
+          1.12,
+          0.008,
+          0.01
+        ]
+      ]
+    },
+    {
+      "id": "thigh.R",
+      "type": "sections",
+      "edge": "edge.knee.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.17,
+          0.085,
+          0.1
+        ],
+        [
+          0,
+          0.099,
+          0.1
+        ],
+        [
+          0.22,
+          0.096,
+          0.095
+        ],
+        [
+          0.5,
+          0.084,
+          0.085
+        ],
+        [
+          0.8,
+          0.064,
+          0.067
+        ],
+        [
+          1,
+          0.056,
+          0.059
+        ],
+        [
+          1.08,
+          0.053,
+          0.054
+        ]
+      ]
+    },
+    {
+      "id": "calf.R",
+      "type": "sections",
+      "edge": "edge.ankle.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.1,
+          0.055,
+          0.057
+        ],
+        [
+          0,
+          0.055,
+          0.06
+        ],
+        [
+          0.18,
+          0.066,
+          0.075
+        ],
+        [
+          0.35,
+          0.066,
+          0.075
+        ],
+        [
+          0.65,
+          0.047,
+          0.056
+        ],
+        [
+          0.9,
+          0.034,
+          0.04
+        ],
+        [
+          1.1,
+          0.031,
+          0.034
+        ]
+      ]
+    },
+    {
+      "id": "foot.R",
+      "type": "sections",
+      "edge": "edge.toe.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          -0.32,
+          0.035,
+          0.038
+        ],
+        [
+          0,
+          0.042,
+          0.047
+        ],
+        [
+          0.25,
+          0.045,
+          0.055
+        ],
+        [
+          0.65,
+          0.045,
+          0.038
+        ],
+        [
+          1,
+          0.038,
+          0.03
+        ],
+        [
+          1.15,
+          0.008,
+          0.013
+        ]
+      ]
+    },
+    {
+      "id": "shoulder.L",
+      "type": "sections",
+      "edge": "edge.shoulder.L",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          0,
+          0.08,
+          0.08
+        ],
+        [
+          0.4,
+          0.08,
+          0.09
+        ],
+        [
+          0.8,
+          0.075,
+          0.08
+        ],
+        [
+          1.15,
+          0.06,
+          0.065
+        ]
+      ]
+    },
+    {
+      "id": "shoulder.R",
+      "type": "sections",
+      "edge": "edge.shoulder.R",
+      "layer": "layer.primitives",
+      "offset_local": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        0.55,
+        0.59,
+        0.63
+      ],
+      "rings": [
+        [
+          0,
+          0.08,
+          0.08
+        ],
+        [
+          0.4,
+          0.08,
+          0.09
+        ],
+        [
+          0.8,
+          0.075,
+          0.08
+        ],
+        [
+          1.15,
+          0.06,
+          0.065
+        ]
+      ]
+    }
+  ],
+  "joint_supports": [
+    {
+      "bone": "elbow.L.support",
+      "radius": 0.16,
+      "influences": [
+        "shoulder.L",
+        "elbow.L"
+      ]
+    },
+    {
+      "bone": "knee.L.support",
+      "radius": 0.145,
+      "influences": [
+        "hip.L",
+        "knee.L"
+      ]
+    },
+    {
+      "bone": "elbow.R.support",
+      "radius": 0.16,
+      "influences": [
+        "shoulder.R",
+        "elbow.R"
+      ]
+    },
+    {
+      "bone": "knee.R.support",
+      "radius": 0.145,
+      "influences": [
+        "hip.R",
+        "knee.R"
+      ]
+    }
+  ],
+  "animation": {
+    "name": "Elbows 105° · knees 95°",
+    "fps": 12,
+    "duration": 5,
+    "frame_count": 60,
+    "tracks": [
+      {
+        "bone": "elbow.L",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 6,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 16,
+            "value": [
+              -108.02362,
+              -33.22818,
+              44.67199
+            ]
+          },
+          {
+            "frame": 22,
+            "value": [
+              -108.02362,
+              -33.22818,
+              44.67199
+            ]
+          },
+          {
+            "frame": 28,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "elbow.L.support",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 6,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 16,
+            "value": [
+              -47.02257,
+              -26.7484,
+              11.81086
+            ]
+          },
+          {
+            "frame": 22,
+            "value": [
+              -47.02257,
+              -26.7484,
+              11.81086
+            ]
+          },
+          {
+            "frame": 28,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              -0.0,
+              -0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "knee.L",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 30,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 38,
+            "value": [
+              95,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 41,
+            "value": [
+              95,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 47,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "knee.L.support",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 30,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 38,
+            "value": [
+              47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 41,
+            "value": [
+              47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 47,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "hip.L",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 30,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 38,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 41,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 47,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "ankle.L",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 30,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 38,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 41,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 47,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "elbow.R",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 6,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 16,
+            "value": [
+              -108.02362,
+              33.22818,
+              -44.67199
+            ]
+          },
+          {
+            "frame": 22,
+            "value": [
+              -108.02362,
+              33.22818,
+              -44.67199
+            ]
+          },
+          {
+            "frame": 28,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "elbow.R.support",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 6,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 16,
+            "value": [
+              -47.02257,
+              26.7484,
+              -11.81086
+            ]
+          },
+          {
+            "frame": 22,
+            "value": [
+              -47.02257,
+              26.7484,
+              -11.81086
+            ]
+          },
+          {
+            "frame": 28,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "knee.R",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 42,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 50,
+            "value": [
+              95,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 53,
+            "value": [
+              95,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "knee.R.support",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 42,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 50,
+            "value": [
+              47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 53,
+            "value": [
+              47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "hip.R",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 42,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 50,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 53,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "bone": "ankle.R",
+        "channel": "rotation",
+        "interpolation": "smoothstep",
+        "keys": [
+          {
+            "frame": 0,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 42,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 50,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 53,
+            "value": [
+              -47.5,
+              0,
+              0
+            ]
+          },
+          {
+            "frame": 59,
+            "value": [
+              0.0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "label": "Neutral form",
+        "start": 0,
+        "end": 6
+      },
+      {
+        "label": "Elbows 105°",
+        "start": 6,
+        "end": 28
+      },
+      {
+        "label": "Left knee 95°",
+        "start": 30,
+        "end": 47
+      },
+      {
+        "label": "Right knee 95°",
+        "start": 42,
+        "end": 59
+      }
+    ]
+  },
+  "settings": {
+    "voxel": 0.04,
+    "blend": 0.025,
+    "texture_size": 1024,
+    "max_triangles": 20000,
+    "validation_substeps": 2,
+    "roughness": 0.9,
+    "appearance": "clay",
+    "surface_relaxation": 3
+  },
+  "paint": []
+}

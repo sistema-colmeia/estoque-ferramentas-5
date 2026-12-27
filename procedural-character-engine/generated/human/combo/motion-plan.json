@@ -1,0 +1,54 @@
+{
+  "source": "assistant_llm",
+  "scenario": "A person performs a deep lunge, rises and turns, jumps with a turn, lands softly and bows.",
+  "anatomy": "Hips flex before knees, which bend only in the permitted direction; ankles compensate for shin tilt. Clavicles, shoulders, elbows and wrists work together. Lumbar spine and chest distribute the lean; the neck maintains head direction.",
+  "phases": [
+    {
+      "frames": [
+        0,
+        10
+      ],
+      "mechanics": "The front leg bends deeply while the rear leg extends back. Arms reach forward and sideways as counterweights; the torso leans toward the front support."
+    },
+    {
+      "frames": [
+        10,
+        22
+      ],
+      "mechanics": "Rise from the lunge, step and turn 180 degrees. Hips and knees lift the free leg; arms change position asymmetrically."
+    },
+    {
+      "frames": [
+        22,
+        28
+      ],
+      "mechanics": "Prepare for the jump: flex hips, knees and ankles, then extend them and swing both arms."
+    },
+    {
+      "frames": [
+        28,
+        38
+      ],
+      "mechanics": "Jump with another 180-degree turn. Hips and knees tuck the legs in flight; arms open. Knees extend before landing."
+    },
+    {
+      "frames": [
+        38,
+        46
+      ],
+      "mechanics": "Land with another knee bend and small torso lean, then straighten. Feet and all other edge volumes remain above the floor."
+    },
+    {
+      "frames": [
+        46,
+        59
+      ],
+      "mechanics": "Bow through hips, lumbar spine and chest. The neck compensates; arms move back and sideways before returning to a stable stance."
+    }
+  ],
+  "constraints": "Explicit LLM-authored key poses; the runtime does not create motion. Joint and layer capsules are checked in 237 sampled poses. This is not a physics simulation or a dynamic-balance test.",
+  "camera": {
+    "yaw": 0.55,
+    "pitch": 0.2
+  }
+}

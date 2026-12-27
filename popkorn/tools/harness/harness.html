@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Popkorn vs lottie-web harness</title>
+<style>
+  body { margin: 0; background: #c9c9c9; font: 13px system-ui; color: #111; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #eee; border-bottom: 1px solid #999; }
+  .bar label { display: flex; gap: 4px; align-items: center; }
+  .row { display: flex; gap: 16px; padding: 12px; }
+  .pane { text-align: center; }
+  #lot, popkorn-player, #thorvgPane { display: block; background: #c9c9c9; }
+  #lot canvas, #thorvgPane canvas { display: block; }
+  h3 { margin: 4px; }
+  #status { padding: 0 12px 12px; white-space: pre-wrap; font-family: ui-monospace, monospace; }
+  #inspector { display: flex; gap: 16px; padding: 12px; border-top: 1px solid #999; align-items: flex-start; flex-wrap: wrap; }
+  #inspector canvas { display: block; background: #c9c9c9; border: 1px solid #999; image-rendering: pixelated; }
+  #inspStats { font-family: ui-monospace, monospace; white-space: pre-wrap; margin: 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>Lottie JSON <input type="file" id="jsonFile" accept="application/json"></label>
+  <label>Popkorn CSS <input type="file" id="cssFile" accept=".css,text/css"></label>
+  <label>t (s) <input type="number" id="tInput" step="0.05" value="0" style="width:5em"></label>
+  <button type="button" id="stepBack">-1 frame</button>
+  <button type="button" id="stepFwd">+1 frame</button>
+  <button type="button" id="diffBtn">pixel diff</button>
+</div>
+<div class="row">
+  <div class="pane"><h3>lottie-web (parity floor)</h3><div id="lot"></div></div>
+  <div class="pane"><h3>thorvg (reference)</h3><div id="thorvgPane"></div></div>
+  <div class="pane"><h3>popkorn-player</h3><popkorn-player id="pc"></popkorn-player></div>
+</div>
+<pre id="status"></pre>
+
+<!-- lottie-web 5.12.2 from a CDN; ?lottie=<url> overrides (README "Working offline"). -->
+<script id="lottieScript"></script>
+<!-- @thorvg/lottie-player 1.0.9 from a CDN, best-effort; ?thorvg=<url> overrides. -->
+<script id="thorvgScript"></script>
+<script type="module">
+import { aHash, cellRects, cropData, gridDiff, hamming, heatmap, regionDelta } from './diffmath.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 500);
+const H = +(q.get('h') || 500);
+// Frame<->second rate for the references: the file's own fr once loaded, unless ?fps= is given.
+let FPS = +(q.get('fps') || 30);
+const fpsOverridden = q.has('fps');
+const lottieSrc = q.get('lottie') || 'https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js';
+const thorvgSrc = q.get('thorvg') || 'https://unpkg.com/@thorvg/lottie-player@1.0.9/dist/lottie-player.js';
+const popkornBundle = q.get('bundle') || './dist/popkorn.js';
+const converterBundle = q.get('converter') || './dist/converter.js';
+
+const $ = (id) => document.getElementById(id);
+const status = $('status');
+const tInput = $('tInput');
+const lotEl = $('lot');
+const pc = $('pc');
+const thorvgPaneEl = $('thorvgPane');
+tInput.value = +(q.get('t') || 0);
+
+let anim = null;
+let pcReady = false;
+let lotReady = false;
+let thorvgAvailable = false;
+let thorvgProbed = false;
+let thorvgEl = null;
+let thorvgReady = false;
+let busy = 1; // loads in flight; the page bootstrap counts as one
+const errors = [];
+
+const log = (msg) => { status.textContent += `${msg}\n`; };
+// Errors and warnings go to the on-page log and to __status().errors.
+const report = (msg) => { errors.push(msg); log(msg); };
+window.addEventListener('error', (e) => report(`error: ${e.message}`));
+window.addEventListener('unhandledrejection', (e) => report(`error: ${e.reason?.message || e.reason}`));
+
+const r2 = (v) => +v.toFixed(2);
+window.__ready = () => pcReady && lotReady && (!thorvgAvailable || thorvgReady);
+window.__status = () => ({
+  ready: window.__ready(),
+  loading: busy > 0,
+  thorvg: thorvgReady ? 'ready' : !thorvgProbed || (thorvgAvailable && busy > 0) ? 'loading' : thorvgAvailable ? 'idle' : 'unavailable',
+  fps: FPS,
+  totalFrames: anim ? anim.totalFrames : null,
+  duration: anim ? +(anim.totalFrames / anim.frameRate).toFixed(3) : null,
+  w: W,
+  h: H,
+  t: +tInput.value,
+  errors: errors.slice(),
+});
+
+const attempt = async (what, fn) => {
+  try { await fn(); } catch (err) { report(`error: ${what}: ${err.message}`); }
+};
+
+const loadScript = (id, src, what) => new Promise((resolve, reject) => {
+  const s = $(id);
+  s.src = src;
+  s.onload = resolve;
+  s.onerror = () => reject(new Error(`failed to load ${what} from ${src}`));
+});
+
+// A failed import() hides the response, so the URL is re-fetched to show a server build error.
+async function importBundle(url, what) {
+  try {
+    return await import(url);
+  } catch (err) {
+    const res = await fetch(url).catch(() => null);
+    const detail = res && !res.ok
+      ? `HTTP ${res.status}${res.status === 500 ? `\n${await res.text()}` : ''}`
+      : err.message;
+    report(`error: ${what} failed to load from ${url}: ${detail}`);
+    return null;
+  }
+}
+
+async function fetchText(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+
+await attempt('lottie-web', () => loadScript('lottieScript', lottieSrc, 'lottie-web'));
+
+// thorvg is optional: any failure leaves the harness in two-player mode.
+try {
+  await loadScript('thorvgScript', thorvgSrc, 'thorvg lottie-player');
+  if (!customElements.get('lottie-player')) throw new Error('lottie-player custom element did not register');
+  thorvgAvailable = true;
+} catch (err) {
+  report(`warning: thorvg unavailable (${err.message}) — continuing in two-player mode`);
+  thorvgPaneEl.textContent = 'thorvg unavailable (see log)';
+}
+thorvgProbed = true;
+
+const popkorn = await importBundle(popkornBundle, 'popkorn bundle');
+popkorn?.registerPopkornPlayer();
+
+lotEl.style.width = pc.style.width = `${W}px`;
+lotEl.style.height = pc.style.height = `${H}px`;
+pc.setAttribute('loop', '');
+
+const lotCanvas = () => lotEl.querySelector('canvas');
+const tvgCanvas = () => thorvgEl?.querySelector('canvas');
+const pcCanvas = () => pc.querySelector('canvas') || pc.shadowRoot?.querySelector('canvas');
+
+// src is a URL (lottie-web fetches it, keeping relative image assets working) or a parsed object.
+async function loadLottie(src) {
+  if (anim) anim.destroy();
+  anim = null;
+  lotReady = false;
+  if (!window.lottie) throw new Error('lottie-web is not loaded');
+  const a = lottie.loadAnimation({
+    container: lotEl,
+    renderer: 'canvas',
+    loop: false,
+    autoplay: false,
+    ...(typeof src === 'string' ? { path: src } : { animationData: src }),
+  });
+  try {
+    // NOTE: lottie-web fires no event for a malformed document, hence the timeout.
+    await new Promise((resolve, reject) => {
+      a.addEventListener('DOMLoaded', resolve);
+      a.addEventListener('data_failed', () => reject(new Error('lottie-web could not load the animation data')));
+      a.addEventListener('error', (e) => reject(new Error(`lottie-web: ${e?.nativeError?.message || 'render error'}`)));
+      setTimeout(() => reject(new Error('lottie-web did not finish loading within 10s')), 10000);
+    });
+  } catch (err) {
+    a.destroy();
+    throw err;
+  }
+  anim = a;
+  const c = lotCanvas();
+  if (c) { c.style.width = `${W}px`; c.style.height = `${H}px`; }
+  if (!fpsOverridden && anim.frameRate) FPS = anim.frameRate;
+  log(`effective fps = ${FPS}${fpsOverridden ? ' (from ?fps=)' : ` (from lottie file fr=${anim.frameRate})`}`);
+  lotReady = true;
+}
+
+// Never throws: a failure reports, marks thorvg unavailable and leaves thorvgReady false.
+async function loadThorvg(data) {
+  thorvgReady = false;
+  if (!thorvgAvailable) return;
+  try {
+    if (!thorvgEl) {
+      thorvgEl = document.createElement('lottie-player');
+      thorvgEl.id = 'tvg';
+      thorvgEl.style.width = `${W}px`;
+      thorvgEl.style.height = `${H}px`;
+      thorvgPaneEl.appendChild(thorvgEl);
+    }
+    // thorvg's load() needs a parsed object, not a URL, and never rejects: failure is currentState 'error'.
+    await thorvgEl.load(data);
+    if (thorvgEl.currentState === 'error') {
+      throw new Error('thorvg failed to load the animation (bad WASM init or data) — see console');
+    }
+    thorvgEl.pause();
+    thorvgReady = true;
+    // The public .totalFrame is only populated by play(), so read the TVG binding.
+    const thorvgTotalFrame = thorvgEl.TVG?.totalFrame?.();
+    if (anim && Number.isFinite(thorvgTotalFrame) && Math.abs(thorvgTotalFrame - anim.totalFrames) > 1) {
+      report(`warning: thorvg totalFrame (${thorvgTotalFrame}) != lottie totalFrames (${anim.totalFrames}) — seekBoth's frame math may drift`);
+    }
+  } catch (err) {
+    thorvgAvailable = false;
+    report(`warning: thorvg unavailable (${err.message}) — continuing without thorvg reference`);
+    thorvgPaneEl.textContent = 'thorvg unavailable (see log)';
+  }
+}
+
+async function loadPopkorn(css) {
+  pcReady = false;
+  if (!popkorn) throw new Error('popkorn bundle is not loaded');
+  pc.source = css;
+  await nextFrame();
+  pc.pause();
+  pcReady = true;
+}
+
+let converter = null;
+// Converts the Lottie in the page; needs the converter bundle that serve.ts builds.
+async function convertAndLoad(data) {
+  converter ??= await importBundle(converterBundle, 'converter bundle');
+  if (!converter) {
+    report('error: css is required: no converter bundle (run `bun tools/harness/serve.ts`, or pass ?css= / pick a CSS file)');
+    return;
+  }
+  const { css, warnings, blocked } = converter.convertLottie(data);
+  if (warnings.length) report(`warning: converter: ${warnings.length} warning(s): ${warnings.slice(0, 3).join(' | ')}${warnings.length > 3 ? ' | …' : ''}`);
+  if (blocked.length) report(`warning: converter blocked: ${blocked.join(', ')}`);
+  await loadPopkorn(css);
+  log('popkorn scene converted in-page from the lottie JSON');
+}
+
+let cssSupplied = q.has('css'); // a supplied CSS wins over in-page conversion
+
+// lottie-web mutates its animationData, so every consumer gets its own parse of the text.
+async function loadJsonText(text, url) {
+  const parse = () => JSON.parse(text);
+  if (!Array.isArray(parse()?.layers)) throw new Error('not a Lottie document (no layers array)');
+  await loadLottie(url ?? parse());
+  await loadThorvg(parse());
+  if (!cssSupplied) await attempt('lottie conversion', () => convertAndLoad(parse()));
+}
+
+// Every load path ends by syncing all players to the current t.
+async function runLoad(what, fn) {
+  busy++;
+  await attempt(what, fn);
+  busy--;
+  await seekBoth(+tInput.value);
+}
+
+// File pickers replace whatever the query params loaded.
+$('jsonFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  runLoad(`lottie JSON ${file.name}`, async () => {
+    await loadJsonText(await file.text());
+    log(`loaded lottie JSON: ${file.name}`);
+  });
+});
+$('cssFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  cssSupplied = true;
+  runLoad(`popkorn CSS ${file.name}`, async () => {
+    await loadPopkorn(await file.text());
+    log(`loaded popkorn CSS: ${file.name}`);
+  });
+});
+
+// lottie-web and thorvg seek in frames, popkorn in ms; only the thorvg seek is awaited.
+async function seekAll(sec, quiet = false) {
+  if (anim) anim.goToAndStop(sec * FPS, true);
+  if (pcReady) pc.seek(sec * 1000);
+  tInput.value = sec;
+  if (!quiet) log(`t = ${sec}s (frame ${(sec * FPS).toFixed(1)})`);
+  if (thorvgReady) {
+    try { await thorvgEl.seek(sec * FPS); }
+    catch (err) { report(`warning: thorvg seek failed (${err.message})`); }
+  }
+}
+window.seekBoth = (sec) => seekAll(sec);
+
+const scratch = document.createElement('canvas');
+scratch.width = W; scratch.height = H;
+// willReadFrequently pins the CPU path: Chrome otherwise swaps resampler after repeated reads.
+const scratchCtx = scratch.getContext('2d', { willReadFrequently: true });
+
+// Stretch-fits any backing size to WxH; getImageData returns a fresh copy each call.
+function grab(el) {
+  scratchCtx.clearRect(0, 0, W, H);
+  scratchCtx.drawImage(el, 0, 0, W, H);
+  return { data: scratchCtx.getImageData(0, 0, W, H).data, width: W, height: H };
+}
+
+// Reference canvas for a ref name; throws when thorvg is asked for but not loaded.
+function refCanvasEl(ref) {
+  if (ref === 'thorvg') {
+    if (!thorvgReady) throw new Error("ref='thorvg' requested but thorvg is unavailable (failed to load, or no scene loaded yet — see log)");
+    return tvgCanvas();
+  }
+  return lotCanvas();
+}
+
+// a = reference ('lottie' or 'thorvg'), b = popkorn; null until both canvases exist.
+function getImages(ref = 'lottie') {
+  const rc = refCanvasEl(ref);
+  const pcc = pcCanvas();
+  if (!rc || !pcc) return null;
+  return { a: grab(rc), b: grab(pcc) };
+}
+
+const roundCell = (c) => ({ ...c, meanDelta: r2(c.meanDelta), coverage: r2(c.coverage) });
+const roundGrid = (g) => ({ meanDelta: r2(g.meanDelta), maxDelta: g.maxDelta, cells: g.cells.map(roundCell) });
+
+// Whole-canvas pixel delta between popkorn and ref at the current paused frame.
+window.__diff = (ref = 'lottie') => {
+  const imgs = getImages(ref);
+  if (!imgs) return { error: 'canvas not ready' };
+  const rd = regionDelta(imgs.a, imgs.b, { x: 0, y: 0, w: W, h: H });
+  const result = {
+    ref,
+    meanDelta: r2(rd.meanDelta),
+    maxDelta: rd.maxDelta,
+    samples: rd.samples,
+    worstPx: rd.worstPx,
+  };
+  log(JSON.stringify(result));
+  return result;
+};
+
+// Per-cell diff of popkorn vs ref over a cols x rows grid, worst cell first.
+window.__gridDiff = (cols = 8, rows = 8, ref = 'lottie') => {
+  const imgs = getImages(ref);
+  if (!imgs) return { error: 'canvas not ready' };
+  const out = { ref, ...roundGrid(gridDiff(imgs.a, imgs.b, cols, rows)) };
+  const worst = out.cells[0];
+  log(`gridDiff vs ${ref}: mean=${out.meanDelta} max=${out.maxDelta} worst=(${worst.col},${worst.row}) hashDist=${worst.hashDist}`);
+  return out;
+};
+
+// Grid diff of lottie-web vs thorvg, no popkorn: where the references themselves disagree.
+window.__refDiff = (cols = 8, rows = 8) => {
+  if (!thorvgReady) throw new Error('__refDiff requires thorvg, which is unavailable (see log)');
+  const lc = lotCanvas();
+  const tc = tvgCanvas();
+  if (!lc || !tc) return { error: 'canvas not ready' };
+  const out = roundGrid(gridDiff(grab(lc), grab(tc), cols, rows));
+  log(`refDiff (lottie vs thorvg): mean=${out.meanDelta} max=${out.maxDelta}`);
+  return out;
+};
+
+// rAF with a timeout fallback: a bare rAF can hang forever in a background tab.
+function nextFrame() {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    requestAnimationFrame(finish);
+    setTimeout(finish, 100);
+  });
+}
+
+// Grid-diffs n evenly spaced times across the lottie duration, worst frame first.
+async function scan(n, cols, rows) {
+  if (!anim) return { error: 'no lottie animation loaded' };
+  const duration = anim.totalFrames / anim.frameRate;
+  const EPS = 2; // cells at or below this meanDelta with hashDist 0 are not reported
+  const summarize = (a, b) => {
+    const { cells, meanDelta, maxDelta } = gridDiff(a, b, cols, rows);
+    const worstCells = cells
+      .filter((c) => c.hashDist > 0 || c.meanDelta > EPS)
+      .slice(0, 3)
+      .map((c) => { const { coverage, ...cell } = roundCell(c); return cell; });
+    return { meanDelta: r2(meanDelta), maxDelta, worstCells };
+  };
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    // the frame at exactly `op` is outside Lottie's drawable range, so the last sample is the last whole frame
+    const t = n > 1 ? Math.min((i / (n - 1)) * duration, duration - 1 / anim.frameRate) : 0;
+    await seekAll(t, true);
+    await nextFrame();
+    const lc = lotCanvas();
+    const pcc = pcCanvas();
+    if (!lc || !pcc) continue;
+    const pcImg = grab(pcc);
+    const lottieSummary = summarize(grab(lc), pcImg);
+    if (thorvgReady) {
+      frames.push({ t: +t.toFixed(3), lottie: lottieSummary, thorvg: summarize(grab(tvgCanvas()), pcImg) });
+    } else {
+      frames.push({ t: +t.toFixed(3), ...lottieSummary });
+    }
+  }
+  const worstOf = (f) => (f.thorvg ? Math.max(f.lottie.meanDelta, f.thorvg.meanDelta) : f.meanDelta);
+  frames.sort((p, q2) => worstOf(q2) - worstOf(p));
+  const worst = frames[0];
+  log(`scan: ${frames.length} frames over ${duration.toFixed(2)}s, worst t=${worst ? `${worst.t}s meanDelta=${worstOf(worst)}` : 'n/a'}`);
+  return { duration, frames };
+}
+
+// The result (or { error }) is also left on window.__lastScan, which is null while a scan runs.
+window.__scan = async (n = 12, cols = 8, rows = 8) => {
+  window.__lastScan = null;
+  try {
+    window.__lastScan = await scan(n, cols, rows);
+  } catch (err) {
+    window.__lastScan = { error: err.message };
+    throw err;
+  }
+  return window.__lastScan;
+};
+
+let inspector = null;
+function ensureInspector() {
+  if (inspector) return inspector;
+  const wrap = document.createElement('div');
+  wrap.id = 'inspector';
+  wrap.innerHTML =
+    '<div class="pane"><h3>lottie crop</h3><canvas id="inspLot"></canvas></div>' +
+    (thorvgAvailable ? '<div class="pane"><h3>thorvg crop</h3><canvas id="inspThorvg"></canvas></div>' : '') +
+    '<div class="pane"><h3>popkorn crop</h3><canvas id="inspPc"></canvas></div>' +
+    '<div class="pane"><h3 id="inspDiffLabel">diff heatmap (x8, red = delta)</h3><canvas id="inspDiff"></canvas></div>' +
+    '<pre id="inspStats"></pre>';
+  document.body.appendChild(wrap);
+  inspector = {
+    lotCnv: wrap.querySelector('#inspLot'),
+    thorvgCnv: wrap.querySelector('#inspThorvg'), // null when thorvg is unavailable
+    pcCnv: wrap.querySelector('#inspPc'),
+    diffCnv: wrap.querySelector('#inspDiff'),
+    diffLabel: wrap.querySelector('#inspDiffLabel'),
+    statsEl: wrap.querySelector('#inspStats'),
+  };
+  return inspector;
+}
+
+function paintScaled(canvasEl, data, w, h, scale) {
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  src.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0);
+  canvasEl.width = w * scale; canvasEl.height = h * scale;
+  const ctx = canvasEl.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(src, 0, 0, w * scale, h * scale);
+}
+
+// Fills the single inspector panel: every player's crop of the rect plus an x8 heatmap vs ref.
+window.__inspect = (x, y, w, h, ref = 'lottie') => {
+  const imgs = getImages(ref);
+  if (!imgs) return { error: 'canvas not ready' };
+  const rect = { x, y, w, h };
+  const { lotCnv, thorvgCnv, pcCnv, diffCnv, diffLabel, statsEl } = ensureInspector();
+  const scale = Math.max(1, Math.min(16, Math.round(64 / Math.max(w, h, 1))));
+
+  const refData = cropData(imgs.a, rect);
+  const pcData = cropData(imgs.b, rect);
+  const lc = lotCanvas();
+  if (ref === 'lottie') paintScaled(lotCnv, refData, w, h, scale);
+  else if (lc) paintScaled(lotCnv, cropData(grab(lc), rect), w, h, scale);
+  if (thorvgCnv && thorvgReady) {
+    paintScaled(thorvgCnv, ref === 'thorvg' ? refData : cropData(grab(tvgCanvas()), rect), w, h, scale);
+  }
+  paintScaled(pcCnv, pcData, w, h, scale);
+  paintScaled(diffCnv, heatmap(refData, pcData, 8), w, h, scale);
+  diffLabel.textContent = `diff heatmap vs ${ref} (x8, red = delta)`;
+
+  const rd = regionDelta(imgs.a, imgs.b, rect);
+  const stats = {
+    rect,
+    ref,
+    meanDelta: r2(rd.meanDelta),
+    maxDelta: rd.maxDelta,
+    coverage: r2(rd.coverage),
+    hashDist: hamming(aHash(imgs.a, rect), aHash(imgs.b, rect)),
+  };
+  statsEl.textContent = JSON.stringify(stats, null, 2);
+  log(`inspect ${JSON.stringify(stats)}`);
+  return stats;
+};
+
+// __inspect addressed by grid cell instead of pixel rect.
+window.__inspectCell = (col, row, cols = 8, rows = 8, ref = 'lottie') => {
+  const rect = cellRects(W, H, cols, rows)[row * cols + col];
+  if (!rect) return { error: `cell (${col},${row}) out of range for ${cols}x${rows} grid` };
+  return window.__inspect(rect.x, rect.y, rect.w, rect.h, ref);
+};
+
+tInput.addEventListener('change', (e) => seekBoth(+e.target.value));
+$('stepFwd').addEventListener('click', () => seekBoth(+tInput.value + 1 / FPS));
+$('stepBack').addEventListener('click', () => seekBoth(+tInput.value - 1 / FPS));
+$('diffBtn').addEventListener('click', () => window.__diff());
+
+// Query-param bootstrap: ?json=./cat.json[&css=./cat.css][&t=1.5]
+const jsonParam = q.get('json');
+const cssParam = q.get('css');
+if (jsonParam) await attempt(`lottie JSON ${jsonParam}`, async () => loadJsonText(await fetchText(jsonParam), jsonParam));
+if (cssParam) await attempt(`popkorn CSS ${cssParam}`, async () => loadPopkorn(await fetchText(cssParam)));
+busy--;
+// Unseeked references sit on frame 0 while popkorn autoplays, so sync all to ?t=.
+if (jsonParam || cssParam) await seekBoth(+tInput.value);
+
+log(`harness ready (thorvg ${thorvgAvailable ? 'available' : 'unavailable'}). ready() = ${window.__ready()}`);
+</script>
+</body>
+</html>

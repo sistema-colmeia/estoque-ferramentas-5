@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Popkorn Skia Demo",
+    "slug": "popkorn-skia-demo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "dev.popkorn.skiademo"
+    },
+    "android": {
+      "package": "dev.popkorn.skiademo"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        { "cameraPermission": "Allow Popkorn to scan QR codes pointing to .css scenes." }
+      ]
+    ]
+  }
+}

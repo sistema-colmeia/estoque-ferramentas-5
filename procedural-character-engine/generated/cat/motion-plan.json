@@ -1,0 +1,7 @@
+{
+  "source": "assistant_llm",
+  "scenario": "A cat runs in from the left, jumps three times, performs a flip, looks at the camera and moves its tail.",
+  "anatomy": "A short flexible body, relatively long legs, a short muzzle, upright ears and a raised segmented tail. Front and rear limb chains bend in different directions.",
+  "motion": "The coordinated dachshund sequence is adapted to another quadruped template. Ear and tail keys are authored for cat proportions. All four paws tuck and extend during the flip. The camera look is shared between neck and head.",
+  "constraints": "Per-edge and layer capsules. No generated surface or physics. Every frame and intermediate quarter frame is checked by the shared runtime."
+}

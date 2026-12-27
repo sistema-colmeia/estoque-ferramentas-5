@@ -1,0 +1,595 @@
+@import url("https://rsms.me/inter/inter.css");
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: oklch(0.145 0.004 264);
+  --foreground: oklch(0.985 0.004 264);
+  --card: oklch(0.179 0.004 264);
+  --card-foreground: oklch(0.985 0.004 264);
+  --popover: oklch(0.179 0.004 264);
+  --popover-foreground: oklch(0.985 0.004 264);
+  --primary: oklch(0.93 0.004 264);
+  --primary-foreground: oklch(0.17 0.004 264);
+  --secondary: oklch(0.22 0.004 264);
+  --secondary-foreground: oklch(0.92 0.004 264);
+  --muted: oklch(0.22 0.004 264);
+  --muted-foreground: oklch(0.65 0.004 264);
+  --accent: oklch(0.3 0.004 264);
+  --accent-foreground: oklch(0.985 0.004 264);
+  --destructive: oklch(0.7 0.193 22);
+  --border: oklch(0.3 0.004 264 / 0.7);
+  --input: oklch(0.3 0.004 264 / 0.7);
+  --ring: oklch(0.9 0.004 264 / 0.45);
+  --sidebar: oklch(0.179 0.004 264);
+  --sidebar-foreground: oklch(0.985 0.004 264);
+  --sidebar-primary: oklch(0.93 0.004 264);
+  --sidebar-border: oklch(0.27 0.004 264 / 0.6);
+  --code: oklch(0.2 0.004 264);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: "Inter", "Inter var", system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    monospace;
+}
+
+@layer components {
+  .docs-prose {
+    font-size: 15px;
+    line-height: 1.75;
+    color: color-mix(in oklch, var(--foreground) 85%, transparent);
+  }
+  .docs-prose h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+    margin: 0.25rem 0 1.5rem;
+  }
+  .docs-prose h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    margin: 2rem 0 0.75rem;
+  }
+  .docs-prose h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--foreground);
+    margin: 1.5rem 0 0.5rem;
+  }
+  .docs-prose h4 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground);
+    margin: 1.25rem 0 0.375rem;
+  }
+  .docs-prose p {
+    margin: 0.875rem 0;
+  }
+  .docs-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .docs-prose a:hover {
+    color: color-mix(in oklch, var(--primary) 80%, transparent);
+  }
+  .docs-prose strong {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .docs-prose ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 0.875rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .docs-prose ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin: 0.875rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .docs-prose li {
+    line-height: 1.75;
+  }
+  .docs-prose blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+    font-style: italic;
+    color: var(--muted-foreground);
+    margin: 1rem 0;
+  }
+  .docs-prose hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+  .docs-prose code {
+    border-radius: 0.25rem;
+    background: color-mix(in oklch, var(--secondary) 70%, transparent);
+    padding: 0.1rem 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--foreground);
+  }
+  .docs-prose pre {
+    margin: 1rem 0;
+    overflow: auto;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--code);
+    padding: 1rem;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .docs-prose pre code {
+    background: transparent;
+    padding: 0;
+    color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  }
+  .docs-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 13px;
+  }
+  .docs-prose th {
+    border: 1px solid var(--border);
+    background: color-mix(in oklch, var(--secondary) 50%, transparent);
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .docs-prose td {
+    border: 1px solid var(--border);
+    padding: 0.375rem 0.75rem;
+    vertical-align: top;
+  }
+  .docs-prose img {
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+  }
+  .docs-prose :is(h2, h3, h4) {
+    scroll-margin-top: 1rem;
+  }
+  .docs-prose .heading-anchor {
+    margin-left: 0.4em;
+    color: var(--muted-foreground);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .docs-prose .heading-anchor::before {
+    content: "#";
+  }
+  .docs-prose :is(h2, h3, h4):hover .heading-anchor,
+  .docs-prose .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  /* Code block: language label + copy button above the <pre>. */
+  .docs-prose .code-block {
+    margin: 1rem 0;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--code);
+  }
+  .docs-prose .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding: 0.3rem 0.5rem 0.3rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .docs-prose .code-copy {
+    border-radius: 0.25rem;
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-sans, inherit);
+    transition:
+      background 120ms,
+      color 120ms;
+  }
+  .docs-prose .code-copy:hover {
+    background: color-mix(in oklch, var(--secondary) 70%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Live scene: the running scene above its source. */
+  .docs-prose .scene-block {
+    margin: 1.25rem 0;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+  }
+  .docs-prose .scene-block-preview {
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--secondary) 35%, transparent);
+    padding: 1.25rem;
+  }
+  .docs-prose .scene-block .code-block {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* GitHub-style `> [!NOTE]` callouts. */
+  .docs-prose .callout {
+    margin: 1.25rem 0;
+    border: 1px solid
+      color-mix(in oklch, var(--callout, var(--primary)) 30%, transparent);
+    border-radius: 0.5rem;
+    background: color-mix(
+      in oklch,
+      var(--callout, var(--primary)) 9%,
+      transparent
+    );
+    padding: 0.75rem 1rem;
+  }
+  .docs-prose .callout > :first-child,
+  .docs-prose .callout > .callout-title + * {
+    margin-top: 0;
+  }
+  .docs-prose .callout > :last-child {
+    margin-bottom: 0;
+  }
+  .docs-prose .callout-title {
+    margin: 0 0 0.25rem;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--callout, var(--primary));
+  }
+  .docs-prose .callout-tip {
+    --callout: oklch(0.72 0.15 150);
+  }
+  .docs-prose .callout-warning,
+  .docs-prose .callout-caution {
+    --callout: oklch(0.78 0.14 75);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  /* Thin dark scrollbars with a faint always-visible rail that brightens on hover.
+     Pure CSS can't key off "currently scrolling" (no :scrolling pseudo), so we
+     keep the rail subtle at rest and brighten it when the cursor enters the
+     gutter — the same trick VS Code/Linear use for their CSS scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.35 0.004 264 / 0.6) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background-color: oklch(0.2 0.004 264 / 0.25);
+  }
+  ::-webkit-scrollbar:hover {
+    background-color: oklch(0.2 0.004 264 / 0.5);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: oklch(0.3 0.004 264 / 0.35);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: oklch(0.45 0.004 264 / 0.8);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* Keyboard focus fallback for hand-rolled controls; primitives set their own ring. */
+  :is(
+    a,
+    button,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  .npm__react-simple-code-editor__textarea:focus {
+    outline: none;
+  }
+  /* Every page is an app shell — a `h-full` column whose panes scroll
+     internally, never the document. `svh` (not `%`/`vh`) because a mobile URL
+     bar that collapses on scroll resizes the layout viewport, and with it the
+     player pane; the small-viewport height is the one value that never moves.
+     `overflow: hidden` keeps the document itself unscrollable so the bar can't
+     collapse in the first place. */
+  html,
+  body,
+  #root {
+    height: 100svh;
+    overflow: hidden;
+  }
+  body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "opsz" 32;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* driver.js onboarding tour — themed to the dark playground UI. Selectors carry
+   an extra `.popkorn-tour` class (the popover's `popoverClass`) so they outrank
+   driver.css's own single-class rules regardless of stylesheet import order. */
+.driver-popover.popkorn-tour {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px oklch(0 0 0 / 0.5);
+}
+.popkorn-tour .driver-popover-title {
+  font: 600 14px / 1.4 var(--font-sans);
+  color: var(--foreground);
+}
+.popkorn-tour .driver-popover-description {
+  font: 400 13px / 1.5 var(--font-sans);
+  color: var(--muted-foreground);
+}
+.popkorn-tour .driver-popover-progress-text {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.popkorn-tour .driver-popover-close-btn {
+  color: var(--muted-foreground);
+}
+.popkorn-tour .driver-popover-close-btn:hover,
+.popkorn-tour .driver-popover-close-btn:focus {
+  color: var(--foreground);
+}
+.popkorn-tour .driver-popover-footer-btn {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: 500 12px / 1.3 var(--font-sans);
+  padding: 4px 10px;
+}
+.popkorn-tour .driver-popover-footer-btn:hover,
+.popkorn-tour .driver-popover-footer-btn:focus {
+  background-color: color-mix(in oklch, var(--primary) 90%, black);
+}
+.popkorn-tour .driver-popover-prev-btn {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.popkorn-tour .driver-popover-prev-btn:hover {
+  background-color: color-mix(in oklch, var(--secondary) 80%, transparent);
+}
+/* Arrow triangle: recolor only the pointing side; the others stay transparent. */
+.driver-popover.popkorn-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--popover);
+}
+.driver-popover.popkorn-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--popover);
+}
+.driver-popover.popkorn-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--popover);
+}
+.driver-popover.popkorn-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--popover);
+}
+
+/* Docs code: unlayered so it beats the Prism theme the playground editor
+   loads (also unlayered). Palette tuned to the site's indigo. */
+.docs-prose .code-block pre,
+.docs-prose .scene-editor {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  text-shadow: none;
+  color: oklch(0.86 0.004 264);
+}
+.docs-prose .scene-editor {
+  padding: 0;
+}
+.docs-prose .scene-editor-input {
+  outline: none;
+  caret-color: var(--primary);
+}
+.docs-prose .scene-error {
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: oklch(0.72 0.16 25);
+}
+:is(.docs-prose, .hl) .token {
+  background: none;
+  font-style: normal;
+}
+:is(.docs-prose, .hl) .token.comment,
+:is(.docs-prose, .hl) .token.prolog,
+:is(.docs-prose, .hl) .token.doctype {
+  color: oklch(0.56 0.004 264);
+  font-style: italic;
+}
+:is(.docs-prose, .hl) .token.punctuation,
+:is(.docs-prose, .hl) .token.operator {
+  color: oklch(0.62 0.004 264);
+}
+:is(.docs-prose, .hl) .token.selector,
+:is(.docs-prose, .hl) .token.atrule,
+:is(.docs-prose, .hl) .token.rule,
+:is(.docs-prose, .hl) .token.keyword,
+:is(.docs-prose, .hl) .token.important,
+:is(.docs-prose, .hl) .token.tag {
+  color: oklch(0.78 0.12 290);
+}
+:is(.docs-prose, .hl) .token.property,
+:is(.docs-prose, .hl) .token.attr-name,
+:is(.docs-prose, .hl) .token.class-name,
+:is(.docs-prose, .hl) .token.builtin {
+  color: oklch(0.8 0.08 240);
+}
+:is(.docs-prose, .hl) .token.function {
+  color: oklch(0.83 0.09 195);
+}
+:is(.docs-prose, .hl) .token.string,
+:is(.docs-prose, .hl) .token.url,
+:is(.docs-prose, .hl) .token.attr-value,
+:is(.docs-prose, .hl) .token.template-string {
+  color: oklch(0.8 0.1 150);
+}
+:is(.docs-prose, .hl) .token.number,
+:is(.docs-prose, .hl) .token.unit,
+:is(.docs-prose, .hl) .token.hexcode,
+:is(.docs-prose, .hl) .token.color,
+:is(.docs-prose, .hl) .token.boolean,
+:is(.docs-prose, .hl) .token.constant {
+  color: oklch(0.82 0.1 65);
+}
+:is(.docs-prose, .hl) .token.variable {
+  color: oklch(0.86 0.004 264);
+}
+:is(.docs-prose, .hl) .token.parameter {
+  color: oklch(0.8 0.08 240);
+}
+
+/* Docs diagrams (docs/diagrams/*.svg), inlined: follow the site palette, not
+   the SVG's own light/dark media query. */
+.docs-prose .diagram {
+  margin: 1.5rem 0;
+}
+.docs-prose .diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.docs-prose .diagram .pkd .box {
+  fill: color-mix(in oklch, var(--secondary) 45%, transparent);
+  stroke: var(--border);
+}
+.docs-prose .diagram .pkd .key {
+  fill: color-mix(in oklch, var(--primary) 14%, transparent);
+  stroke: var(--primary);
+}
+.docs-prose .diagram .pkd .group {
+  stroke: color-mix(in oklch, var(--primary) 70%, transparent);
+}
+.docs-prose .diagram .pkd .t {
+  fill: var(--foreground);
+}
+.docs-prose .diagram .pkd .s {
+  fill: var(--muted-foreground);
+}
+.docs-prose .diagram .pkd :is(.label, .n) {
+  fill: var(--primary);
+}
+.docs-prose .diagram .pkd .wire {
+  stroke: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+}
+.docs-prose .diagram .pkd .head {
+  fill: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+}
+
+/* Home intro: `--p` is scroll progress 0..1 across the hero, set from
+   routes/-playground.tsx; the playground window grows from `--s0` to full. */
+/* NOTE: Start's dev style collector applies the raw-imported scene files; outrank their :root size. Drop once it skips them. */
+html.dark {
+  width: auto;
+  height: 100svh;
+}
+
+.intro {
+  --p: 0;
+  --s0: 0.84;
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    color-mix(in oklch, var(--primary) 14%, transparent),
+    transparent
+  );
+  background-repeat: no-repeat;
+}
+@media (max-width: 639px) {
+  .intro {
+    --s0: 0.9;
+  }
+}
+.intro-hero {
+  opacity: calc(1 - var(--p) * 1.5);
+}
+.intro-window {
+  overflow: hidden;
+  transform: scale(calc(var(--s0) + (1 - var(--s0)) * var(--p)));
+  transform-origin: top center;
+  border-radius: calc(14px * (1 - var(--p)));
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 -20px 80px -30px color-mix(in oklch, var(--primary) 35%, transparent);
+  will-change: transform;
+}

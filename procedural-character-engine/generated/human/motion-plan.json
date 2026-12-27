@@ -1,0 +1,7 @@
+{
+  "source": "assistant_llm",
+  "scenario": "A person raises their arms, turns with a step, returns, lowers their arms, crouches and stands up.",
+  "anatomy": "A separate biped hierarchy: pelvis, lumbar spine, spine, chest, neck and head; clavicles, shoulders, elbows, wrists, hands and fingers; hips, knees, ankles, heels and toes.",
+  "motion": "0–14: raise the arms through shoulders with clavicle and elbow motion. 14–20: hold. 20–34: turn and return, stepping with the right foot while the left toe anchors support; root motion compensates for the turn. 34–47: flex both hips, knees and ankles, with a small torso and arm counterbalance. Pelvis height has explicit keys to keep feet above the floor. 47–59: stand up. Numeric keys are LLM-authored; the runtime contains no motion presets.",
+  "constraints": "Per-joint limits and edge safety zones. Knees flex only along positive X. Every frame and intermediate quarter frame is checked by the shared runtime."
+}
