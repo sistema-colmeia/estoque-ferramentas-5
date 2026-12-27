@@ -1,0 +1,120 @@
+# Muse Video Skills
+
+A suite of production skills for **Muse**, the personal AI agent — battle-tested workflows for producing vertical short-form videos (YouTube Shorts / TikTok / Reels) end-to-end with code-driven pipelines: Three.js 3D scenes, Canvas 2D line art, Remotion motion graphics, flat 2D storybook animation, photorealistic ASMR nature clips, miniature-cooking videos, tilt-shift miniature-effect videos, and presenter-replacement edits. The suite currently contains **eleven skills**.
+
+Each skill is a self-contained playbook (a `SKILL.md`, some with a `skill.yaml`) that tells Muse exactly how to run one video format: a coded intake checklist the creator answers with short codes, a scene table, locked characters and voices, camera grammar, layered quality checks, and a ready-to-post delivery package.
+
+> Catatan singkat (Bahasa Indonesia): Ini kumpulan skill produksi video untuk agen AI personal Muse. Setiap folder adalah satu format video lengkap dengan checklist, tabel scene, dan cek kualitasnya. Silakan adaptasi path, webhook, dan aset ke setup kamu sendiri.
+
+## Snippets — 8-second previews
+
+Too busy to watch the full examples? Each snippet below is an 8-second highlight cut from one of the showcase productions (all eleven skills now have showcase examples; the two newest, `/mini-cooking` and `/tilt-shift`, are linked as files below the embedded previews) — the full videos live in the [Showcase](#showcase--real-productions-made-with-these-skills-contoh-hasil-nyata) section.
+
+https://github.com/user-attachments/assets/941c1ceb-19d6-469b-8908-ac5614f09a68
+
+https://github.com/user-attachments/assets/b9169ac3-3b6d-4483-9329-c9391a276170
+
+https://github.com/user-attachments/assets/c995368c-cb64-48e7-8cbf-6ad2100082f6
+
+https://github.com/user-attachments/assets/77db1f2c-dfe1-4eed-89a1-bb6eaede3516
+
+https://github.com/user-attachments/assets/40996adc-c3bd-44f7-8f16-f45b1eaf41df
+
+https://github.com/user-attachments/assets/70ec8414-d6bb-4667-a39b-19ef3327014d
+
+https://github.com/user-attachments/assets/f478d780-4e5c-44d5-8bf4-7a78f4a80ef7
+
+https://github.com/user-attachments/assets/f43171c6-4734-4574-bc92-f58d6904c7d7
+
+https://github.com/user-attachments/assets/f3262a7f-762d-42eb-8bb8-ec93cd3d0d93
+
+`/mini-cooking` snippet (8s): [examples/snippets/miniature-cooking-nasi-goreng.mp4](examples/snippets/miniature-cooking-nasi-goreng.mp4)
+
+`/tilt-shift` snippet (8s): [examples/snippets/tilt-shift-kampung-maket.mp4](examples/snippets/tilt-shift-kampung-maket.mp4)
+
+## Documentation / Dokumentasi
+
+📖 **Full usage guide (Bahasa Indonesia): [docs/PANDUAN.md](docs/PANDUAN.md)** — how to get and install these skills in Muse, how to use each command step by step (with example conversations), what you must adapt to your own setup, the shared quality system, and an FAQ/troubleshooting section.
+
+## The skills
+
+| Command | Skill folder | What it makes |
+|---|---|---|
+| `/roblox` | `skills/roblox_video/` | Roblox-style 3D vertical videos (Three.js): first-person POV narration + voiced dialog, locked blocky cast, locked dense-set standard (ROBLOX PADAT — blocky plastic + studs, three layered depth planes, realistic textures are a QC fail), locked cinematography standard (SINEMATOGRAFI REVISI — POV camera with slow push-in, main subject as frame hero, mandatory body reaction, light that changes with emotion, shot tempo shortening toward the peak), 8 themes |
+| `/stickman` | `skills/stickman_video/` | Stickman videos drawn entirely with code (Canvas 2D) in two modes: B1 minimal line art on paper, or B2 filled card characters in a coloured layered world with bold 1–3-word captions and a never-still camera |
+| `/motion` | `skills/motion_graphics_video/` | Motion-graphics explainers in Remotion: kinetic typography, a locked mascot presenter, five approval gates, locked MOTION LOOP + HERO LOWPOLY standard (seamless loop — circular script, first frame = highlight poster the last frame returns to, periodic music; flat poster background vs a dense, rich low-poly 3D hero object per scene, flat/painterly hero is a QC fail) |
+| `/onthel` | `skills/onthel_video/` | Onthel-style 3D videos: Indonesian small-town world with a locked rich-environment standard (textured, layered sets — only rider/bike stay stylized), human-proportioned low-poly riders on detailed classic bicycles |
+| `/hidup` | `skills/hidup_video/` | "Living World" overlay for any of the other skills: breathing/blinking characters, a world that moves on its own, living sound, prop-state continuity |
+| `/gantipresenter` | `skills/video_presenter_replacement/` | Edits an uploaded video: replaces the on-camera presenter with a 3D animated mascot streamer, Indonesian dub + burned-in subtitles |
+| `/color-pencil` | `skills/color_pencil_video/` | Colored-pencil-on-paper videos drawn with code: jittered strokes, hatched fills, line-boil animation |
+| `/storybook` | `skills/storybook_2d_flat_video/` | Flat 2D storybook videos: pastel palette, rounded simple shapes, locked cute characters, visual symbols, cross-sections and time-lapse growth, karaoke subtitles, five gates |
+| `/asmr` | `skills/asmr_video/` | Photorealistic ASMR clips in phone-recording style — rain is just one trigger category, alongside six other nature-sound families (ocean waves, river/waterfall, morning forest, campfire, rice-field wind, village night), tapping/soap-cutting, and cooking sounds: Indonesian village and nature scenes, no text, natural trigger audio with no music, camera movement that follows the title's meaning, batch production with frame+audio QC |
+| `/mini-cooking` | `skills/miniature_cooking_video/` | Photorealistic miniature-cooking videos: ALL cooking equipment is toy-sized mini, ingredients stay real original size beside it as scale reference, oversized ingredients enter as small cut pieces shown beside the whole ingredient, eggs are cracked into a normal bowl then spooned in, liquids go through a tiny spoon first, cooking steps follow the real recipe order, and the dish is only served in its dish at the very end once fully cooked; five gates, per-step segment production, final-frame QC |
+| `/tilt-shift` | `skills/tilt_shift_video/` | Tilt-shift miniature-effect videos: a village, city, market or harbour from a high angle made to look like a toy model — one thin sharp band following the main subject, smooth graduated blur above and below, saturation raised like model paint, slow push-in, an original-vs-tilt-shift comparison still as QC proof, plus a shift mode for architecture perspective correction; five gates |
+
+## Showcase — real productions made with these skills (contoh hasil nyata)
+
+One best example per skill, all produced end-to-end with the exact playbooks in this repo:
+
+| Production | Skill(s) | Format | What it demonstrates |
+|---|---|---|---|
+| ["Ada yang Ikut Jaga di Pos Ronda" — Part 1](examples/roblox-ikut-jaga-part1.mp4) | `/roblox` | 55.0s · 720x1280 · 30fps | The opener of a 3-part village-horror series: first-person POV narration with voiced dialog, locked character voices, kinetic sticker captions, mandatory theme music |
+| [Roblox Padat night-watch test](examples/roblox-padat-pos-ronda.mp4) | `/roblox` | 5.25s · 720x1280 · 30fps | The locked ROBLOX PADAT set standard: blocky plastic world with studs, dense three-layer village street (night-watch post, small shop, utility poles, laundry, empty house), cinematic light and living background motion — dense, not textured |
+| ["Penjaga Terakhir" — Part 3 of the same series](examples/hidup-ikut-jaga-part3.mp4) | `/roblox` + `/hidup` | 56.5s · 720x1280 · 30fps | The /hidup overlay's first full application on top of /roblox: breathing and blinking, reaction delays, living night ambience, props that keep their state across beats |
+| [Pos Ronda stickman test v2](examples/stickman-pos-ronda-v2.mp4) | `/stickman` | 29.12s · 720x1280 | A minimal line-art night-watch story drawn purely with code, shot with the 2D camera system (wide / medium / close-up / macro) |
+| ["Cara Membuat Motion Grafis"](examples/motion-cara-membuat-motion-grafis.mp4) | `/motion` | 99.47s · 1080x1920 | A full-resolution motion-graphics explainer: locked mascot presenter, kinetic typography, word-by-word sticker subtitles, all five approval gates. (Produced before the 2026-12-17 MOTION LOOP + HERO LOWPOLY standard — seamless loop + dense low-poly 3D hero per scene — which now governs new /motion productions) |
+| [Onthel rich-set village ride](examples/onthel-keliling-kampung.mp4) | `/onthel` | 5.2s · 720x1280 · 30fps | The locked SET KAYA PENUH standard: textured warung with readable signage, tile-roof houses, laundry, utility poles, detailed palms and bunded rice fields with real rice clumps — only the rider/bike stay stylized, living-world ambient motion throughout |
+| [PhoneBot presenter replacement](examples/gantipresenter-phonebot.mp4) | `/gantipresenter` | 58.4s | An existing talking-head video re-edited: presenter replaced by the animated 3D mascot streamer, Indonesian dub + burned-in subtitles, verified frame-by-frame with zero presenter leakage |
+| [Layangan Pertama di Kampung Senja](examples/color-pencil-layangan-pertama-kampung-senja.mp4) | `/color-pencil` | 31.7s · 720x1280 | Colored-pencil-on-paper drawn entirely with code: jittered multi-pass strokes, directional hatching, paper grain and line boil; a village kid's first kite falls, nearly hits a fence, then dances in the dusk sky |
+| [Benih Kecil Jadi Pohon Raksasa](examples/storybook-benih-kecil-jadi-pohon-raksasa.mp4) | `/storybook` | 29.5s · 720x1280 | Flat 2D pastel storybook: locked cute seed character grows through rain, a labelled soil/root cross-section and time-lapse into a giant tree, karaoke subtitles, loop-friendly falling seed ending |
+| [Mendaki Gunung Singgalang hujan deras](examples/asmr-mendaki-singgalang-hujan-deras.mp4) | `/asmr` | 10.0s · 720x1280 | First-person POV hiking a muddy rainforest trail in heavy rain: title-driven camera movement, matched rain physics (splashes and ripples in puddles), no text, no people, natural rain ASMR audio, frame+audio QC |
+| [Nasi goreng miniature cooking](examples/miniature-cooking-nasi-goreng.mp4) | `/mini-cooking` | 15.0s · 720x1280 · 30fps | Real-size ingredients beside a toy-sized stove, small cut pieces sauteed in the tiny wok, egg spooned from a normal bowl, rice spooned from a normal plate, soy sauce dripped via a tiny spoon, served only at the end with a whole prawn cracker as the final scale contrast |
+| [Kampung jadi maket (tilt-shift)](examples/tilt-shift-kampung-maket.mp4) | `/tilt-shift` | 8.0s · 720x1280 · 30fps | An Indonesian village from above turned into a moving toy model: buses, cars, motorcycles and people really move through the thin sharp band on the road, graduated blur above and below, raised saturation |
+
+> **Honest note:** one example video per skill **is included in this repo** under [`examples/`](examples/) — click a production title above to watch it. Full production outputs and working files are not kept here; media files are excluded elsewhere by design (see `.gitignore`). The skills are the recipes; these productions are what came out of them.
+
+## The shared quality system
+
+All skills share one quality stack, developed from real production failures:
+
+0. **Gate System (all skills)** — every skill runs five named approval gates adapted to its own pipeline (checklist/intake → assets & character → scene table **with storyboard images** → production → final QC). No gate is skipped or auto-approved; the user answers APPROVE, REVISE, or REGENERATE at each one. Exception: `/motion`'s storyboard gate presents a single preview image instead of a per-scene storyboard sheet, because its stage is the same static shot in every scene.
+1. **Asset Gate** — before any scene table or render, a per-video `ASSET-CHECKLIST.md` lists every needed asset item-by-item as present/missing; every missing item is built and verified on a read-back still *before* rendering. No more "rendered already, turns out X doesn't exist".
+2. **Isaac Check** — anti-"looks AI" discipline: one locked character identity (never a guessing sheet), the reference image wins over contradicting text, and every beat names its camera as *angle · lens · light* — "cinematic" is not a camera spec.
+3. **Send Check** — materials, light, camera: no flat colours (every material gets noise/dirt/roughness variation), light must bounce (key + sky + coloured bounce fill), camera at eye level looking *into* the space. One locked exception: `/roblox` replaces the materials point with ROBLOX PADAT — flat plastic + studs + dense three-layer sets, because realistic textures stop reading as Roblox.
+4. **HIDUP overlay** — life lives between the big actions: breath and blink cycles, reaction delay, ambient world motion, a breathing camera, three layers of living sound, and props that remember their state.
+
+5. **Anti Slop & Platform Policy (all skills)** — every video needs its own idea and story angle (no same-template-new-title), facts are checked before the script locks with the honest twist included, and QC gates must pass before anything ships. Platform rules (YouTube reused/inauthentic content and equivalents): no reuploads or compilations of other people's work, no copyrighted assets (unlicensed music, game textures/assets, fake brand logos — CC0/licensed/synthesised only), real variation across a slate/series so it never reads as templated mass production, AI-info/AI-generated disclosure labels enabled when the platform requires them, and no empty clickbait in title/thumbnail/first frame. Checked in internal QC before sending, including full-auto slates; if in doubt, fix it or report it — never ship a violation.
+
+Plus standing rules across the suite: theme-matched background music is mandatory (CC0 or synthesised only), kinetic per-word sticker subtitles with no background panel, honest QC that separates technical checks from actually watching the result, and a ready-to-post package (title, description, hashtags) with every finished video.
+
+## Install
+
+1. Clone this repo.
+2. Copy the skill folders you want from `skills/` into your own Muse custom-skills directory (e.g. `~/workspace/custom-skills/`).
+3. Ask Muse to use them — e.g. send `/roblox <your title>` in chat and Muse will run the skill's intake checklist.
+
+For the complete walkthrough — verification steps, per-skill usage, adaptation checklist, and troubleshooting — read the Indonesian guide: **[docs/PANDUAN.md](docs/PANDUAN.md)**.
+
+## Adapt it to your setup
+
+These skills were written for one creator's pipeline, then sanitised for release. Before using them, adapt:
+
+- **Paths** — project/asset paths are generic placeholders (`projects/…`, `assets/…`, `tools/…`); point them at your own folders.
+- **Webhooks** — delivery can optionally POST a finished video to your own automation (the skills use an n8n webhook, shown as `<YOUR_N8N_WEBHOOK_URL>`); set your own URL and payload schema, and keep the "ask before sending" rule.
+- **Characters, voices, brand assets** — the cast names, TTS voice profiles, and mascot references inside the skills are the original creator's content; replace them with your own.
+
+## Contributing
+
+Contributions are very welcome.
+These skills reflect only my current ability and knowledge — and I don't come from a video editing background. I built them by learning as I went.
+So if you can make them better — fix something, improve a workflow, or add what is missing — please feel free to fork this repo, play around, and open a pull request.
+
+Let's learn together.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+Built with Muse.

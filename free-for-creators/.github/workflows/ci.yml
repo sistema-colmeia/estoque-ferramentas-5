@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  pull_request:
+    # Deliberately do not ignore README*: they are generated, and hand edits must
+    # still reach the sync check. The PR template also remains part of the gate.
+    paths-ignore:
+      - 'docs/**'
+      - 'CONTRIBUTING.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'PROMO-*.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'CONTRIBUTING.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'PROMO-*.md'
+  # Dispatchable so experiences.yml can put a CI run on the pull request it opens: events
+  # caused by GITHUB_TOKEN do not start workflows, but an explicit dispatch is allowed.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# New commits supersede old runs of the same PR. Other events use a unique group:
+# even cancel-in-progress:false replaces pending jobs, which could drop a main diff.
+# Fork branch names are not unique; the PR number is.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      responsive_needed: ${{ steps.changes.outputs.responsive_needed }}
+    steps:
+      # fetch-depth: 0 — build_site.py derives sitemap.xml's <lastmod> from the last
+      # commit that touched data/. A shallow clone grafts HEAD as a root commit and
+      # reports HEAD's date instead; full history keeps that value honest and quiet.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Classify inside the mandatory build job, not a separate runner. The event's
+      # base/head SHAs work with checkout's default PR merge ref. Missing history,
+      # initial pushes, dispatches and unknown paths keep the browser gate enabled.
+      - name: Classify changed paths
+        id: changes
+        run: python3 scripts/ci_changes.py
+      # First, and separately from the checks below: the rules those checks enforce are
+      # regex and cross-field logic, and a widened pattern or a dropped coherence rule
+      # changes what CI accepts without changing any output a reviewer would look at.
+      # tests/test_pr_contract.py also re-reads .github/PULL_REQUEST_TEMPLATE.md, so a
+      # rewording of the template fails here before pr-contract.yml rejects contributors.
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -t .
+      - name: Validate data files
+        run: python scripts/build_readme.py --validate-only
+      # Field notes are a second store, deliberately outside data/*.json, so the category
+      # validation above never sees them. This proves every published note still anchors to
+      # an entry that exists, carries a thread in this repo, and reads like a story — and
+      # that the collector's ignore list is still a list of github threads with reasons.
+      - name: Validate field notes
+        run: |
+          python scripts/experiences.py --check
+          python scripts/sync_experiences.py --check
+      # contributors.json is written by publication, but it is committed
+      # and the READMEs quote it, so a hand edit has to be as valid as a generated one.
+      - name: Validate the credits file
+        run: python scripts/sync_contributors.py --check
+      # The schema proves an entry is well-formed; this proves it is well-written and
+      # internally coherent — no unverifiable quantity claims, no empty superlatives, no
+      # "conditional" monetization with nothing recording the condition, no duplicate or
+      # tracked URL. Offline on purpose: the live link check is linkcheck.yml's job, and
+      # repeating 200 requests here would only make this workflow slow. --strict-zh
+      # keeps the Chinese README and the zh static table fully translated: every
+      # shipped entry has *_zh fields, so a new gap is a regression, not a style choice.
+      - name: Audit entry quality
+        run: python scripts/check_entry.py --all --offline --strict-zh
+      - name: Check README is in sync with data/
+        run: python scripts/build_readme.py --check
+      # site/all.html, site/all.zh-CN.html, sitemap.xml and site/data/ are deploy-time artifacts
+      # (gitignored), so there is nothing to sync-check here. Building them into a
+      # throwaway directory proves the Pages payload still assembles, and fails if
+      # site/index.html's CAT_COLORS drifts from CATEGORY_ORDER.
+      - name: Build site payload
+        run: |
+          python scripts/build_site.py --out site/data
+          python scripts/build_llms.py
+      - name: Share the built site with the browser check
+        if: steps.changes.outputs.responsive_needed != 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-site
+          path: site/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Nothing in the build can see this class of bug, and the diff cannot either: a static
+  # page is only wrong at a width nobody happened to open. Two shipped. site/all.html's
+  # tables cannot shrink below their ~520-630px min-content and nothing scrolled them, so a
+  # 320px phone got a 649px document — 329px of sideways scroll on every table. And
+  # site/index.html's table kept `min-width: 900px` because the intended override was
+  # written as `.tbl` and lost the specificity fight with the base rule `table.tbl`,
+  # leaving a 768px iPad 98px wide of its own viewport — in the view that page *defaults*
+  # to at that width. So drive the real pages in headless Chrome and fail on any width
+  # where the document itself can scroll sideways.
+  responsive:
+    needs: build
+    # Only a proven 'false' skips Chrome. A missing/unfamiliar output fails closed;
+    # a failed build still blocks the PR instead of spending a second runner.
+    if: needs.build.outputs.responsive_needed != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Missing payloads must fail, not render an empty directory that cannot overflow.
+      # Download only this run's artifact; never select one from another commit/run.
+      - name: Reuse the site payload from the build gate
+        uses: actions/download-artifact@v4
+        with:
+          name: responsive-site
+          path: site/
+      - name: Locate a Chrome binary
+        id: chrome
+        run: |
+          set -euo pipefail
+          # ubuntu-latest ships Google Chrome preinstalled, and this repo adds no
+          # third-party setup action where it can avoid one.
+          found=""
+          for c in google-chrome google-chrome-stable chromium-browser chromium chrome; do
+            if command -v "$c" >/dev/null 2>&1; then found="$(command -v "$c")"; break; fi
+          done
+          if [ -z "$found" ]; then
+            echo "::error::No Chrome/Chromium binary found on this runner."
+            exit 1
+          fi
+          echo "path=$found" >> "$GITHUB_OUTPUT"
+          echo "Chrome: $found"
+          "$found" --version
+      - name: Check no page scrolls sideways at any supported width
+        run: python3 scripts/check_responsive.py --chrome "${{ steps.chrome.outputs.path }}"

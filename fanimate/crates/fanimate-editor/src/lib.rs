@@ -1,0 +1,34 @@
+//! The Fanimate editing model.
+//!
+//! Everything the app does to a document lives here, independent of the UI
+//! toolkit: selection, editing commands, undo and redo, the layer clipboard,
+//! tools, and keyboard shortcut maps. The app crate only draws widgets and
+//! turns clicks and key presses into calls on [`Editor`]. Keeping this
+//! separate means every command is unit-tested without opening a window.
+
+mod action;
+mod axis_lock;
+mod editor;
+mod history;
+mod keymap;
+pub mod snap;
+mod styles;
+pub mod system_fonts;
+mod tabs;
+mod templates;
+
+pub use action::{Action, Preset, Sample, Tool, ToolGroup, Workspace, search, tool_groups_for};
+pub use axis_lock::{Axis, AxisLock};
+pub use editor::{
+    AlignTo, AnimatorProp, BoneRef, CaptionImport, ConvertTo, DrawStyle, Editor, Focus, Handle, HandleMods,
+    Loss, MouthCue, Outcome, PAUSE_TO_EDIT, Placement, PointRef, PropValue, RadiusTarget, SOUND_EXTENSIONS,
+    SelectMode, SelectionFrame, ShapeBuilderState, SoundInfo, StatusKind, TxError, parse_rhubarb, sound_info,
+    sound_to_wav,
+};
+pub use editor::{Clipboards, KeyRef, KeySelect, KeyTarget};
+pub use history::History;
+pub mod pose_library;
+pub use keymap::{Chord, Keymap, KeymapKind};
+pub use snap::{GridSettings, Guide, SnapSettings};
+pub use styles::{BUILT_IN as BUILT_IN_STYLE, StyleBook, StyleError};
+pub use tabs::{TabInfo, Tabs};

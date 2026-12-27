@@ -1,0 +1,127 @@
+name: Link check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # the weekly run commits linkcheck-status.json, which READMEs render
+  issues: write
+  actions: write # GITHUB_TOKEN pushes do not trigger Pages; dispatch publication explicitly.
+
+concurrency:
+  group: linkcheck-main
+  cancel-in-progress: false
+
+jobs:
+  linkcheck:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check all resource links
+        id: links
+        env:
+          LINKCHECK_REPORT: ${{ runner.temp }}/linkcheck-report.md
+          LINKCHECK_REVIEW: ${{ runner.temp }}/linkcheck-review.md
+        run: python scripts/linkcheck.py --status-file linkcheck-status.json
+      # Runs even when the check failed, so a red result is recorded rather than leaving the
+      # previous week's "0 broken" on display. Regenerating the READMEs here is what keeps
+      # `build_readme.py --check` in CI happy after the status file moves.
+      - name: Record the result for the README badge
+        id: record
+        if: always()
+        run: |
+          set -euo pipefail
+          # The checked-in status file exists even if the checker crashed. Require this run's report.
+          test -f "$RUNNER_TEMP/linkcheck-report.md" || { echo "No new result written"; exit 0; }
+          python3 scripts/build_readme.py
+          python3 scripts/commit_generated.py --kind linkcheck --message "chore: record link check [skip ci]"
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+      - name: Publish the fresh check status even when broken links were found
+        if: always() && steps.record.outcome == 'success' && steps.record.outputs.recorded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+      - name: Hint on failure
+        if: failure()
+        run: |
+          echo "Broken links were found. See the job summary above, then either:"
+          echo "  - update/replace the URL in data/*.json, or"
+          echo "  - remove the entry if the service is gone, or"
+          echo "  - add \"skip_linkcheck\": true with justification (login walls etc)."
+      # Separate from the failure issue above, and deliberately not a failure: a title that
+      # changed beyond recognition is what a takeover looks like *and* what a rebrand looks
+      # like, so it asks for eyes rather than blocking anything.
+      #
+      # The whole point is the case a status code cannot see: teenyicons.com answered 200 with
+      # a gambling site's title for months, and every check in the world called it healthy.
+      - name: Open or update the takeover review issue
+        if: always()
+        uses: actions/github-script@v9
+        env:
+          LINKCHECK_REVIEW: ${{ runner.temp }}/linkcheck-review.md
+        with:
+          script: |
+            const fs = require("fs");
+            const p = process.env.LINKCHECK_REVIEW;
+            const report = (p && fs.existsSync(p)) ? fs.readFileSync(p, "utf8") : "";
+            const m = report.match(/^## Titles that changed \((\d+)\)/m);
+            const count = m ? Number(m[1]) : 0;
+            if (!count) {
+              console.log("No title moved far enough to review.");
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `${report}\n\nRun: ${runUrl}`;
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner, repo, state: "open", labels: "needs-review", per_page: 1,
+            });
+            if (open.length) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: open[0].number, body });
+            } else {
+              await github.rest.issues.create({
+                owner, repo,
+                title: "👀 Link check: titles that changed (possible domain takeover)",
+                body,
+                labels: ["needs-review"],
+              });
+            }
+
+      - name: Open or update tracking issue
+        if: failure() && steps.links.outcome == 'failure'
+        uses: actions/github-script@v9
+        env:
+          LINKCHECK_REPORT: ${{ runner.temp }}/linkcheck-report.md
+        with:
+          script: |
+            const fs = require("fs");
+            const p = process.env.LINKCHECK_REPORT;
+            const report = (p && fs.existsSync(p)) ? fs.readFileSync(p, "utf8") : "_Report unavailable — see workflow logs._";
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner, repo, state: "open", labels: "link-check", per_page: 1,
+            });
+            if (open.length) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: open[0].number,
+                body: `Still failing as of ${new Date().toISOString()}.\n\n${report}\n\nRun: ${runUrl}`,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner, repo,
+                title: "🔗 Link check found broken links",
+                body: `The scheduled link check failed.\n\n${report}\n\nRun: ${runUrl}`,
+                labels: ["link-check"],
+              });
+            }
