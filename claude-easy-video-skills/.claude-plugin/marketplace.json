@@ -1,0 +1,12 @@
+{
+  "name": "alina-runs-agents",
+  "owner": { "name": "Alina Uvarova · Alina Runs Agents", "url": "https://alinauvarova.com" },
+  "metadata": { "description": "Claude Easy Video Skills by Alina Runs Agents: animation in code and video editing with Claude" },
+  "plugins": [
+    {
+      "name": "easy-video-skills",
+      "source": "./plugins/easy-video-skills",
+      "description": "Animation in code and video editing with Claude: onboarding, tool setup, style, voice, reels and captions. By Alina Runs Agents."
+    }
+  ]
+}

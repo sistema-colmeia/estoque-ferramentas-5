@@ -1,0 +1,286 @@
+name: Release bundle
+
+# Runs when a release is published. Builds the signed bundle the in-app updater
+# installs, attaches it to the release, and refreshes github.com/cogsend/deploy,
+# the prebuilt copy the Deploy to Cloudflare button points at.
+#
+# Secrets (repository, set once):
+#   RELEASE_SIGNING_KEY  Ed25519 private key (PKCS#8 PEM) whose public half is in
+#                        src/lib/domain/release-keys.json. Without it this job
+#                        stops before building anything, so a fork stays quiet.
+#   DEPLOY_REPO_TOKEN    fine-grained token, Contents: read and write on
+#                        cogsend/deploy only; or instead
+#   DEPLOY_REPO_KEY      an SSH deploy key with write access to cogsend/deploy
+#                        (needs deploy keys allowed in the organization).
+#                        Without either, the bundle is still attached; the
+#                        deploy repository is just not refreshed.
+#
+# A pre-release gets its bundle (so it can be installed from Settings →
+# Instance → More options to test it) and goes to the deploy repository's
+# `next` branch; only stable releases reach `main`, which the button copies.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build the bundle for (for example v1.13.0)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-bundle-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  # Untrusted tag code builds in isolation with no signing or deploy secrets.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # The tag must be the version the build reports, or the updater would
+      # install something that calls itself another release.
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Test and build
+        run: |
+          npm test
+          npm run build
+          npx wrangler deploy --dry-run --outdir .release/worker
+
+      # Generated first so the bundle can sign its files too: an update through
+      # GitHub checks the whole repository, deploy script included.
+      - name: Generate the deploy repository
+        run: node scripts/deploy-repo.mjs --worker .release/worker --out .release/deploy-repo
+
+      - name: Upload build output for signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-${{ env.TAG }}
+          retention-days: 1
+          include-hidden-files: true
+          path: |
+            .release/worker
+            .release/deploy-repo
+            .svelte-kit
+            package.json
+            wrangler.jsonc
+            release.json
+
+  # Signing, verification and deploy-repo publishing run from protected `main`
+  # inside the `release` environment so tag-controlled scripts never see secrets.
+  sign-and-publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          DEPLOY_REPO_KEY: ${{ secrets.DEPLOY_REPO_KEY }}
+          DEPLOY_REPO_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          if [ -z "${RELEASE_SIGNING_KEY:-}" ]; then
+            echo "::notice::No RELEASE_SIGNING_KEY — skipping the release bundle."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "${DEPLOY_REPO_KEY:-}" ] || [ -n "${DEPLOY_REPO_TOKEN:-}" ]; then
+            echo "deploy_repo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy_repo=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+        if: steps.config.outputs.ready == 'true'
+
+      - name: Download build output
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: release-build-${{ env.TAG }}
+          path: .release/input
+
+      - name: Verify artifact version matches tag
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          version="$(node -p "require('./.release/input/package.json').version")"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::Artifact version ${version} does not match tag ${TAG}"
+            exit 1
+          fi
+
+      - name: Build and sign the bundle
+        if: steps.config.outputs.ready == 'true'
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          node scripts/release-bundle.mjs \
+            --worker .release/input/.release/worker \
+            --assets .release/input/.svelte-kit/cloudflare \
+            --deploy-repo .release/input/.release/deploy-repo \
+            --package .release/input/package.json \
+            --config .release/input/wrangler.jsonc \
+            --release .release/input/release.json \
+            --out .release/dist
+          node scripts/verify-bundle.mjs \
+            --dir .release/dist \
+            --deploy-repo .release/input/.release/deploy-repo
+
+      # Proves both paths upload exactly what wrangler would: the updater's
+      # bundle, and a button install from the generated repository.
+      - name: Compare with wrangler
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          rm -rf .svelte-kit
+          cp -R .release/input/.svelte-kit .svelte-kit
+          cp .release/input/wrangler.jsonc wrangler.jsonc
+          node scripts/check-release-parity.mjs \
+            --bundle .release/dist \
+            --repo .release/input/.release/deploy-repo
+
+      - name: Attach the bundle to the release
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" .release/dist/* --clobber
+
+      # Every run, pre-releases included, so a credential that cannot push
+      # shows up on a release candidate instead of the first stable release.
+      # A dry-run push contacts GitHub with write intent and changes nothing.
+      - name: Check the deploy repository credential
+        if: steps.config.outputs.ready == 'true' && steps.config.outputs.deploy_repo == 'true'
+        env:
+          DEPLOY_REPO_KEY: ${{ secrets.DEPLOY_REPO_KEY }}
+          DEPLOY_REPO_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DEPLOY_REPO_TOKEN:-}" ]; then
+            remote="https://x-access-token:${DEPLOY_REPO_TOKEN}@github.com/cogsend/deploy.git"
+          else
+            mkdir -p ~/.ssh
+            printf '%s\n' "$DEPLOY_REPO_KEY" > ~/.ssh/deploy_repo
+            chmod 600 ~/.ssh/deploy_repo
+            ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+            export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_repo -o IdentitiesOnly=yes"
+            remote="git@github.com:cogsend/deploy.git"
+          fi
+          probe="$(mktemp -d)"
+          git -C "$probe" init -q -b main
+          git -C "$probe" -c user.name=cogsend-release -c user.email=release@cogsend.com \
+            commit -q --allow-empty -m "credential check"
+          if git -C "$probe" push --dry-run "$remote" HEAD:refs/heads/credential-check 2>&1 | sed "s#${DEPLOY_REPO_TOKEN:-unset-token}#***#g"; then
+            echo "The credential can push to cogsend/deploy."
+          else
+            echo "::error::The deploy repository credential cannot push to cogsend/deploy"
+            exit 1
+          fi
+
+      # Stable releases go to main, the branch the Deploy button copies;
+      # pre-releases to next, where only an update through GitHub that names
+      # their tag finds them.
+      - name: Publish the deploy repository
+        if: steps.config.outputs.ready == 'true' && steps.config.outputs.deploy_repo == 'true'
+        env:
+          DEPLOY_REPO_KEY: ${{ secrets.DEPLOY_REPO_KEY }}
+          DEPLOY_REPO_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DEPLOY_REPO_TOKEN:-}" ]; then
+            remote="https://x-access-token:${DEPLOY_REPO_TOKEN}@github.com/cogsend/deploy.git"
+          else
+            mkdir -p ~/.ssh
+            printf '%s\n' "$DEPLOY_REPO_KEY" > ~/.ssh/deploy_repo
+            chmod 600 ~/.ssh/deploy_repo
+            ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+            export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_repo -o IdentitiesOnly=yes"
+            remote="git@github.com:cogsend/deploy.git"
+          fi
+          # Read from the tag rather than the release event, so a run started
+          # by hand for an rc tag cannot reach main either.
+          case "$TAG" in
+            *-*) branch=next ;;
+            *) branch=main ;;
+          esac
+          # A branch that does not exist yet starts from main; an empty
+          # repository has nothing to clone, so its history starts here.
+          if ! git clone --depth 1 --branch "$branch" "$remote" .release/deploy-clone 2>/dev/null; then
+            rm -rf .release/deploy-clone
+            if git clone --depth 1 "$remote" .release/deploy-clone 2>/dev/null; then
+              git -C .release/deploy-clone checkout -q -b "$branch"
+            else
+              rm -rf .release/deploy-clone
+              mkdir -p .release/deploy-clone
+              git -C .release/deploy-clone init -b "$branch"
+              git -C .release/deploy-clone remote add origin "$remote"
+            fi
+          fi
+          # Refuse to downgrade cogsend/deploy to an older version.
+          if [ -f .release/deploy-clone/package.json ]; then
+            node --input-type=module -e "
+              import { readFileSync } from 'node:fs';
+              import { isLaterVersion } from './scripts/lib/deployed-version.mjs';
+              const cur = JSON.parse(readFileSync('.release/deploy-clone/package.json', 'utf8')).version;
+              const next = JSON.parse(readFileSync('.release/input/package.json', 'utf8')).version;
+              if (isLaterVersion(cur, next)) {
+                console.error('Refusing to downgrade deploy repo from ' + cur + ' to ' + next);
+                process.exit(1);
+              }
+            "
+          fi
+          # Replace everything but the history: the copy is exactly this release.
+          find .release/deploy-clone -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R .release/input/.release/deploy-repo/. .release/deploy-clone/
+          cd .release/deploy-clone
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The deploy repository already holds ${TAG}."
+            exit 0
+          fi
+          git -c user.name="cogsend-release" -c user.email="release@cogsend.com" \
+            commit -m "CogSend ${TAG}"
+          git push origin "HEAD:${branch}"
