@@ -1,0 +1,1645 @@
+{
+  "$defs": {
+    "Automation": {
+      "additionalProperties": false,
+      "properties": {
+        "parameter": {
+          "enum": [
+            "gain",
+            "pan",
+            "master_gain"
+          ],
+          "title": "Parameter",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/AutomationPoint"
+          },
+          "maxItems": 1024,
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        },
+        "interpolation": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "step"
+          ],
+          "title": "Interpolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parameter",
+        "points"
+      ],
+      "title": "Automation",
+      "type": "object"
+    },
+    "AutomationPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "beat": {
+          "minimum": 0,
+          "title": "Beat",
+          "type": "number"
+        },
+        "value": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beat",
+        "value"
+      ],
+      "title": "AutomationPoint",
+      "type": "object"
+    },
+    "BusCompressor": {
+      "additionalProperties": false,
+      "description": "Stereo-linked peak compressor. Times are in seconds, levels in decibels.",
+      "properties": {
+        "threshold_dbfs": {
+          "default": -18,
+          "maximum": 0,
+          "minimum": -60,
+          "title": "Threshold Dbfs",
+          "type": "number"
+        },
+        "ratio": {
+          "default": 2,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "attack_seconds": {
+          "default": 0.01,
+          "maximum": 1,
+          "minimum": 0.0001,
+          "title": "Attack Seconds",
+          "type": "number"
+        },
+        "release_seconds": {
+          "default": 0.1,
+          "maximum": 5,
+          "minimum": 0.001,
+          "title": "Release Seconds",
+          "type": "number"
+        },
+        "makeup_db": {
+          "default": 0,
+          "maximum": 24,
+          "minimum": -24,
+          "title": "Makeup Db",
+          "type": "number"
+        },
+        "knee_db": {
+          "default": 6,
+          "maximum": 24,
+          "minimum": 0,
+          "title": "Knee Db",
+          "type": "number"
+        }
+      },
+      "title": "BusCompressor",
+      "type": "object"
+    },
+    "Chorus": {
+      "additionalProperties": false,
+      "description": "Stereo modulated fractional delay; no feedback or recorded response.",
+      "properties": {
+        "type": {
+          "const": "chorus",
+          "default": "chorus",
+          "title": "Type",
+          "type": "string"
+        },
+        "rate_hz": {
+          "default": 0.7,
+          "maximum": 8,
+          "minimum": 0.05,
+          "title": "Rate Hz",
+          "type": "number"
+        },
+        "depth_ms": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Depth Ms",
+          "type": "number"
+        },
+        "delay_ms": {
+          "default": 18,
+          "maximum": 40,
+          "minimum": 11,
+          "title": "Delay Ms",
+          "type": "number"
+        },
+        "mix": {
+          "default": 0.35,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Chorus",
+      "type": "object"
+    },
+    "CustomInstrument": {
+      "additionalProperties": false,
+      "description": "Bounded procedural patch, scoped to one song, without external assets or code.",
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "User-defined procedural patch.",
+          "maxLength": 1000,
+          "title": "Description",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "fm": "#/$defs/FMLayer",
+                "modal": "#/$defs/ModalLayer",
+                "noise": "#/$defs/NoiseLayer",
+                "oscillator": "#/$defs/OscillatorLayer"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/OscillatorLayer"
+              },
+              {
+                "$ref": "#/$defs/NoiseLayer"
+              },
+              {
+                "$ref": "#/$defs/ModalLayer"
+              },
+              {
+                "$ref": "#/$defs/FMLayer"
+              }
+            ],
+            "required": [
+              "type"
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PatchFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "midi_program": {
+          "anyOf": [
+            {
+              "maximum": 127,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Midi Program"
+        }
+      },
+      "required": [
+        "name",
+        "layers"
+      ],
+      "title": "CustomInstrument",
+      "type": "object"
+    },
+    "Delay": {
+      "additionalProperties": false,
+      "description": "Finite echo train: first echo at full wet gain, successive echoes decay.",
+      "properties": {
+        "type": {
+          "const": "delay",
+          "default": "delay",
+          "title": "Type",
+          "type": "string"
+        },
+        "time_seconds": {
+          "default": 0.25,
+          "maximum": 2,
+          "minimum": 0.01,
+          "title": "Time Seconds",
+          "type": "number"
+        },
+        "feedback": {
+          "default": 0.4,
+          "maximum": 0.85,
+          "minimum": 0,
+          "title": "Feedback",
+          "type": "number"
+        },
+        "repeats": {
+          "default": 4,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "mix": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Delay",
+      "type": "object"
+    },
+    "Distortion": {
+      "additionalProperties": false,
+      "description": "Symmetric tanh saturation with four-times oversampling.",
+      "properties": {
+        "type": {
+          "const": "distortion",
+          "default": "distortion",
+          "title": "Type",
+          "type": "string"
+        },
+        "drive": {
+          "default": 2,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Drive",
+          "type": "number"
+        },
+        "mix": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Distortion",
+      "type": "object"
+    },
+    "Ducker": {
+      "additionalProperties": false,
+      "description": "Beat-triggered gain dips; a scheduled envelope, not an audio sidechain compressor.",
+      "properties": {
+        "type": {
+          "const": "ducker",
+          "default": "ducker",
+          "title": "Type",
+          "type": "string"
+        },
+        "trigger_beats": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 4096,
+          "title": "Trigger Beats",
+          "type": "array"
+        },
+        "depth": {
+          "default": 0.75,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "attack_seconds": {
+          "default": 0.005,
+          "maximum": 0.1,
+          "minimum": 0.001,
+          "title": "Attack Seconds",
+          "type": "number"
+        },
+        "release_seconds": {
+          "default": 0.18,
+          "maximum": 2,
+          "minimum": 0.01,
+          "title": "Release Seconds",
+          "type": "number"
+        },
+        "mix": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "required": [
+        "trigger_beats"
+      ],
+      "title": "Ducker",
+      "type": "object"
+    },
+    "Envelope": {
+      "additionalProperties": false,
+      "description": "Linear ADSR; note-off releases from the current envelope value.",
+      "properties": {
+        "attack_seconds": {
+          "default": 0.005,
+          "maximum": 10,
+          "minimum": 0.0001,
+          "title": "Attack Seconds",
+          "type": "number"
+        },
+        "decay_seconds": {
+          "default": 0.1,
+          "maximum": 10,
+          "minimum": 0.0001,
+          "title": "Decay Seconds",
+          "type": "number"
+        },
+        "sustain": {
+          "default": 0.8,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Sustain",
+          "type": "number"
+        },
+        "release_seconds": {
+          "default": 0.1,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Release Seconds",
+          "type": "number"
+        }
+      },
+      "title": "Envelope",
+      "type": "object"
+    },
+    "FMLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        },
+        "tuning_semitones": {
+          "default": 0,
+          "maximum": 48,
+          "minimum": -48,
+          "title": "Tuning Semitones",
+          "type": "number"
+        },
+        "envelope": {
+          "$ref": "#/$defs/Envelope",
+          "default": {
+            "attack_seconds": 0.005,
+            "decay_seconds": 0.1,
+            "sustain": 0.8,
+            "release_seconds": 0.1
+          }
+        },
+        "type": {
+          "const": "fm",
+          "default": "fm",
+          "title": "Type",
+          "type": "string"
+        },
+        "ratio": {
+          "default": 2,
+          "maximum": 8,
+          "minimum": 0.25,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "index": {
+          "default": 2,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Index",
+          "type": "number"
+        },
+        "index_decay_seconds": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 0.001,
+          "title": "Index Decay Seconds",
+          "type": "number"
+        }
+      },
+      "title": "FMLayer",
+      "type": "object"
+    },
+    "Filter": {
+      "additionalProperties": false,
+      "description": "Resonant state-variable filter with an optional whole-track frequency sweep.",
+      "properties": {
+        "type": {
+          "const": "filter",
+          "default": "filter",
+          "title": "Type",
+          "type": "string"
+        },
+        "mode": {
+          "default": "lowpass",
+          "enum": [
+            "lowpass",
+            "highpass",
+            "bandpass"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "cutoff_hz": {
+          "default": 2000,
+          "maximum": 20000,
+          "minimum": 30,
+          "title": "Cutoff Hz",
+          "type": "number"
+        },
+        "resonance": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Resonance",
+          "type": "number"
+        },
+        "end_cutoff_hz": {
+          "anyOf": [
+            {
+              "maximum": 20000,
+              "minimum": 30,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Cutoff Hz"
+        },
+        "sweep_seconds": {
+          "default": 1,
+          "maximum": 300,
+          "minimum": 0.01,
+          "title": "Sweep Seconds",
+          "type": "number"
+        },
+        "mix": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Filter",
+      "type": "object"
+    },
+    "Mastering": {
+      "additionalProperties": false,
+      "description": "Opt-in processing after master effects. An empty object is a bypass.",
+      "properties": {
+        "compressor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BusCompressor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limiter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TruePeakLimiter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "target_lufs": {
+          "anyOf": [
+            {
+              "maximum": 0,
+              "minimum": -70,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Lufs"
+        }
+      },
+      "title": "Mastering",
+      "type": "object"
+    },
+    "ModalLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        },
+        "tuning_semitones": {
+          "default": 0,
+          "maximum": 48,
+          "minimum": -48,
+          "title": "Tuning Semitones",
+          "type": "number"
+        },
+        "envelope": {
+          "$ref": "#/$defs/Envelope",
+          "default": {
+            "attack_seconds": 0.005,
+            "decay_seconds": 0.1,
+            "sustain": 0.8,
+            "release_seconds": 0.1
+          }
+        },
+        "type": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Type",
+          "type": "string"
+        },
+        "partials": {
+          "items": {
+            "$ref": "#/$defs/ModalPartial"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Partials",
+          "type": "array"
+        }
+      },
+      "required": [
+        "partials"
+      ],
+      "title": "ModalLayer",
+      "type": "object"
+    },
+    "ModalPartial": {
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "default": 1,
+          "maximum": 64,
+          "minimum": 0.125,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "amplitude": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Amplitude",
+          "type": "number"
+        },
+        "decay_seconds": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 0.001,
+          "title": "Decay Seconds",
+          "type": "number"
+        }
+      },
+      "title": "ModalPartial",
+      "type": "object"
+    },
+    "NoiseLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "noise",
+          "default": "noise",
+          "title": "Type",
+          "type": "string"
+        },
+        "gain": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        },
+        "envelope": {
+          "$ref": "#/$defs/Envelope",
+          "default": {
+            "attack_seconds": 0.005,
+            "decay_seconds": 0.1,
+            "sustain": 0.8,
+            "release_seconds": 0.1
+          }
+        }
+      },
+      "title": "NoiseLayer",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "properties": {
+        "pitch": {
+          "anyOf": [
+            {
+              "maximum": 127,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[A-Ga-g](?:#|b)?-?[0-9]$",
+              "type": "string"
+            }
+          ],
+          "default": "C4",
+          "title": "Pitch"
+        },
+        "start": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "duration": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "velocity": {
+          "default": 0.8,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Velocity",
+          "type": "number"
+        },
+        "release_seconds": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Release Seconds"
+        },
+        "articulation": {
+          "anyOf": [
+            {
+              "enum": [
+                "soft",
+                "accented",
+                "slap",
+                "pop",
+                "muted"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Articulation"
+        }
+      },
+      "title": "Note",
+      "type": "object"
+    },
+    "OscillatorLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        },
+        "tuning_semitones": {
+          "default": 0,
+          "maximum": 48,
+          "minimum": -48,
+          "title": "Tuning Semitones",
+          "type": "number"
+        },
+        "envelope": {
+          "$ref": "#/$defs/Envelope",
+          "default": {
+            "attack_seconds": 0.005,
+            "decay_seconds": 0.1,
+            "sustain": 0.8,
+            "release_seconds": 0.1
+          }
+        },
+        "type": {
+          "const": "oscillator",
+          "default": "oscillator",
+          "title": "Type",
+          "type": "string"
+        },
+        "waveform": {
+          "default": "sine",
+          "enum": [
+            "sine",
+            "triangle",
+            "saw",
+            "pulse"
+          ],
+          "title": "Waveform",
+          "type": "string"
+        },
+        "pulse_width": {
+          "default": 0.5,
+          "maximum": 0.95,
+          "minimum": 0.05,
+          "title": "Pulse Width",
+          "type": "number"
+        }
+      },
+      "title": "OscillatorLayer",
+      "type": "object"
+    },
+    "PatchFilter": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "lowpass",
+          "enum": [
+            "lowpass",
+            "highpass",
+            "bandpass"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "cutoff_hz": {
+          "default": 2000,
+          "maximum": 20000,
+          "minimum": 30,
+          "title": "Cutoff Hz",
+          "type": "number"
+        },
+        "resonance": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Resonance",
+          "type": "number"
+        }
+      },
+      "title": "PatchFilter",
+      "type": "object"
+    },
+    "PedalEvent": {
+      "additionalProperties": false,
+      "description": "Binary piano damper pedal; events apply before note-offs at the same beat.",
+      "properties": {
+        "beat": {
+          "minimum": 0,
+          "title": "Beat",
+          "type": "number"
+        },
+        "down": {
+          "title": "Down",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "beat",
+        "down"
+      ],
+      "title": "PedalEvent",
+      "type": "object"
+    },
+    "Phaser": {
+      "additionalProperties": false,
+      "description": "Four moving first-order all-pass stages, without feedback.",
+      "properties": {
+        "type": {
+          "const": "phaser",
+          "default": "phaser",
+          "title": "Type",
+          "type": "string"
+        },
+        "rate_hz": {
+          "default": 0.4,
+          "maximum": 8,
+          "minimum": 0.05,
+          "title": "Rate Hz",
+          "type": "number"
+        },
+        "depth": {
+          "default": 0.7,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "mix": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Phaser",
+      "type": "object"
+    },
+    "Reverb": {
+      "additionalProperties": false,
+      "description": "Generated stereo comb network with diffusion; no measured impulse response.",
+      "properties": {
+        "type": {
+          "const": "reverb",
+          "default": "reverb",
+          "title": "Type",
+          "type": "string"
+        },
+        "decay_seconds": {
+          "default": 1.2,
+          "maximum": 5,
+          "minimum": 0.1,
+          "title": "Decay Seconds",
+          "type": "number"
+        },
+        "mix": {
+          "default": 0.2,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Reverb",
+      "type": "object"
+    },
+    "TempoChange": {
+      "additionalProperties": false,
+      "properties": {
+        "beat": {
+          "minimum": 0,
+          "title": "Beat",
+          "type": "number"
+        },
+        "bpm": {
+          "maximum": 300,
+          "minimum": 20,
+          "title": "Bpm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "beat",
+        "bpm"
+      ],
+      "title": "TempoChange",
+      "type": "object"
+    },
+    "Tone": {
+      "additionalProperties": false,
+      "description": "Instrument-specific generated tone controls; never refers to an audio asset.",
+      "properties": {
+        "brightness": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Brightness",
+          "type": "number"
+        },
+        "decay_seconds": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decay Seconds"
+        },
+        "pluck_position": {
+          "anyOf": [
+            {
+              "maximum": 0.45,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pluck Position"
+        },
+        "breath": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Breath"
+        },
+        "vibrato_depth_cents": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vibrato Depth Cents"
+        },
+        "vibrato_rate_hz": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vibrato Rate Hz"
+        },
+        "glide_semitones": {
+          "anyOf": [
+            {
+              "maximum": 24,
+              "minimum": -24,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Glide Semitones"
+        },
+        "detune_cents": {
+          "anyOf": [
+            {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detune Cents"
+        },
+        "cutoff_hz": {
+          "anyOf": [
+            {
+              "maximum": 20000,
+              "minimum": 20,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutoff Hz"
+        },
+        "resonance": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resonance"
+        },
+        "filter_decay_seconds": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filter Decay Seconds"
+        },
+        "filter_env_octaves": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filter Env Octaves"
+        },
+        "glide_seconds": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0.005,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Glide Seconds"
+        },
+        "fm_index": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fm Index"
+        },
+        "fm_ratio": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0.25,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fm Ratio"
+        },
+        "modulation_rate_hz": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modulation Rate Hz"
+        },
+        "tuning_semitones": {
+          "anyOf": [
+            {
+              "maximum": 24,
+              "minimum": -24,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tuning Semitones"
+        }
+      },
+      "title": "Tone",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "instrument": {
+          "anyOf": [
+            {
+              "enum": [
+                "sine",
+                "triangle",
+                "pluck",
+                "bass",
+                "pad",
+                "kick",
+                "snare",
+                "hat",
+                "guitar",
+                "marimba",
+                "bell",
+                "electric_guitar",
+                "bass_guitar",
+                "harp",
+                "ukulele",
+                "banjo",
+                "violin",
+                "viola",
+                "cello",
+                "double_bass",
+                "piano",
+                "electric_piano",
+                "organ",
+                "harpsichord",
+                "flute",
+                "clarinet",
+                "saxophone",
+                "oboe",
+                "bassoon",
+                "trumpet",
+                "trombone",
+                "french_horn",
+                "tuba",
+                "toms",
+                "cymbal",
+                "congas",
+                "bongos",
+                "tambourine",
+                "xylophone",
+                "vibraphone",
+                "glockenspiel",
+                "timpani",
+                "synthesizer",
+                "drum_machine",
+                "theremin",
+                "mandolin",
+                "kalimba",
+                "celesta",
+                "recorder",
+                "acid_bass",
+                "supersaw",
+                "reese_bass",
+                "fm_bass",
+                "clavinet",
+                "string_machine",
+                "disco_bass",
+                "trance_pluck",
+                "fm_bell",
+                "wavetable_pad",
+                "sync_lead",
+                "hoover",
+                "sub_bass",
+                "kick_808",
+                "kick_909",
+                "clap",
+                "electronic_snare",
+                "metal_hat",
+                "open_hat",
+                "electronic_ride",
+                "fm_percussion"
+              ],
+              "type": "string"
+            },
+            {
+              "not": {
+                "pattern": "\n"
+              },
+              "pattern": "^custom:[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            }
+          ],
+          "default": "pluck",
+          "title": "Instrument"
+        },
+        "gain": {
+          "default": 0.6,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        },
+        "pan": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Pan",
+          "type": "number"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Note"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "release_seconds": {
+          "default": 0,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Release Seconds",
+          "type": "number"
+        },
+        "articulation": {
+          "anyOf": [
+            {
+              "enum": [
+                "soft",
+                "accented",
+                "slap",
+                "pop",
+                "muted"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Articulation"
+        },
+        "automation": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Automation"
+          },
+          "maxItems": 2,
+          "title": "Automation",
+          "type": "array"
+        },
+        "effects": {
+          "default": [],
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "chorus": "#/$defs/Chorus",
+                "delay": "#/$defs/Delay",
+                "distortion": "#/$defs/Distortion",
+                "ducker": "#/$defs/Ducker",
+                "filter": "#/$defs/Filter",
+                "phaser": "#/$defs/Phaser",
+                "reverb": "#/$defs/Reverb",
+                "tremolo": "#/$defs/Tremolo"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Delay"
+              },
+              {
+                "$ref": "#/$defs/Reverb"
+              },
+              {
+                "$ref": "#/$defs/Filter"
+              },
+              {
+                "$ref": "#/$defs/Distortion"
+              },
+              {
+                "$ref": "#/$defs/Chorus"
+              },
+              {
+                "$ref": "#/$defs/Phaser"
+              },
+              {
+                "$ref": "#/$defs/Tremolo"
+              },
+              {
+                "$ref": "#/$defs/Ducker"
+              }
+            ]
+          },
+          "maxItems": 4,
+          "title": "Effects",
+          "type": "array"
+        },
+        "pedal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PedalEvent"
+          },
+          "maxItems": 1024,
+          "title": "Pedal",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Track",
+      "type": "object"
+    },
+    "Tremolo": {
+      "additionalProperties": false,
+      "description": "Tempo-synced gain modulation; period is measured in quarter-note beats.",
+      "properties": {
+        "type": {
+          "const": "tremolo",
+          "default": "tremolo",
+          "title": "Type",
+          "type": "string"
+        },
+        "period_beats": {
+          "default": 0.5,
+          "maximum": 32,
+          "minimum": 0.125,
+          "title": "Period Beats",
+          "type": "number"
+        },
+        "depth": {
+          "default": 0.7,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "shape": {
+          "default": "sine",
+          "enum": [
+            "sine",
+            "gate"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "mix": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mix",
+          "type": "number"
+        }
+      },
+      "title": "Tremolo",
+      "type": "object"
+    },
+    "TruePeakLimiter": {
+      "additionalProperties": false,
+      "description": "Offline stereo-linked lookahead limiter with generated FIR oversampling.",
+      "properties": {
+        "ceiling_dbtp": {
+          "default": -1,
+          "maximum": 0,
+          "minimum": -60,
+          "title": "Ceiling Dbtp",
+          "type": "number"
+        },
+        "lookahead_seconds": {
+          "default": 0.005,
+          "maximum": 0.02,
+          "minimum": 0.001,
+          "title": "Lookahead Seconds",
+          "type": "number"
+        },
+        "release_seconds": {
+          "default": 0.1,
+          "maximum": 2,
+          "minimum": 0.01,
+          "title": "Release Seconds",
+          "type": "number"
+        },
+        "oversample": {
+          "default": 4,
+          "enum": [
+            4,
+            8
+          ],
+          "title": "Oversample",
+          "type": "integer"
+        }
+      },
+      "title": "TruePeakLimiter",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "default": "Untitled",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "bpm": {
+      "default": 120,
+      "maximum": 300,
+      "minimum": 20,
+      "title": "Bpm",
+      "type": "number"
+    },
+    "beats": {
+      "default": 16,
+      "exclusiveMinimum": 0,
+      "maximum": 65536,
+      "title": "Beats",
+      "type": "number"
+    },
+    "sample_rate": {
+      "default": 44100,
+      "enum": [
+        22050,
+        44100,
+        48000
+      ],
+      "title": "Sample Rate",
+      "type": "integer"
+    },
+    "seed": {
+      "default": 0,
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "master_gain": {
+      "default": 0.8,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Master Gain",
+      "type": "number"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/Track"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Tracks",
+      "type": "array"
+    },
+    "tempo_map": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TempoChange"
+      },
+      "maxItems": 1024,
+      "title": "Tempo Map",
+      "type": "array"
+    },
+    "automation": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Automation"
+      },
+      "maxItems": 1,
+      "title": "Automation",
+      "type": "array"
+    },
+    "effects": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "chorus": "#/$defs/Chorus",
+            "delay": "#/$defs/Delay",
+            "distortion": "#/$defs/Distortion",
+            "ducker": "#/$defs/Ducker",
+            "filter": "#/$defs/Filter",
+            "phaser": "#/$defs/Phaser",
+            "reverb": "#/$defs/Reverb",
+            "tremolo": "#/$defs/Tremolo"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Delay"
+          },
+          {
+            "$ref": "#/$defs/Reverb"
+          },
+          {
+            "$ref": "#/$defs/Filter"
+          },
+          {
+            "$ref": "#/$defs/Distortion"
+          },
+          {
+            "$ref": "#/$defs/Chorus"
+          },
+          {
+            "$ref": "#/$defs/Phaser"
+          },
+          {
+            "$ref": "#/$defs/Tremolo"
+          },
+          {
+            "$ref": "#/$defs/Ducker"
+          }
+        ]
+      },
+      "maxItems": 4,
+      "title": "Effects",
+      "type": "array"
+    },
+    "mastering": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Mastering"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "custom_instruments": {
+      "additionalProperties": false,
+      "maxProperties": 64,
+      "patternProperties": {
+        "^custom:[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/CustomInstrument"
+        }
+      },
+      "propertyNames": {
+        "not": {
+          "pattern": "\n"
+        }
+      },
+      "title": "Custom Instruments",
+      "type": "object"
+    }
+  },
+  "required": [
+    "tracks"
+  ],
+  "title": "Song",
+  "type": "object"
+}

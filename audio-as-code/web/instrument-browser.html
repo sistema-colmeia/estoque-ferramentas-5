@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Instrument library · Audio as Code</title>
+  <meta name="description" content="Listen to every playable Audio as Code voice: every instrument synthesized from code, with music, phrase and single-note auditions.">
+  <style>
+    /* Paste-Up gallery: same three Riso drums + black on cool white stock as the homepage.
+       Fonts resolve from the hosted site (../assets/fonts); a standalone copy falls back to system faces. */
+    @font-face { font-family: "Anybody"; src: url("../assets/fonts/anybody-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+    @font-face { font-family: "Archivo"; src: url("../assets/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    :root {
+      --paper: #f9fbfd; --ink: #141413; --pink: #ff48b0; --blue: #0078bf; --yellow: #ffe800;
+      --pink-deep: #b8146f; --rule: #d8d6cc; --muted: #45443f; --error: #b8146f;
+      --display: "Anybody", "Archivo", "Arial Narrow", sans-serif;
+      --body: "Archivo", system-ui, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --gutter: clamp(16px, 3.4vw, 56px); --ease: cubic-bezier(.16, 1, .3, 1);
+      color-scheme: light; font-synthesis: none;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--ink) var(--paper); }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.55 var(--body); overflow-x: hidden; caret-color: var(--pink-deep); }
+    button, input, select { font: inherit; color: inherit; }
+    button, select, input[type="range"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .42; }
+    a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    a:hover { text-decoration-color: var(--pink); }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 7px var(--yellow); border-radius: 2px; }
+    ::selection { background: var(--yellow); color: var(--ink); }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: square; stroke-linejoin: miter; flex: none; }
+    .skip { position: absolute; left: 12px; top: -80px; z-index: 20; background: var(--yellow); padding: 12px 16px; font: 800 15px/1 var(--display); text-transform: uppercase; }
+    .skip:focus { top: 12px; }
+
+    /* strip: matches the homepage header */
+    .strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 0 var(--gutter); }
+    .mark { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+    .mark svg { width: 36px; height: 36px; display: block; }
+    .mark span { font: 900 17px/1 var(--display); font-stretch: 140%; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; }
+    .nav { display: flex; gap: clamp(10px, 2.2vw, 30px); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 8px 16px; margin-right: -16px; }
+    .nav a { position: relative; padding: 10px 4px; font: 800 15px/1 var(--display); font-stretch: 78%; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+    .nav a::after { content: ""; position: absolute; inset: -6px min(-15px, -24%); pointer-events: none; opacity: 0; transform: rotate(-4deg) scale(.9);
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M118 9C168 8 196 22 194 40c-2 22-52 34-104 33C40 72 6 60 6 40 6 20 44 7 96 7c34 0 62 5 78 14' fill='none' stroke='%23ff48b0' stroke-width='5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+    .nav a:hover::after { opacity: .45; transform: rotate(-2deg) scale(1); }
+    .nav a[aria-current="page"]::after { opacity: 1; transform: rotate(-3deg) scale(1); }
+
+    /* poster head */
+    main { padding: 0 var(--gutter) 160px; overflow-x: clip; }
+    .intro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 40px; padding: clamp(18px, 3vw, 40px) 0 clamp(22px, 3vw, 36px); border-bottom: 3px solid var(--ink); }
+    .kicker { font: 500 clamp(20px, 2.2vw, 30px)/1 var(--display); font-stretch: 52%; color: var(--pink-deep); margin: 0 0 6px; }
+    h1 { margin: 0; font: 900 clamp(48px, 9.4vw, 152px)/.84 var(--display); font-stretch: 100%; letter-spacing: -.02em; text-transform: uppercase; color: var(--blue); mix-blend-mode: multiply; transform: rotate(-1.4deg); transform-origin: 0 70%; }
+    h1 .h1-band { display: inline; background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    h1 .h1-pink { color: var(--pink); }
+    .intro .intro-links { margin-top: 10px; font-size: 15px; font-weight: 700; }
+    .autoplay { display: flex; align-items: center; gap: 8px; font: 600 13px/1.2 var(--body); color: #dddcd3; white-space: nowrap; cursor: pointer; }
+    .autoplay input { width: 18px; height: 18px; accent-color: var(--pink); margin: 0; }
+    .intro p { margin: 18px 0 0; max-width: 54ch; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
+    .catalog-note { justify-self: end; text-align: center; font: 800 13px/1.15 var(--display); text-transform: uppercase; letter-spacing: .03em; width: 150px; height: 150px; border-radius: 50%; background: var(--pink); color: var(--ink); display: grid; place-content: center; padding: 18px; transform: rotate(8deg); mix-blend-mode: multiply; }
+    .catalog-note strong { display: block; font: 900 52px/.9 var(--display); font-stretch: 120%; }
+    .catalog-note span { font-weight: 700; font-stretch: 80%; }
+
+    /* toolbar */
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+    .segments { display: flex; gap: 8px; flex-wrap: wrap; }
+    .segment { border: 2px solid var(--ink); background: var(--paper); padding: 8px 14px; min-height: 44px; font: 800 14px/1 var(--display); font-stretch: 85%; letter-spacing: .04em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+    .segment:hover { background: var(--yellow); }
+    .segment[aria-pressed="true"] { background: var(--ink); color: var(--yellow); }
+    .segment .count { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .search { position: relative; width: min(380px, 100%); }
+    .search .icon { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
+    .search input { width: 100%; background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px 12px 10px 42px; min-height: 46px; font-size: 15px; font-weight: 600; }
+    .search input:focus-visible { background: #fffbd1; }
+
+    /* workspace */
+    .workspace { display: grid; grid-template-columns: 190px minmax(0, 1fr) 340px; gap: clamp(20px, 2.4vw, 40px); align-items: start; padding-top: 24px; }
+    .sidebar { position: sticky; top: 16px; }
+    .sidebar h2, .mobile-family label { font: 800 13px/1 var(--display); font-stretch: 85%; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; color: var(--pink-deep); }
+    .families { display: grid; gap: 2px; }
+    .family { border: 0; background: transparent; width: 100%; min-height: 40px; padding: 8px 10px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 9px; font-size: 14px; font-weight: 600; }
+    .family:hover { background: linear-gradient(transparent 55%, #fff59a 55%); }
+    .family[aria-pressed="true"] { background: var(--yellow); font-weight: 800; box-shadow: 3px 3px 0 var(--ink); }
+    .family span:last-child { font: 600 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+    .sidebar-note { margin: 22px 0 0; padding: 14px; border: 2px dashed var(--ink); font-size: 13px; line-height: 1.5; font-weight: 600; transform: rotate(-1deg); }
+    .mobile-family { display: none; }
+    .list-summary { margin: 0 0 10px; font: 600 12px/24px var(--mono); text-transform: uppercase; letter-spacing: .04em; min-height: 24px; }
+    .instrument-list { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--ink); counter-reset: row; }
+    .instrument-row { position: relative; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--ink); padding: 12px 10px 12px 52px; min-height: 78px; counter-increment: row; }
+    .instrument-row::before { content: counter(row, decimal-leading-zero); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 600 12px/1 var(--mono); color: var(--muted); }
+    .instrument-row:hover { background: #fffbd1; }
+    .instrument-row.selected { background: var(--yellow); }
+    .instrument-row.selected::before { color: var(--ink); }
+    .instrument-row.selected::after { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 6px; background: var(--pink); }
+    .instrument-select { display: block; flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 4px 0; }
+    .instrument-name { display: block; font: 900 clamp(19px, 1.6vw, 24px)/1.05 var(--display); font-stretch: 92%; text-transform: uppercase; letter-spacing: -.005em; }
+    .instrument-meta { display: block; color: var(--muted); font-size: 13px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .selected .instrument-meta { color: var(--ink); }
+    .row-wave { width: 110px; height: 34px; color: var(--blue); flex: none; mix-blend-mode: multiply; }
+    .is-playing .row-wave { color: var(--pink-deep); }
+    .planned-state { font: 800 12px/1 var(--display); text-transform: uppercase; padding: 5px 7px; border: 2px solid var(--ink); flex: none; }
+    .round-button { border: 2px solid var(--ink); background: var(--paper); color: var(--ink); width: 44px; height: 44px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .round-button:hover { background: var(--pink); }
+    .is-playing .row-play { background: var(--pink); box-shadow: 3px 3px 0 var(--ink); }
+    .round-button .icon { width: 18px; height: 18px; }
+
+    /* selected detail: a pasted-up bill with misregistered pink plate */
+    .detail { position: sticky; top: 16px; max-height: calc(100vh - 132px); overflow-y: auto; scrollbar-width: thin; background: var(--paper); border: 3px solid var(--ink); box-shadow: 9px 9px 0 var(--pink); padding: 22px; min-width: 0; }
+    .detail-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font: 800 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 6px 9px; background: var(--ink); color: var(--yellow); transform: rotate(-2deg); }
+    .status.planned { background: var(--rule); color: var(--ink); }
+    .status-dot { width: 7px; height: 7px; background: var(--pink); border-radius: 50%; }
+    .detail-id { font: 500 12px/1.2 var(--mono); overflow-wrap: anywhere; }
+    .detail h2 { margin: 0 0 6px; font: 900 clamp(30px, 2.6vw, 40px)/.9 var(--display); font-stretch: 105%; text-transform: uppercase; letter-spacing: -.015em; overflow-wrap: anywhere; color: var(--blue); }
+    .detail-family { font: 500 20px/1 var(--display); font-stretch: 52%; color: var(--pink-deep); margin: 0 0 16px; }
+    .detail-description { margin: 0; font-size: 14px; line-height: 1.6; }
+    .music-title { margin: 0 0 6px; font: 800 19px/1.15 var(--display); font-stretch: 90%; text-wrap: balance; }
+    .music-copy { font-size: 13px; color: var(--muted); margin: 0 0 6px; line-height: 1.5; }
+    .music-source { font-size: 13px; font-weight: 700; }
+    .wave-display { margin: 18px 0 12px; height: 70px; color: #9cc7e3; background: repeating-linear-gradient(90deg, transparent 0 23px, #e9e7de 23px 24px); }
+    .wave-display svg { display: block; width: 100%; height: 70px; }
+    .wave-display .played-wave { color: var(--pink-deep); }
+    .preview-modes { display: flex; border: 2px solid var(--ink); }
+    .preview-mode { border: 0; flex: 1; padding: 8px 6px; font: 800 13px/1 var(--display); font-stretch: 85%; text-transform: uppercase; letter-spacing: .03em; background: transparent; min-height: 40px; }
+    .preview-mode + .preview-mode { border-left: 2px solid var(--ink); }
+    .preview-mode:hover { background: #fffbd1; }
+    .preview-mode[aria-pressed="true"] { background: var(--yellow); }
+    .preview-facts { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 14px; font: 500 12px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+    .primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; border: 0; color: var(--yellow); background: var(--ink); padding: 12px 16px; font: 900 17px/1 var(--display); font-stretch: 110%; text-transform: uppercase; letter-spacing: .02em; }
+    .primary:hover { background: var(--blue); color: var(--paper); }
+    .primary .icon { width: 18px; height: 18px; }
+    .detail-section { border-top: 2px solid var(--ink); padding-top: 14px; margin-top: 20px; }
+    .detail-section h3 { font: 800 13px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+    .detail-section summary { font: 800 14px/1.2 var(--display); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; min-height: 28px; }
+    .detail-section summary:hover { color: var(--pink-deep); }
+    .detail-section[open] summary { margin-bottom: 10px; }
+    .detail-section .engine-name { margin-top: 12px; }
+    .engine-name { font: 500 13px/1.4 var(--mono); margin: 0; }
+    .tone-controls { margin: 12px 0 0; font-size: 13px; }
+    .tone-controls div { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; border-bottom: 1px dotted var(--rule); }
+    .tone-controls dt { color: var(--muted); }
+    .tone-controls dd { margin: 0; font-family: var(--mono); font-size: 12px; }
+    .control-note { font-size: 12px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .downloads a, .handoff-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 11px; border: 2px solid var(--ink); font: 800 13px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
+    .downloads a:hover, .handoff-links a:hover { background: var(--yellow); }
+    .handoff { margin-top: 18px; background: var(--blue); color: var(--paper); padding: 16px; }
+    .handoff h3 { font: 900 18px/1 var(--display); font-stretch: 110%; text-transform: uppercase; margin: 0 0 6px; }
+    .handoff p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
+    .handoff pre { margin: 0; padding: 10px 12px; background: var(--ink); color: #f2f1ea; font: 500 12px/1.5 var(--mono); overflow-x: auto; white-space: pre; }
+    .handoff pre .s { color: #ff9ad2; }
+    .handoff-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .handoff-copy { border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); min-height: 36px; padding: 6px 11px; font: 800 13px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+    .handoff-copy:hover { background: var(--pink); }
+    .handoff-links { display: contents; }
+    .handoff-links a { border-color: var(--paper); color: var(--paper); }
+    .handoff-links a:hover { color: var(--ink); border-color: var(--ink); }
+    .handoff-status { font: 500 12px/1.2 var(--mono); min-height: 1.2em; margin-top: 6px; }
+    .handoff :focus-visible { outline-color: var(--paper); box-shadow: 0 0 0 7px var(--ink); }
+    .planned-notice { padding: 16px 0 2px; }
+    .planned-notice strong { font: 800 16px/1.1 var(--display); text-transform: uppercase; display: block; margin-bottom: 6px; }
+    .planned-notice p { margin: 0; font-size: 14px; color: var(--muted); }
+    .empty { padding: 56px 20px; text-align: center; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .empty h2 { font: 900 clamp(28px, 4vw, 48px)/.9 var(--display); text-transform: uppercase; margin: 0 0 10px; color: var(--blue); }
+    .empty p { font-size: 15px; margin: 0 0 18px; }
+    .text-button { border: 2px solid var(--ink); padding: 10px 14px; background: var(--yellow); font: 800 14px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; min-height: 44px; }
+    .text-button:hover { background: var(--pink); }
+    .library-footer { margin-top: 24px; font-size: 13px; font-weight: 600; }
+
+    /* fixed player: black ink band */
+    .player { position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); color: var(--paper); z-index: 5; border-top: 6px solid var(--pink); }
+    .player-inner { padding: 14px var(--gutter); display: grid; grid-template-columns: minmax(180px, 280px) minmax(240px, 1fr) auto 190px; align-items: center; gap: 32px; min-height: 84px; }
+    .playing-label { min-width: 0; }
+    .playing-label strong { font: 900 18px/1.1 var(--display); font-stretch: 100%; text-transform: uppercase; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--yellow); }
+    .playing-label span { font-size: 13px; color: #dddcd3; }
+    .transport { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .transport-play { width: 48px; height: 48px; background: var(--pink); border-color: var(--pink); color: var(--ink); }
+    .transport-play:hover { background: var(--yellow); border-color: var(--yellow); }
+    .transport-next { background: transparent; border: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--paper); }
+    .transport-next:hover { color: var(--yellow); }
+    .player :focus-visible { outline-color: var(--yellow); box-shadow: 0 0 0 7px var(--pink); }
+    .timeline { display: flex; align-items: center; min-width: 0; flex: 1; gap: 10px; }
+    .time { font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; min-width: 32px; color: #dddcd3; }
+    input[type="range"] { accent-color: var(--pink); width: 100%; min-width: 0; height: 24px; margin: 0; }
+    .volume { display: flex; align-items: center; gap: 10px; }
+    .volume .icon { width: 18px; height: 18px; }
+    .volume input { width: 100px; }
+    .volume output { font: 500 12px/1 var(--mono); min-width: 34px; }
+    .player-error { color: var(--ink); background: var(--yellow); font-weight: 700; font-size: 13px; padding: 8px var(--gutter); margin: 0; }
+    noscript { display: block; padding: 24px; font-weight: 700; }
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 160px minmax(0, 1fr) 300px; }
+      .row-wave { width: 72px; }
+      .detail { padding: 18px; }
+      .player-inner { grid-template-columns: 200px minmax(200px, 1fr) auto 160px; gap: 18px; }
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 300px; }
+      .sidebar { display: none; }
+      .mobile-family { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+      .mobile-family label { margin: 0; }
+      .mobile-family select { flex: 1; max-width: 320px; background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px; min-height: 44px; font-weight: 600; }
+      .catalog-note { width: 120px; height: 120px; }
+      .catalog-note strong { font-size: 40px; }
+      .player-inner { grid-template-columns: 170px minmax(180px, 1fr) auto; }
+      .volume { display: none; }
+    }
+    @media (max-width: 650px) {
+      .strip { flex-wrap: wrap; gap: 0; padding-top: 8px; }
+      .nav { width: 100%; margin: 0 -16px; padding: 4px 16px 8px; gap: 14px; }
+      .nav a { font-size: 14px; }
+      main { padding-bottom: 170px; }
+      .intro { grid-template-columns: 1fr; }
+      .catalog-note { position: absolute; right: 0; top: 0; width: 92px; height: 92px; padding: 10px; font-size: 10px; }
+      .catalog-note strong { font-size: 30px; }
+      .catalog-note span { display: none; }
+      .kicker { padding-right: 96px; }
+      .toolbar { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+      .search { width: 100%; }
+      .segments { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 6px; }
+      .segment { justify-content: center; padding: 8px 8px; font-size: 12px; gap: 5px; letter-spacing: .02em; }
+      .workspace { display: flex; flex-direction: column; gap: 28px; padding-top: 18px; }
+      .detail { position: static; max-height: none; overflow: visible; width: calc(100% - 9px); order: 0; padding: 18px; }
+      .catalog { order: 1; width: 100%; }
+      .instrument-row { padding: 10px 6px 10px 40px; gap: 10px; }
+      .instrument-row::before { left: 6px; }
+      .row-wave { width: 52px; }
+      .tone-controls { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+      .player-inner { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 12px; }
+      .playing-label { width: 100%; display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+      .playing-label strong { font-size: 15px; }
+      .playing-label span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+      .transport { width: 100%; gap: 8px; }
+      .mobile-family select { max-width: none; min-width: 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button, .instrument-row, .family { transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out; }
+      .nav a::after { transition: opacity .2s, transform .35s var(--ease); }
+      .is-playing .row-play { animation: thump .9s var(--ease) infinite; }
+      @keyframes thump { 0%, 100% { transform: none; } 30% { transform: scale(1.08) rotate(-4deg); } }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor" stroke="none"/><path d="M19 5v14"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4ZM15 8c3 2 3 6 0 8M18 5c5 4 5 10 0 14"/></symbol>
+      <symbol id="i-local" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    </defs>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="strip">
+    <a class="mark" href="../index.html" data-site-link aria-label="Audio as Code home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="21" r="13" fill="#ff48b0"/><rect x="17" y="6" width="17" height="27" rx="2" fill="#0078bf" style="mix-blend-mode:multiply"/><path d="M6 21h5l3-7 4 14 3-9 2 2h11" fill="none" stroke="#141413" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Audio as Code</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="../index.html#listen" data-site-link data-key="listen">Listen</a>
+      <a href="../docs/quickstart.html" data-site-link data-key="docs">Guides</a>
+      <a href="../index.html#handoff" data-site-link data-key="agents">Agents</a>
+      <a href="index.html" data-key="instruments" aria-current="page">Instruments</a>
+      <a href="../electronic/" data-site-link data-key="electronic">Electronic lab</a>
+      <a href="../source.html" data-site-link data-key="source">Source</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <div>
+        <p class="kicker">the full line-up, synthesized from code</p>
+        <h1><span class="h1-band">Instrument</span><br><span class="h1-pink">library</span></h1>
+        <p>Famous melodies, played by equations. Audition a music demo, a phrase or a single note, then hand the voice to your agent. Every clip is rendered to the same loudness target, so switching voices does not jump in level.</p>
+        <p class="intro-links"><a href="../electronic/" data-site-link>Hear these voices in full dance arrangements in the Electronic lab</a></p>
+      </div>
+      <div class="catalog-note" aria-hidden="true"><strong id="available-note"></strong><span id="planned-note">playable voices</span></div>
+    </div>
+    <div class="toolbar">
+      <div class="segments" role="group" aria-label="Instrument availability">
+        <button class="segment" type="button" data-status="available" aria-pressed="true">Playable <span class="count" id="available-count"></span></button>
+        <button class="segment" type="button" data-status="all" aria-pressed="false">All instruments <span class="count" id="all-count"></span></button>
+        <button class="segment" type="button" data-status="planned" aria-pressed="false">Planned <span class="count" id="planned-count"></span></button>
+      </div>
+      <div class="search"><label class="sr-only" for="search">Search instruments or music</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search instruments or music…" autocomplete="off"></div>
+    </div>
+    <div class="mobile-family"><label for="family-select">Family</label><select id="family-select"></select></div>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Filter by family"><h2>Families</h2><nav class="families" id="families" aria-label="Instrument families"></nav><p class="sidebar-note">Every preview is generated from equations. No recorded instruments or sample libraries.</p></aside>
+      <section class="catalog" aria-label="Instruments">
+        <p class="list-summary" id="results-summary" role="status" aria-live="polite"></p>
+        <ul class="instrument-list" id="instrument-list"></ul>
+        <div class="empty" id="empty" hidden><h2>No instruments found</h2><p id="empty-copy"></p><button type="button" class="text-button" id="reset-filters">Reset filters</button></div>
+        <footer class="library-footer"><p>Playable voices are early models: no recorded samples, no sample libraries. Planned instruments have no audio preview yet.</p><p><a href="../docs/analytics.md" data-site-link>Analytics and privacy</a> <button type="button" class="text-button foot-optout" data-analytics-optout hidden>Opt out of analytics</button></p></footer>
+        __STATIC_LIST__
+      </section>
+      <aside class="detail" id="detail" aria-label="Selected instrument">
+        <div class="detail-top"><span class="status" id="detail-status"></span><span class="detail-id" id="detail-id"></span></div>
+        <h2 id="detail-title"></h2><p class="detail-family" id="detail-family"></p>
+        <div id="preview-section">
+          <div id="music-info"><h3 class="music-title" id="music-title"></h3><p class="music-copy" id="music-composer"></p><p class="music-copy" id="music-arrangement"></p><a class="music-source" id="music-source" target="_blank" rel="noopener noreferrer">Public-domain score &amp; credits</a></div>
+          <div class="wave-display" id="wave-display" aria-hidden="true"></div>
+          <div class="preview-modes" role="group" aria-label="Preview type"><button type="button" class="preview-mode" data-variant="music" aria-pressed="true">Music</button><button type="button" class="preview-mode" data-variant="phrase" aria-pressed="false">Phrase</button><button type="button" class="preview-mode" data-variant="note" aria-pressed="false">Single note</button></div>
+          <div class="preview-facts"><span id="preview-facts"></span><span id="preview-duration"></span></div>
+          <button type="button" class="primary" id="detail-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play preview</span></button>
+        </div>
+        <div class="planned-notice" id="planned-notice" hidden><strong>Not playable yet</strong><p>This instrument is part of the catalog. Its synthesis model is still to be built.</p></div>
+        <details class="detail-section"><summary>About this sound</summary><p class="detail-description" id="detail-description"></p><p class="engine-name" id="engine-name"></p><dl class="tone-controls" id="tone-controls"></dl><p class="control-note" id="control-note"></p></details>
+        <div class="downloads" id="downloads"><a id="wav-link" download>WAV</a><a id="midi-link" download>MIDI</a><a id="score-link" download>JSON score</a></div>
+        <section class="handoff" id="handoff" aria-labelledby="handoff-title"><h3 id="handoff-title">Give it to your agent</h3><p>Paste this track into a score, or point your agent at the skill.</p><pre id="handoff-snippet"></pre><div class="handoff-row"><button type="button" class="handoff-copy" id="handoff-copy">Copy track</button><span class="handoff-links"><a id="handoff-skill" href="../skills/audio-as-code/SKILL.md" data-site-link data-handoff-link="skill">Skill</a><a href="../llms.txt" data-site-link data-handoff-link="llms">llms.txt</a><a href="../index.html#handoff" data-site-link data-handoff-link="guide">Handoff guide</a></span></div><p class="handoff-status" id="handoff-status" role="status" aria-live="polite"></p></section>
+      </aside>
+    </div>
+    <noscript>Enable JavaScript to browse and play the instruments. Individual WAV files are in the audio folder beside this page.</noscript>
+  </main>
+  <section class="player" aria-label="Audio player">
+    <div class="player-inner">
+      <div class="playing-label"><strong id="player-title">Choose an instrument</strong><span id="player-subtitle">Ready to listen</span></div>
+      <div class="transport"><button type="button" class="round-button transport-play" id="player-play" aria-label="Play preview"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="transport-next" id="player-next" aria-label="Next playable instrument"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button><div class="timeline"><span class="time" id="elapsed" aria-hidden="true">0:00</span><label class="sr-only" for="seek">Playback position</label><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-valuetext="0 seconds"><span class="time" id="duration" aria-hidden="true">0:00</span></div></div>
+      <label class="autoplay"><input type="checkbox" id="autoplay"> Keep playing</label><div class="volume"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg><label class="sr-only" for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.65"><output id="volume-value" for="volume">65%</output></div>
+    </div>
+    <p class="player-error" id="player-error" role="alert" hidden></p>
+  </section>
+  <p id="announcement" class="sr-only" aria-live="polite"></p>
+  <audio id="audio" preload="none"></audio>
+  <script id="catalog-data" type="application/json">__INSTRUMENT_DATA__</script>
+  <script>
+    "use strict";
+    const data = JSON.parse(document.getElementById("catalog-data").textContent);
+    const $ = id => document.getElementById(id);
+    const familyNames = Object.fromEntries(data.families.map(f => [f.id, f.name]));
+    const engineNames = Object.fromEntries(data.engines.map(e => [e.id, e.name]));
+    const priority = ["guitar", "marimba", "bell", "bass", "pad", "pluck", "sine", "triangle", "kick", "snare", "hat"];
+    const items = [...data.instruments].sort((a, b) => {
+      const ai = priority.indexOf(a.id), bi = priority.indexOf(b.id);
+      return (ai < 0 ? 100 : ai) - (bi < 0 ? 100 : bi);
+    });
+    const state = { status: "available", family: "all", query: "", selected: "guitar", variant: "music" };
+    const audio = $("audio");
+    let playToken = 0;
+    audio.volume = 0.65;
+    const escape = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const time = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+    const selected = () => items.find(item => item.id === state.selected);
+    const preview = () => data.previews[state.selected]?.[state.variant];
+    const previewLabel = () => state.variant === "music" ? preview()?.title : state.variant === "phrase" ? "Phrase preview" : selected()?.midi_note === null ? "Single-note preview" : "Single-hit preview";
+    const filtered = () => items.filter(item =>
+      (state.status === "all" || item.status === state.status) &&
+      (state.family === "all" || item.family === state.family) &&
+      `${item.name} ${item.id} ${familyNames[item.family]} ${engineNames[item.engine]} ${data.previews[item.id]?.music?.title || ""} ${data.previews[item.id]?.music?.arrangement || ""}`.toLowerCase().includes(state.query)
+    );
+    // Waveforms ship as one base-36 digit per bar to keep the page light; catalog.json keeps full precision.
+    const peaksOf = clip => Array.isArray(clip.waveform) ? clip.waveform : [...(clip.wave || "")].map(c => parseInt(c, 36) / 35);
+    const SITE = "https://audioascode.com/";
+    function handoffSnippet(item) {
+      const pitch = item.midi_note ?? item.preview_pitch ?? 60;
+      return `from audio_as_code import Note, Track
+
+Track(
+    name="${item.name}",
+    instrument="${item.id}",
+    notes=[Note(pitch=${pitch}, start=0, duration=1)],
+)`;
+    }
+    function wavePath(peaks, width, height) {
+      return peaks.map((peak, index) => {
+        const x = (index + .5) * width / peaks.length;
+        const h = Math.max(1, peak * (height - 4));
+        return `M${x.toFixed(2)},${((height - h) / 2).toFixed(2)}v${h.toFixed(2)}`;
+      }).join(" ");
+    }
+    function updateButtons() {
+      const playing = !audio.paused && !!preview();
+      const label = playing ? "Pause preview" : "Play preview";
+      $("player-play").innerHTML = icon(playing ? "pause" : "play");
+      $("player-play").setAttribute("aria-label", label);
+      $("detail-play").innerHTML = icon(playing ? "pause" : "play") + `<span>${label}</span>`;
+      document.querySelectorAll(".row-play").forEach(button => {
+        const active = button.dataset.id === state.selected && playing;
+        button.innerHTML = icon(active ? "pause" : "play");
+        const item = items.find(entry => entry.id === button.dataset.id);
+        button.setAttribute("aria-label", `${active ? "Pause" : "Play"} ${item.name}`);
+        button.closest("li").classList.toggle("is-playing", active);
+      });
+    }
+    function updateTimeline() {
+      const total = Number.isFinite(audio.duration) ? audio.duration : (preview()?.seconds || 0);
+      const current = audio.currentTime || 0;
+      $("elapsed").textContent = time(current);
+      $("duration").textContent = time(total);
+      $("seek").max = total || 1;
+      $("seek").value = current;
+      $("seek").setAttribute("aria-valuetext", `${current.toFixed(1)} of ${total.toFixed(1)} seconds`);
+      const mask = $("wave-progress");
+      if (mask) mask.setAttribute("width", total ? 288 * current / total : 0);
+    }
+    function setSource() {
+      playToken += 1;
+      audio.pause();
+      $("player-error").hidden = true;
+      // Selection updates the UI; only an explicit Play request loads audio.
+      audio.removeAttribute("src");
+      audio.load();
+      updateTimeline();
+    }
+    function renderDetail() {
+      const item = selected();
+      if (!item) {
+        $("detail").hidden = true;
+        $("player-title").textContent = "No instrument selected";
+        $("player-subtitle").textContent = "Change or reset the filters";
+        $("player-play").disabled = true;
+        $("player-next").disabled = true;
+        $("seek").disabled = true;
+        updateButtons(); updateTimeline();
+        return;
+      }
+      $("detail").hidden = false;
+      const playable = item.status === "available";
+      $("detail-status").className = `status${playable ? "" : " planned"}`;
+      $("detail-status").innerHTML = `<span class="status-dot"></span>${playable ? "Playable" : "Planned"}`;
+      $("detail-id").textContent = item.id;
+      $("detail-title").textContent = item.name;
+      $("detail-family").textContent = familyNames[item.family];
+      $("detail-description").textContent = item.description;
+      $("engine-name").textContent = engineNames[item.engine];
+      $("preview-section").hidden = !playable;
+      $("planned-notice").hidden = playable;
+      $("downloads").hidden = !playable;
+      $("handoff").hidden = !playable;
+      $("player-title").textContent = item.name;
+      $("player-subtitle").textContent = playable ? previewLabel() : "Planned · no preview yet";
+      $("player-play").disabled = !playable;
+      $("seek").disabled = !playable;
+      $("player-next").disabled = filtered().filter(entry => entry.status === "available").length < 1;
+      const names = { brightness: "Brightness", decay_seconds: "Decay", pluck_position: "Pluck position", breath: "Breath", vibrato_depth_cents: "Vibrato depth", vibrato_rate_hz: "Vibrato rate", glide_semitones: "Glide", detune_cents: "Detune" };
+      const defaults = { brightness: 0.5, decay_seconds: item.default_decay_seconds, pluck_position: 0.22, ...Object.fromEntries(item.default_tone || []) };
+      const units = { decay_seconds: " s", vibrato_depth_cents: " cents", vibrato_rate_hz: " Hz", glide_semitones: " semitones", detune_cents: " cents" };
+      $("tone-controls").innerHTML = item.tone_controls.map(key => `<div><dt>${escape(names[key] || key)}</dt><dd>${escape(defaults[key] ?? "Default")}${units[key] || ""}</dd></div>`).join("");
+      $("control-note").textContent = item.tone_controls.length ? "Preview defaults. Tone controls are editable in the JSON score." : playable ? "Pitch, timing, velocity, gain, and pan are editable in the score." : "Synthesis details will be available when this instrument is implemented.";
+      if (playable) {
+        const clip = preview();
+        $("music-info").hidden = state.variant !== "music";
+        if (state.variant === "music") {
+          $("music-title").textContent = clip.title;
+          $("music-composer").textContent = `${clip.composer} · short excerpt`;
+          $("music-arrangement").textContent = `${clip.arrangement}. ${clip.performers}.`;
+          $("music-source").href = clip.source;
+          $("music-source").title = `Score edition: ${clip.credit}. ${clip.license}.`;
+        }
+        const path = wavePath(peaksOf(clip), 288, 70);
+        $("wave-display").innerHTML = `<svg viewBox="0 0 288 70" preserveAspectRatio="none"><defs><clipPath id="played-clip"><rect id="wave-progress" x="0" y="0" width="0" height="70"/></clipPath></defs><path d="${path}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="played-wave" d="${path}" stroke="currentColor" stroke-width="2" stroke-linecap="round" clip-path="url(#played-clip)"/></svg>`;
+        $("preview-facts").textContent = `${clip.notes} ${state.variant === "music" || item.midi_note === null ? "note" : "hit"}${clip.notes === 1 ? "" : "s"} · ${clip.bpm} BPM`;
+        $("preview-duration").textContent = `${clip.seconds.toFixed(1)} seconds`;
+        $("wav-link").href = clip.audio;
+        $("midi-link").href = clip.midi;
+        $("score-link").href = clip.score;
+        $("handoff-snippet").textContent = handoffSnippet(item);
+        $("handoff-status").textContent = "";
+        document.querySelector('[data-variant="note"]').textContent = item.midi_note === null ? "Single note" : "Single hit";
+      }
+      document.querySelectorAll(".preview-mode").forEach(button => button.setAttribute("aria-pressed", button.dataset.variant === state.variant));
+      updateButtons();
+      updateTimeline();
+    }
+    function renderList() {
+      const focused = document.activeElement;
+      const focusId = focused.closest("#instrument-list") ? focused.dataset.id : null;
+      const focusClass = focused.classList.contains("row-play") ? "row-play" : "instrument-select";
+      const visible = filtered();
+      const family = state.family === "all" ? "all families" : familyNames[state.family].toLowerCase();
+      $("results-summary").textContent = `${visible.length} ${visible.length === 1 ? "instrument" : "instruments"} · ${family}`;
+      $("instrument-list").innerHTML = visible.map(item => {
+        const playable = item.status === "available";
+        const clip = data.previews[item.id]?.[state.variant];
+        const rowWave = playable ? `<svg class="row-wave" viewBox="0 0 144 36" aria-hidden="true"><path d="${wavePath(peaksOf(clip), 144, 36)}" stroke="currentColor" stroke-width="1.2"/></svg>` : '<span class="planned-state">Planned</span>';
+        const caption = state.variant === "music" && playable ? `${clip.title} · ${clip.arrangement}` : familyNames[item.family];
+        return `<li class="instrument-row${state.selected === item.id ? " selected" : ""}${playable ? "" : " planned"}" data-id="${escape(item.id)}"><button type="button" class="instrument-select" data-id="${escape(item.id)}" aria-pressed="${state.selected === item.id}"><span class="instrument-name">${escape(item.name)}</span><span class="instrument-meta">${escape(caption)}</span></button>${rowWave}${playable ? `<button type="button" class="round-button row-play" data-id="${escape(item.id)}" aria-label="Play ${escape(item.name)}">${icon("play")}</button>` : ""}</li>`;
+      }).join("");
+      $("empty").hidden = visible.length !== 0;
+      $("instrument-list").hidden = visible.length === 0;
+      $("empty-copy").textContent = state.family !== "all" && state.status === "available" && !state.query ? "This family has no playable voices yet. Choose All instruments to see what is planned." : "Try another name, family, or availability filter.";
+      if (visible.length && !visible.some(item => item.id === state.selected)) {
+        state.selected = visible[0].id;
+        setSource();
+        document.querySelectorAll(".instrument-row").forEach(row => row.classList.toggle("selected", row.dataset.id === state.selected));
+        document.querySelectorAll(".instrument-select").forEach(button => button.setAttribute("aria-pressed", button.dataset.id === state.selected));
+      }
+      if (!visible.length && state.selected !== null) { state.selected = null; setSource(); }
+      renderDetail();
+      if (focusId) document.querySelector(`.${focusClass}[data-id="${CSS.escape(focusId)}"]`)?.focus({preventScroll: true});
+    }
+    function applyFilters() {
+      document.querySelectorAll(".segment").forEach(button => button.setAttribute("aria-pressed", button.dataset.status === state.status));
+      document.querySelectorAll(".family").forEach(button => button.setAttribute("aria-pressed", button.dataset.family === state.family));
+      $("family-select").value = state.family;
+      renderList();
+    }
+    async function play() {
+      if (!preview()) return;
+      const token = ++playToken;
+      $("player-error").hidden = true;
+      try {
+        if (audio.getAttribute("src") !== preview().audio) audio.src = preview().audio;
+        if (audio.ended) audio.currentTime = 0;
+        await audio.play();
+        if (token === playToken) $("announcement").textContent = `Playing ${selected().name}.`;
+      } catch (error) {
+        if (token !== playToken || error.name === "AbortError") return;
+        $("player-error").textContent = "The preview could not be played. Keep the audio folder beside this HTML file and try Play again.";
+        $("player-error").hidden = false;
+      }
+      updateButtons();
+    }
+    function togglePlay() {
+      if (!audio.paused) { audio.pause(); $("announcement").textContent = "Playback paused."; }
+      else play();
+    }
+    function selectInstrument(id, shouldPlay = false) {
+      if (id !== state.selected) { state.selected = id; setSource(); }
+      renderList();
+      if (shouldPlay) togglePlay();
+      else if (matchMedia("(max-width: 650px)").matches) $("detail").scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
+    function init() {
+      $("available-count").textContent = data.counts.available;
+      $("planned-count").textContent = data.counts.planned;
+      $("all-count").textContent = items.length;
+      $("available-note").textContent = data.counts.available;
+      $("planned-note").textContent = data.counts.planned ? `playable · ${data.counts.planned} planned` : "playable voices";
+      // A standalone copy opened from disk has no site around it: send shared links to the public site.
+      if (location.protocol === "file:") document.querySelectorAll("[data-site-link]").forEach(link => { link.href = new URL(link.getAttribute("href").replace(/^\.\.\//, ""), SITE).href; });
+      $("handoff-copy").addEventListener("click", async () => {
+        const text = $("handoff-snippet").textContent;
+        try { await navigator.clipboard.writeText(text); $("handoff-status").textContent = "Copied. Paste it into your agent's score."; }
+        catch { const range = document.createRange(); range.selectNodeContents($("handoff-snippet")); getSelection().removeAllRanges(); getSelection().addRange(range); $("handoff-status").textContent = "Selected. Press Ctrl+C or Cmd+C to copy."; }
+      });
+      const families = [{id: "all", name: "All families"}, ...data.families];
+      $("families").innerHTML = families.map(family => `<button type="button" class="family" data-family="${family.id}" aria-pressed="${family.id === "all"}"><span>${escape(family.name)}</span><span>${family.id === "all" ? items.length : items.filter(item => item.family === family.id).length}</span></button>`).join("");
+      $("family-select").innerHTML = families.map(family => `<option value="${family.id}">${escape(family.name)}</option>`).join("");
+      $("families").addEventListener("click", event => { const button = event.target.closest(".family"); if (button) { state.family = button.dataset.family; applyFilters(); } });
+      $("family-select").addEventListener("change", event => { state.family = event.target.value; applyFilters(); });
+      document.querySelectorAll(".segment").forEach(button => button.addEventListener("click", () => { state.status = button.dataset.status; applyFilters(); }));
+      $("search").addEventListener("input", event => { state.query = event.target.value.trim().toLowerCase(); renderList(); });
+      $("reset-filters").addEventListener("click", () => { state.status = "all"; state.family = "all"; state.query = ""; $("search").value = ""; applyFilters(); });
+      $("instrument-list").addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (button?.dataset.id) selectInstrument(button.dataset.id, button.classList.contains("row-play"));
+      });
+      document.querySelectorAll(".preview-mode").forEach(button => button.addEventListener("click", () => {
+        if (state.variant === button.dataset.variant) return;
+        const resume = !audio.paused;
+        state.variant = button.dataset.variant;
+        setSource(); renderList();
+        if (resume) play();
+      }));
+      $("detail-play").addEventListener("click", togglePlay);
+      $("player-play").addEventListener("click", togglePlay);
+      $("player-next").addEventListener("click", () => {
+        const playable = filtered().filter(item => item.status === "available");
+        if (!playable.length) return;
+        const next = playable[(playable.findIndex(item => item.id === state.selected) + 1) % playable.length];
+        state.selected = next.id; setSource(); renderList(); play();
+      });
+      $("seek").addEventListener("input", event => { if (Number.isFinite(audio.duration)) { audio.currentTime = Number(event.target.value); updateTimeline(); } });
+      $("volume").addEventListener("input", event => { audio.volume = Number(event.target.value); $("volume-value").textContent = `${Math.round(audio.volume * 100)}%`; });
+      audio.addEventListener("play", updateButtons);
+      audio.addEventListener("pause", updateButtons);
+      audio.addEventListener("ended", () => {
+        updateButtons();
+        if ($("autoplay").checked) { $("player-next").click(); return; }
+        $("announcement").textContent = "Preview finished.";
+      });
+      // Space toggles playback unless a control or text field has focus.
+      document.addEventListener("keydown", event => {
+        if (event.code !== "Space" || event.target.closest("input, select, textarea, button, a, summary")) return;
+        if (!preview()) return;
+        event.preventDefault(); togglePlay();
+      });
+      audio.addEventListener("timeupdate", updateTimeline);
+      audio.addEventListener("loadedmetadata", updateTimeline);
+      audio.addEventListener("waiting", () => { $("player-subtitle").textContent = "Loading preview…"; });
+      audio.addEventListener("playing", () => { $("player-subtitle").textContent = previewLabel(); });
+      audio.addEventListener("error", () => {
+        if (!audio.getAttribute("src")) return;
+        $("player-error").textContent = "Audio file unavailable. Keep the audio folder beside this HTML file, then try again.";
+        $("player-error").hidden = false;
+        updateButtons();
+      });
+      setSource(); applyFilters();
+    }
+    init();
+  </script>
+</body>
+</html>
