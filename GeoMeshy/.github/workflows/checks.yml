@@ -1,0 +1,25 @@
+name: Rust checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --workspace
+      - run: cargo run --locked -p geomeshy-cli --bin geomeshy -- build examples/robot_arm/robot.geo examples/robot_arm/robot_detail.geo --out smoke-geo
+      - run: cargo run --locked -p geomeshy-cli --bin geomeshy -- build examples/robot_arm/robot.rhai examples/robot_arm/robot_detail.rhai examples/crab/iter_04_glow.rhai examples/diorama/diorama.rhai --out smoke-output
+      - run: cargo run --locked -p geomeshy-cli --bin geomeshy -- compare smoke-geo/robot_detail.json smoke-output/robot_detail.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.os }}
+          path: smoke-*/
