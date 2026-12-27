@@ -1,0 +1,36 @@
+face model download failed (network disabled in reduced core (rea-core)); face detection falls back to Haar or is skipped
+{
+  "out": "out-dart-ep1",
+  "summary": {
+    "duration": 86.633,
+    "shots": 7,
+    "verdict": "live action or AI, to confirm 100%; audio: voice + 50 possible sound effects (unconfirmed signal candidates)",
+    "production_mix": [
+      {
+        "label": "ai_video",
+        "label_zh": "AI-generated video",
+        "seconds": 86.63,
+        "ratio": 1.0,
+        "unconfirmed": 1.0
+      }
+    ],
+    "overlay_kinds": [],
+    "confidence": 0.577,
+    "transitions": {
+      "cut": 6,
+      "start": 1
+    },
+    "avg_shot_s": 12.38,
+    "real_material": {
+      "shots": [],
+      "seconds": 0,
+      "ratio": 0.0,
+      "kinds": {}
+    },
+    "references": {},
+    "vlm": "",
+    "aspects": [],
+    "production": "7 AI video shots → 7 generation units, 8 MiniMax H3 / H3 Max calls"
+  },
+  "shots": 7
+}
