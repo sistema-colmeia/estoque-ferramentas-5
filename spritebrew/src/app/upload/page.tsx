@@ -1,0 +1,938 @@
+'use client';
+
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Download, Grid3X3, Loader2, Scan, Sparkles } from 'lucide-react';
+import UploadZone from '@/components/sprites/UploadZone';
+import SlicerConfig, { type SliceConfig } from '@/components/sprites/SlicerConfig';
+import FrameGrid from '@/components/sprites/FrameGrid';
+import AnimationPanel from '@/components/sprites/AnimationPanel';
+import AlignFramesPanel, { type AlignedSheet } from '@/components/sprites/AlignFramesPanel';
+import FrameSizeResizer from '@/components/sprites/FrameSizeResizer';
+import SpriteDetector, { type SpriteDetectorExtractResult } from '@/components/sprites/SpriteDetector';
+import BgRemovalBanner from '@/components/sprites/BgRemovalBanner';
+import ConfirmDiscardDialog from '@/components/sprites/ConfirmDiscardDialog';
+import SheetRestoreBanner from '@/components/sprites/SheetRestoreBanner';
+import TrySample from '@/components/sprites/TrySample';
+import { useTrySample } from '@/hooks/useTrySample';
+import { isSampleSheet, SAMPLE_WORDS } from '@/lib/sampleSheet';
+import Button from '@/components/ui/Button';
+import { useSpriteStore } from '@/stores/spriteStore';
+import { useSheetLeaveGuard } from '@/hooks/useSheetLeaveGuard';
+import { forgetSheetSession, useSheetSession } from '@/hooks/useSheetSession';
+import {
+  generateFrameId,
+  loadImage,
+  imageToCanvas,
+  extractFrame,
+  frameToDataURL,
+  removeBackgroundColor,
+} from '@/lib/spriteUtils';
+import type { SpriteFrame, SpriteSheet } from '@/lib/types';
+import { exportRawFrames } from '@/lib/exportEngine';
+import { allFramesGroup } from '@/lib/allFramesGroup';
+import { KEY_NAMES, keyIndexOf, type KeyName } from '@/lib/keyResidue';
+import { createSheetOwnership, noteStale, type SheetToken } from '@/lib/sheetOwnership';
+import { handOverOf, sameHandOver, slicerImageOf, type HandOver } from '@/lib/slicerLoop';
+
+type SliceMode = 'grid' | 'auto';
+
+const LARGE_IMAGE_THRESHOLD = 128;
+
+interface UploadedImage {
+  file: File;
+  blobUrl: string;
+  width: number;
+  height: number;
+  isGif?: boolean;
+}
+
+/** The hand-over this page last loaded from the store: the generated image,
+ *  with the loop's speed when the result card sent its loop. Module scope so
+ *  it lives as long as the in-memory store does (client navigation keeps
+ *  both; a reload resets both). Lets the mount effect tell "back from
+ *  /preview with the same image" (keep the sheet) from "a new image was sent
+ *  to the slicer" (replace the sheet, asking first if groups exist). The same
+ *  picture sent again at another speed is a new hand-over (AUDIT
+ *  engine-downloads-1 r1 L5). */
+let consumedHandOver: HandOver | null = null;
+
+/** Re-cut every existing frame rect from a new source image. Frame ids and
+ *  rects are unchanged, so groups that reference them stay valid. A frame
+ *  the sheet has no cell for (one the frame editor added, or a use of a
+ *  frame that became its own) keeps its own image from `current` (AUDIT
+ *  2026-12-01-045, H1), with the same removal run on it when there is one
+ *  (AUDIT -049, L1). */
+async function reextractFrames(
+  sourceUrl: string,
+  sheet: SpriteSheet,
+  current: ReadonlyMap<string, string>,
+  removal?: { color: { r: number; g: number; b: number }; tolerance: number },
+): Promise<Map<string, string>> {
+  const img = await loadImage(sourceUrl);
+  const sourceCanvas = imageToCanvas(img);
+  const urls = new Map(current);
+  const cut = new Set<string>();
+  for (const frame of sheet.animations.flatMap((a) => a.frames)) {
+    if (cut.has(frame.id)) continue;
+    cut.add(frame.id);
+    const frameCanvas = extractFrame(sourceCanvas, frame.x, frame.y, frame.width, frame.height);
+    urls.set(frame.id, frameToDataURL(frameCanvas));
+  }
+  if (removal) {
+    for (const [id, url] of current) {
+      if (cut.has(id) || !url) continue;
+      urls.set(id, removeBackgroundColor(await loadImage(url), removal.tolerance, removal.color).dataUrl);
+    }
+  }
+  return urls;
+}
+
+export default function UploadPage() {
+  const router = useRouter();
+  const spriteSheet = useSpriteStore((s) => s.spriteSheet);
+  const animations = useSpriteStore((s) => s.animations);
+  const frameDataUrls = useSpriteStore((s) => s.frameDataUrls);
+  const setSpriteSheet = useSpriteStore((s) => s.setSpriteSheet);
+  const clearSpriteSheet = useSpriteStore((s) => s.clearSpriteSheet);
+  const setFrameDataUrls = useSpriteStore((s) => s.setFrameDataUrls);
+  const replaceSheetSource = useSpriteStore((s) => s.replaceSheetSource);
+  // The picture the result card handed over: the card's loop as it plays
+  // when the card sent its loop (src/lib/slicerLoop.ts), else its picture.
+  const generatedImageDataUrl = useSpriteStore((s) => slicerImageOf(s.slicerLoop, s.generatedImageDataUrl));
+
+  const [uploaded, setUploaded] = useState<UploadedImage | null>(null);
+  const [slicing, setSlicing] = useState(false);
+  const [fromGenerated, setFromGenerated] = useState(false);
+  // True only while the image is the one Send to Slicer brought here; a file
+  // the user picks or drops clears it. (fromGenerated above also
+  // marks images held as data URLs, such as a resize or a background removal.)
+  const [fromSlicerHandoff, setFromSlicerHandoff] = useState(false);
+  // The color Remove background took, and the image it made: known as the
+  // background while that image is the one loaded.
+  const [bgRemoved, setBgRemoved] = useState<{ url: string; color: { r: number; g: number; b: number } } | null>(null);
+  // True once the user has either resized or chosen to keep the original size
+  const [sizeAcknowledged, setSizeAcknowledged] = useState(false);
+  // Pre-populated frame size after a FrameSizeResizer accept
+  const [preferredFrameW, setPreferredFrameW] = useState<number | undefined>();
+  const [preferredFrameH, setPreferredFrameH] = useState<number | undefined>();
+  // Slicing mode: grid (uniform rows/columns) or auto (contour/blob detection)
+  const [sliceMode, setSliceMode] = useState<SliceMode>('grid');
+  // Background removal banner: true = dismissed (user clicked Keep or Apply)
+  const [bgBannerDismissed, setBgBannerDismissed] = useState(false);
+  const bgBannerRef = useRef<HTMLDivElement>(null);
+  // True while a bulk-PNG ZIP is being assembled — disables the button + shows
+  // a spinner. ZIP can take a few seconds on larger sheets.
+  const [downloadingZip, setDownloadingZip] = useState(false);
+  // An action that would clear the user's groups, held until they answer
+  // the confirm dialog. Null while no confirm is open.
+  const [pendingDiscard, setPendingDiscard] = useState<{
+    run: () => void;
+    cancel?: () => void;
+  } | null>(null);
+
+  // How the current sheet was cut. Background removal can re-cut grid
+  // frames in place; auto-detect frames may be padded or scaled, so their
+  // rects alone cannot rebuild them.
+  const sheetModeRef = useRef<SliceMode | null>(null);
+
+  // Completion-time ownership for this page's async work (sheetOwnership).
+  // Every user action that replaces the uploaded image or the sheet bumps
+  // the epoch when the user takes it, before any confirm, so work still
+  // running for the old image or sheet is dropped when it lands.
+  const [ownership] = useState(() =>
+    createSheetOwnership(() => useSpriteStore.getState().sheetVersion)
+  );
+  useEffect(() => () => ownership.bump(), [ownership]);
+  /** The file UploadZone is reading for the user's latest pick or drop. */
+  const fileLoadRef = useRef<{ file: File; token: SheetToken } | null>(null);
+
+  useSheetLeaveGuard();
+  const sheetSession = useSheetSession();
+  const restoreSavedSheet = sheetSession.restore;
+
+  /** Runs `run` now when there are no groups to lose; otherwise opens the
+   *  confirm dialog. `cancel` undoes any side work the caller already did
+   *  (e.g. revoking a new file's blob URL); everything else stays as is.
+   *  Going ahead also deletes the copy of the sheet saved on this device. */
+  const askBeforeDiscard = useCallback((run: () => void, cancel?: () => void) => {
+    const forgetAndRun = () => {
+      forgetSheetSession();
+      run();
+    };
+    if (useSpriteStore.getState().animations.length > 0) {
+      setPendingDiscard({ run: forgetAndRun, cancel });
+    } else {
+      forgetAndRun();
+    }
+  }, []);
+
+  // Auto-load generated image from store on mount. We copy the data URL
+  // into local state but do NOT clear it from the Zustand store — this lets
+  // the user navigate back to /generate and still see their last result with
+  // all controls (zoom, background removal, download, Send to Slicer).
+  // The result is only cleared explicitly via "Generate Another".
+  // The generation's style and slicer hints survive the clearSpriteSheet()
+  // below so SlicerConfig and AnimationPanel can read them; a user upload
+  // (handleImageLoaded) and handleRemove still clear them.
+  //
+  // Coming back from /preview or /export with the same generated image keeps
+  // the sliced sheet (B4): the page shows it with "Replace sheet" instead.
+  useEffect(() => {
+    const handOver = handOverOf(useSpriteStore.getState().slicerLoop, useSpriteStore.getState().generatedImageDataUrl);
+    if (generatedImageDataUrl && handOver && !uploaded) {
+      if (useSpriteStore.getState().spriteSheet && sameHandOver(consumedHandOver, handOver)) {
+        return;
+      }
+      // Set while the image loads; see the cleanup below.
+      let loading: { prevConsumed: HandOver | null } | null = null;
+      const load = () => {
+        loading = { prevConsumed: consumedHandOver };
+        consumedHandOver = handOver;
+        // Whether this image may still replace the sheet is decided when it
+        // lands: a Restore, a new file or leaving the page meanwhile wins.
+        const token = ownership.capture();
+        const img = new Image();
+        img.onload = () => {
+          loading = null;
+          if (!ownership.isCurrent(token)) {
+            noteStale('generated image load');
+            return;
+          }
+          const blobUrl = generatedImageDataUrl;
+          setUploaded({
+            file: new File([], 'generated_sprite.png', { type: 'image/png' }),
+            blobUrl,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+          });
+          setFromGenerated(true);
+          setFromSlicerHandoff(true);
+          setSizeAcknowledged(true);
+          const { generationStyle, currentSheetMetadata, setGenerationStyle, setCurrentSheetMetadata } =
+            useSpriteStore.getState();
+          clearSpriteSheet();
+          setGenerationStyle(generationStyle);
+          setCurrentSheetMetadata(currentSheetMetadata);
+          // NOTE: intentionally NOT calling clearGeneratedImage() here
+        };
+        img.src = generatedImageDataUrl;
+      };
+      // Cancel keeps the current sheet; mark the image seen so the next
+      // visit does not ask again for the same image.
+      askBeforeDiscard(load, () => {
+        consumedHandOver = handOver;
+      });
+      // Leaving before the image lands drops it, so it was never used: unmark
+      // it so the next visit offers it again. This also lets React's dev-only
+      // second run of this effect start the load again.
+      return () => {
+        if (loading) consumedHandOver = loading.prevConsumed;
+      };
+    }
+    // Only run on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** UploadZone started reading a file the user picked or dropped. */
+  const handleLoadStart = useCallback(
+    (file: File) => {
+      ownership.bump();
+      fileLoadRef.current = { file, token: ownership.capture() };
+    },
+    [ownership]
+  );
+
+  const handleImageLoaded = useCallback(
+    (file: File, blobUrl: string, width: number, height: number) => {
+      // A later pick or drop, or anything else newer, wins over this file.
+      const started = fileLoadRef.current;
+      if (!started || started.file !== file || !ownership.isCurrent(started.token)) {
+        URL.revokeObjectURL(blobUrl);
+        noteStale('file load');
+        return;
+      }
+      fileLoadRef.current = null;
+      const apply = () => {
+        // The user's own file replaces any generated image still in the
+        // store; mark that image seen so coming back from /preview keeps
+        // this sheet instead of reloading the old generation.
+        const st = useSpriteStore.getState();
+        consumedHandOver = handOverOf(st.slicerLoop, st.generatedImageDataUrl);
+        const isGif = file.type === 'image/gif';
+        setUploaded({ file, blobUrl, width, height, isGif });
+        setFromGenerated(false);
+        setFromSlicerHandoff(false);
+        setPreferredFrameW(undefined);
+        setPreferredFrameH(undefined);
+        setBgBannerDismissed(false);
+        // If the image is larger than the threshold on any side, require acknowledgement
+        const needsAlert = width > LARGE_IMAGE_THRESHOLD || height > LARGE_IMAGE_THRESHOLD;
+        setSizeAcknowledged(!needsAlert);
+        clearSpriteSheet();
+      };
+      // Cancel drops the new file and keeps the current sheet.
+      askBeforeDiscard(apply, () => URL.revokeObjectURL(blobUrl));
+    },
+    [clearSpriteSheet, askBeforeDiscard, ownership]
+  );
+
+  const handleRemove = useCallback(() => {
+    ownership.bump();
+    askBeforeDiscard(() => {
+      if (uploaded && !fromGenerated) {
+        URL.revokeObjectURL(uploaded.blobUrl);
+      }
+      setUploaded(null);
+      setFromGenerated(false);
+      setFromSlicerHandoff(false);
+      setSizeAcknowledged(false);
+      setPreferredFrameW(undefined);
+      setPreferredFrameH(undefined);
+      setSliceMode('grid');
+      setBgBannerDismissed(false);
+      clearSpriteSheet();
+    });
+  }, [uploaded, fromGenerated, clearSpriteSheet, askBeforeDiscard, ownership]);
+
+  /** B4 view's "Replace sheet": clears the kept sheet so the dropzone shows. */
+  const handleReplaceSheet = useCallback(() => {
+    ownership.bump();
+    askBeforeDiscard(() => {
+      const source = useSpriteStore.getState().spriteSheet?.sourceImage;
+      if (source?.startsWith('blob:')) URL.revokeObjectURL(source);
+      clearSpriteSheet();
+    });
+  }, [clearSpriteSheet, askBeforeDiscard, ownership]);
+
+  /** Restore the saved session into the "Sprite sheet loaded" view. An
+   *  image the user dropped but never sliced gives way to it. */
+  const handleRestoreSheet = useCallback(async () => {
+    ownership.bump();
+    const token = ownership.capture();
+    const local = uploaded;
+    const localIsBlob = !fromGenerated;
+    if (!(await restoreSavedSheet(() => ownership.isCurrent(token)))) return;
+    if (local && localIsBlob) URL.revokeObjectURL(local.blobUrl);
+    setUploaded(null);
+    setFromGenerated(false);
+    setFromSlicerHandoff(false);
+    setSizeAcknowledged(false);
+    setPreferredFrameW(undefined);
+    setPreferredFrameH(undefined);
+    setSliceMode('grid');
+    setBgBannerDismissed(false);
+  }, [uploaded, fromGenerated, restoreSavedSheet, ownership]);
+
+  /** "Try with a sample" (SB-12): the sample replaces what is loaded, as a
+   *  restore does. Where a sheet or an image is loaded it asks first, but
+   *  never deletes the saved copy: the sample is never saved, so the
+   *  person's own saved sheet stays restorable. */
+  const { loadSample: loadSampleSheet, loading: sampleLoading } = useTrySample();
+  const runSample = useCallback(async () => {
+    ownership.bump();
+    const local = uploaded;
+    const localIsBlob = !fromGenerated;
+    if (!(await loadSampleSheet())) return;
+    if (local && localIsBlob) URL.revokeObjectURL(local.blobUrl);
+    setUploaded(null);
+    setFromGenerated(false);
+    setFromSlicerHandoff(false);
+    setSizeAcknowledged(false);
+    setPreferredFrameW(undefined);
+    setPreferredFrameH(undefined);
+    setSliceMode('grid');
+    setBgBannerDismissed(false);
+  }, [uploaded, fromGenerated, loadSampleSheet, ownership]);
+  const handleTrySample = useCallback(() => {
+    const loadSample = () => { void runSample(); };
+    if (useSpriteStore.getState().spriteSheet || uploaded) setPendingDiscard({ run: loadSample });
+    else loadSample();
+  }, [runSample, uploaded]);
+
+  /** User accepted a resized sheet from FrameSizeResizer. Includes the chosen
+   *  frame dimensions so the slicer can pre-populate its grid. Replaces the
+   *  sheet, so it bumps ownership and asks before discarding groups like the
+   *  other wholesale actions. Cancel keeps the sheet, the groups and the
+   *  resizer; as with those actions, the bump still drops any work in flight
+   *  for the old image. */
+  const handleResizeAccept = useCallback(
+    (resizedDataUrl: string, sheetW: number, sheetH: number, frameW: number, frameH: number) => {
+      if (!uploaded) return;
+      ownership.bump();
+      askBeforeDiscard(() => {
+        if (!fromGenerated) URL.revokeObjectURL(uploaded.blobUrl);
+        setUploaded({
+          ...uploaded,
+          blobUrl: resizedDataUrl,
+          width: sheetW,
+          height: sheetH,
+        });
+        setFromGenerated(true); // treat as data URL so we don't revoke it
+        setPreferredFrameW(frameW);
+        setPreferredFrameH(frameH);
+        setSizeAcknowledged(true);
+        clearSpriteSheet();
+      });
+    },
+    [uploaded, fromGenerated, clearSpriteSheet, askBeforeDiscard, ownership]
+  );
+
+  /** User chose to proceed with the original large image. The resizer passes
+   *  the grid-derived current frame dimensions so the slicer pre-populates. */
+  const handleKeepOriginal = useCallback((frameW: number, frameH: number) => {
+    setPreferredFrameW(frameW);
+    setPreferredFrameH(frameH);
+    setSizeAcknowledged(true);
+  }, []);
+
+  /** User confirmed background removal. Replace the in-memory image with the
+   *  cleaned version; original file on disk is untouched. An existing sliced
+   *  sheet keeps its frame grid: every frame is re-cut from the cleaned image
+   *  at the same rect and id, so groups survive. */
+  const handleBgRemoved = useCallback(
+    (cleanedDataUrl: string, color: { r: number; g: number; b: number }, tolerance: number) => {
+      if (!uploaded) return;
+      ownership.bump();
+      const token = ownership.capture();
+      // Load the cleaned image to get its dimensions
+      const img = new Image();
+      img.onload = () => {
+        if (!ownership.isCurrent(token)) {
+          noteStale('background removal');
+          return;
+        }
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+        const swapImage = () => {
+          if (!fromGenerated) URL.revokeObjectURL(uploaded.blobUrl);
+          setUploaded({ ...uploaded, blobUrl: cleanedDataUrl, width, height });
+          setBgRemoved({ url: cleanedDataUrl, color });
+          setFromGenerated(true); // data URL, don't revoke
+          setBgBannerDismissed(true);
+        };
+        const swapAndClear = () => {
+          swapImage();
+          clearSpriteSheet();
+        };
+        const sheet = useSpriteStore.getState().spriteSheet;
+        if (!sheet) {
+          swapImage();
+          return;
+        }
+        if (
+          width !== uploaded.width ||
+          height !== uploaded.height ||
+          sheetModeRef.current !== 'grid'
+        ) {
+          // The grid no longer fits the image, or the frames came from
+          // auto-detect and cannot be re-cut from rects; the sheet has to go.
+          askBeforeDiscard(swapAndClear);
+          return;
+        }
+        reextractFrames(cleanedDataUrl, sheet, useSpriteStore.getState().frameDataUrls, { color, tolerance })
+          .then((urls) => {
+            // The frames go only onto the sheet they were cut from
+            // (replaceSheetSource's version guard), and the image is
+            // swapped only if they did.
+            if (!ownership.isCurrent(token) || !replaceSheetSource(cleanedDataUrl, urls, token.sheetVersion)) {
+              noteStale('background removal');
+              return;
+            }
+            swapImage();
+          })
+          .catch(() => {
+            if (!ownership.isCurrent(token)) {
+              noteStale('background removal');
+              return;
+            }
+            askBeforeDiscard(swapAndClear);
+          });
+      };
+      img.src = cleanedDataUrl;
+    },
+    [uploaded, fromGenerated, clearSpriteSheet, replaceSheetSource, askBeforeDiscard, ownership]
+  );
+
+  /** Align frames and its Undo. As in handleBgRemoved, the new pixels go only
+   *  onto the sheet they were made from (replaceSheetSource's version guard).
+   *  The uploaded image stays as it was: slicing again starts from it. */
+  // The keys the page knows were the background, for the leftover strip: a
+  // sheet Send to Slicer brought (SpriteBrew's #FF00FF fill), and the color
+  // Remove background took from the image now loaded (HQ 2026-11-24-109).
+  const knownBackground = useMemo(() => {
+    const keys = new Set<KeyName>();
+    if (fromSlicerHandoff) keys.add('magenta');
+    if (bgRemoved && uploaded && bgRemoved.url === uploaded.blobUrl) {
+      const k = keyIndexOf(bgRemoved.color.r, bgRemoved.color.g, bgRemoved.color.b);
+      if (k >= 0) keys.add(KEY_NAMES[k]);
+    }
+    return keys;
+  }, [fromSlicerHandoff, bgRemoved, uploaded]);
+
+  const handleAlignCommit = useCallback(
+    async (prepare: () => Promise<AlignedSheet | null>) => {
+      ownership.bump();
+      const token = ownership.capture();
+      const next = await prepare();
+      if (!next || !ownership.isCurrent(token) || !replaceSheetSource(next.sourceImage, next.urls, token.sheetVersion)) {
+        noteStale('align');
+        return false;
+      }
+      return true;
+    },
+    [replaceSheetSource, ownership]
+  );
+
+  /** Align's opaque refusal: bring the background banner back and show it.
+   *  flushSync mounts the banner's wrapper before the scroll. */
+  const handleShowBgBanner = useCallback(() => {
+    flushSync(() => setBgBannerDismissed(false));
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    bgBannerRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  }, []);
+
+  const sliceGrid = useCallback(
+    async (config: SliceConfig) => {
+      if (!uploaded) return;
+      const token = ownership.capture();
+      setSlicing(true);
+
+      try {
+        const img = await loadImage(uploaded.blobUrl);
+        if (!ownership.isCurrent(token)) {
+          noteStale('slice');
+          return;
+        }
+        const sourceCanvas = imageToCanvas(img);
+
+        const frames: SpriteFrame[] = [];
+        const urls = new Map<string, string>();
+        // Generated sheets may end in empty cells; maxFrames keeps the first
+        // N cells, read row-major.
+        const maxFrames = config.maxFrames ?? config.rows * config.columns;
+
+        for (let r = 0; r < config.rows; r++) {
+          for (let c = 0; c < config.columns; c++) {
+            if (frames.length >= maxFrames) break;
+            const x = config.offsetX + c * (config.frameWidth + config.padding);
+            const y = config.offsetY + r * (config.frameHeight + config.padding);
+
+            const id = generateFrameId();
+            const frameCanvas = extractFrame(
+              sourceCanvas,
+              x,
+              y,
+              config.frameWidth,
+              config.frameHeight
+            );
+            const dataUrl = frameToDataURL(frameCanvas);
+            urls.set(id, dataUrl);
+
+            frames.push({
+              id,
+              imageData: null,
+              x,
+              y,
+              width: config.frameWidth,
+              height: config.frameHeight,
+              duration: 1000 / 8,
+            });
+          }
+        }
+
+        const sheet: SpriteSheet = {
+          id: `sheet-${Date.now()}`,
+          name: uploaded.file.name.replace(/\.[^.]+$/, '') || 'generated_sprite',
+          sourceImage: uploaded.blobUrl,
+          frameWidth: config.frameWidth,
+          frameHeight: config.frameHeight,
+          columns: config.columns,
+          rows: config.rows,
+          totalFrames: frames.length,
+          animations: [
+            {
+              id: 'all-frames',
+              name: 'All Frames',
+              type: 'all',
+              frames,
+              fps: 8,
+              loop: true,
+            },
+          ],
+          padding: config.padding,
+        };
+
+        setSpriteSheet(sheet);
+        setFrameDataUrls(urls);
+        sheetModeRef.current = 'grid';
+      } finally {
+        setSlicing(false);
+      }
+    },
+    [uploaded, setSpriteSheet, setFrameDataUrls, ownership]
+  );
+
+  /** Slicing again replaces the frames and resets groups (setSpriteSheet),
+   *  so ask first when groups exist. Cancel leaves everything as it was. */
+  const handleSlice = useCallback(
+    (config: SliceConfig) => {
+      ownership.bump();
+      askBeforeDiscard(() => {
+        void sliceGrid(config);
+      });
+    },
+    [sliceGrid, askBeforeDiscard, ownership]
+  );
+
+  /** Handler for the Auto-detect Sprites mode's Extract button. Produces the
+   *  same SpriteSheet + frameDataUrls format as the grid slicer, so the rest
+   *  of the pipeline (FrameGrid, AnimationPanel, Preview, Export) works
+   *  identically regardless of which mode was used. */
+  const autoExtract = useCallback(
+    (result: SpriteDetectorExtractResult) => {
+      if (!uploaded) return;
+      setSlicing(true);
+      try {
+        const { frames: extracted, frameWidth, frameHeight } = result;
+        const frames: SpriteFrame[] = [];
+        const urls = new Map<string, string>();
+
+        for (const ef of extracted) {
+          frames.push({
+            id: ef.id,
+            imageData: null,
+            x: ef.x,
+            y: ef.y,
+            width: ef.width,
+            height: ef.height,
+            duration: 1000 / 8,
+          });
+          urls.set(ef.id, ef.dataUrl);
+        }
+
+        const sheet: SpriteSheet = {
+          id: `sheet-${Date.now()}`,
+          name: uploaded.file.name.replace(/\.[^.]+$/, '') || 'auto_detected',
+          sourceImage: uploaded.blobUrl,
+          frameWidth,
+          frameHeight,
+          columns: frames.length, // non-grid layout; store as single row
+          rows: 1,
+          totalFrames: frames.length,
+          animations: [
+            {
+              id: 'all-frames',
+              name: 'All Frames',
+              type: 'all',
+              frames,
+              fps: 8,
+              loop: true,
+            },
+          ],
+          padding: 0,
+        };
+
+        setSpriteSheet(sheet);
+        setFrameDataUrls(urls);
+        sheetModeRef.current = 'auto';
+      } finally {
+        setSlicing(false);
+      }
+    },
+    [uploaded, setSpriteSheet, setFrameDataUrls]
+  );
+
+  /** Same guard as handleSlice for the Auto-detect Extract button. */
+  const handleAutoExtract = useCallback(
+    (result: SpriteDetectorExtractResult) => {
+      ownership.bump();
+      askBeforeDiscard(() => autoExtract(result));
+    },
+    [autoExtract, askBeforeDiscard, ownership]
+  );
+
+  const canContinue = useMemo(
+    () => animations.some((a) => a.frames.length > 0),
+    [animations]
+  );
+
+  /** Shortcut export: invokes the same exportRawFrames path the /preview
+   *  Export page uses, with no manifest and no resize. Transparency from
+   *  the bg-removal banner carries through end-to-end (PNG preserves alpha).
+   *  Works right after slicing: with no group yet, it exports every sliced
+   *  frame through a synthetic all-frames group that is never stored. */
+  const handleDownloadAllFrames = useCallback(async () => {
+    if (!spriteSheet || downloadingZip) return;
+    setDownloadingZip(true);
+    try {
+      await exportRawFrames({
+        animations: canContinue ? animations : [allFramesGroup(spriteSheet)],
+        frameDataUrls,
+        frameWidth: spriteSheet.frameWidth,
+        frameHeight: spriteSheet.frameHeight,
+        padding: 0,
+        powerOfTwo: false,
+        includeMetadata: false,
+        sheetName: spriteSheet.name,
+        includeManifest: false,
+      });
+    } finally {
+      setDownloadingZip(false);
+    }
+  }, [animations, frameDataUrls, spriteSheet, canContinue, downloadingZip]);
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="font-display text-sm text-accent-amber mb-2">Upload & Slice</h1>
+        <p className="text-sm font-mono text-text-secondary">
+          Drop a sprite sheet image, define frame dimensions, and slice it into
+          individual frames for preview and export.
+        </p>
+      </div>
+
+      {/* A reload emptied the store: offer the session saved on this device. */}
+      {sheetSession.offerRestore && (
+        <SheetRestoreBanner
+          restoring={sheetSession.restoring}
+          onRestore={() => void handleRestoreSheet()}
+          onDiscard={sheetSession.discard}
+        />
+      )}
+
+      {/* Generated image banner */}
+      {fromSlicerHandoff && uploaded && (
+        <div className="flex items-center gap-2 rounded-lg bg-accent-amber-glow border border-accent-amber/20 px-4 py-3">
+          <Sparkles size={14} className="text-accent-amber flex-shrink-0" />
+          <p className="text-xs font-mono text-accent-amber">
+            Generated image loaded. Set the frame size, then slice.
+          </p>
+        </div>
+      )}
+
+      {/* Upload zone. B4: back from /preview or /export the page has no
+          local image but the store still holds the sliced sheet, so show
+          that sheet instead of an empty dropzone. */}
+      {!uploaded && spriteSheet ? (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-4">
+          <div className="flex flex-wrap items-start gap-4">
+            <div
+              className="relative flex-shrink-0 rounded border border-border-subtle overflow-hidden"
+              style={{
+                backgroundImage:
+                  'linear-gradient(45deg, #2a2725 25%, transparent 25%), linear-gradient(-45deg, #2a2725 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2725 75%), linear-gradient(-45deg, transparent 75%, #2a2725 75%)',
+                backgroundSize: '8px 8px',
+                backgroundPosition: '0 0, 0 4px, 4px -4px, -4px 0',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={spriteSheet.sourceImage}
+                alt="Uploaded sprite sheet"
+                className="block max-w-[200px] max-h-[200px]"
+                style={{ imageRendering: 'pixelated' }}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-mono text-text-secondary">Sprite sheet loaded</p>
+              {isSampleSheet(spriteSheet) && (
+                <p className="mt-1 text-xs font-mono text-text-muted">{SAMPLE_WORDS.marker}</p>
+              )}
+            </div>
+            <Button variant="secondary" size="md" onClick={handleReplaceSheet}>
+              Replace sheet
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <UploadZone
+          onImageLoaded={handleImageLoaded}
+          onLoadStart={handleLoadStart}
+          currentImage={uploaded?.blobUrl ?? null}
+          onRemove={handleRemove}
+        />
+      )}
+
+      {/* "Try with a sample" (SB-12), under the drop zone, until a sample is
+          what is loaded. */}
+      {!isSampleSheet(spriteSheet) && <TrySample onTry={handleTrySample} loading={sampleLoading} hint />}
+
+      <ConfirmDiscardDialog
+        open={pendingDiscard !== null}
+        onCancel={() => {
+          pendingDiscard?.cancel?.();
+          setPendingDiscard(null);
+        }}
+        onContinue={() => {
+          pendingDiscard?.run();
+          setPendingDiscard(null);
+        }}
+      />
+
+      {/* Background removal banner — shown after upload if a solid background
+          is detected. Non-blocking: user can Keep or Remove before proceeding. */}
+      {/* The wrapper is Align's scroll target; empty:mb-0 keeps it from
+          adding a gap while the banner shows nothing. */}
+      {uploaded && !bgBannerDismissed && (
+        <div ref={bgBannerRef} className="empty:mb-0">
+          <BgRemovalBanner
+            imageUrl={uploaded.blobUrl}
+            imageWidth={uploaded.width}
+            imageHeight={uploaded.height}
+            onRemoved={handleBgRemoved}
+            onDismiss={() => setBgBannerDismissed(true)}
+          />
+        </div>
+      )}
+
+      {/* Mode tabs — always visible as soon as an image is uploaded, so the
+          user can switch to Auto-detect Sprites without being blocked by the
+          grid-mode resize panel. */}
+      {uploaded && (
+        <div className="flex gap-1 rounded-lg bg-bg-secondary p-1 w-fit">
+          <button
+            onClick={() => setSliceMode('grid')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-mono cursor-pointer transition-colors pointer-coarse:min-h-11
+              ${sliceMode === 'grid'
+                ? 'bg-accent-amber text-bg-primary'
+                : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
+              }`}
+          >
+            <Grid3X3 size={14} />
+            Grid Slicer
+          </button>
+          <button
+            onClick={() => setSliceMode('auto')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-mono cursor-pointer transition-colors pointer-coarse:min-h-11
+              ${sliceMode === 'auto'
+                ? 'bg-accent-amber text-bg-primary'
+                : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
+              }`}
+          >
+            <Scan size={14} />
+            Auto-detect Sprites
+          </button>
+        </div>
+      )}
+
+      {/* Size alert — ONLY for Grid Slicer mode. Auto-detect works on the
+          original image regardless of size, so the resize step is skipped
+          when the user is in auto-detect mode. */}
+      {uploaded && sliceMode === 'grid' && !sizeAcknowledged && (
+        <FrameSizeResizer
+          sourceDataUrl={uploaded.blobUrl}
+          sourceWidth={uploaded.width}
+          sourceHeight={uploaded.height}
+          onAccept={handleResizeAccept}
+          onKeepOriginal={handleKeepOriginal}
+        />
+      )}
+
+      {/* Grid Slicer — shown after upload and size acknowledged */}
+      {uploaded && sliceMode === 'grid' && sizeAcknowledged && (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-6 space-y-4">
+          <SlicerConfig
+            imageUrl={uploaded.blobUrl}
+            imageWidth={uploaded.width}
+            imageHeight={uploaded.height}
+            initialFrameWidth={preferredFrameW}
+            initialFrameHeight={preferredFrameH}
+            onSlice={handleSlice}
+          />
+          {slicing && (
+            <p className="mt-4 text-xs font-mono text-accent-amber animate-pulse">
+              Slicing frames...
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Auto-detect Sprites — shown directly, no resize required */}
+      {uploaded && sliceMode === 'auto' && (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-6 space-y-4">
+          <SpriteDetector
+            imageUrl={uploaded.blobUrl}
+            imageWidth={uploaded.width}
+            imageHeight={uploaded.height}
+            onExtract={handleAutoExtract}
+          />
+          {slicing && (
+            <p className="mt-4 text-xs font-mono text-accent-amber animate-pulse">
+              Extracting sprites...
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Frame grid — shown after slicing */}
+      {spriteSheet && (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-6">
+          <FrameGrid frameDataUrls={frameDataUrls} onCommit={handleAlignCommit} knownBackground={knownBackground} />
+        </div>
+      )}
+
+      {/* Align frames, shown after slicing */}
+      {spriteSheet && (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-6">
+          <AlignFramesPanel
+            key={spriteSheet.id}
+            sheet={spriteSheet}
+            animations={animations}
+            frameDataUrls={frameDataUrls}
+            onCommit={handleAlignCommit}
+            onRemoveBackground={handleShowBgBanner}
+          />
+        </div>
+      )}
+
+      {/* Animation panel — shown after slicing */}
+      {spriteSheet && (
+        <div className="rounded-lg border border-border-default bg-bg-surface p-6">
+          <AnimationPanel frameDataUrls={frameDataUrls} />
+        </div>
+      )}
+
+      {/* Continue / shortcut export buttons */}
+      {spriteSheet && (
+        <div className="flex flex-wrap justify-end items-center gap-3">
+          <Button
+            variant="secondary"
+            size="lg"
+            disabled={downloadingZip}
+            onClick={handleDownloadAllFrames}
+            aria-label="Download all sliced frames as a ZIP of transparent PNG files"
+          >
+            {downloadingZip ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Preparing download...
+              </>
+            ) : (
+              <>
+                <Download size={16} />
+                Download all frames (PNG ZIP)
+              </>
+            )}
+          </Button>
+          {!canContinue && (
+            <p id="continue-reason" className="text-xs font-mono text-text-secondary">
+              Add frames to an animation to preview it.
+            </p>
+          )}
+          <Button
+            size="lg"
+            disabled={!canContinue}
+            onClick={() => router.push('/preview')}
+            aria-describedby={canContinue ? undefined : 'continue-reason'}
+          >
+            Continue to Preview
+            <ArrowRight size={16} />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

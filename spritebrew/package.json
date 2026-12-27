@@ -1,0 +1,41 @@
+{
+  "name": "spritebrew",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@clerk/backend": "^3.20.1",
+    "@clerk/react": "^6.1.4",
+    "@headlessui/react": "^2.2.10",
+    "gifenc": "1.0.3",
+    "idb": "^8.0.3",
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.7.0",
+    "next": "16.2.2",
+    "pixi-filters": "^6.1.5",
+    "pixi.js": "^8.17.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hotkeys-hook": "^5.3.2",
+    "resend": "^6.12.2",
+    "stripe": "^22.0.2",
+    "yet-another-react-lightbox": "^3.32.0",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.18.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

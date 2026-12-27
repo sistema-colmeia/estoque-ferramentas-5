@@ -1,0 +1,1908 @@
+// Zustand store for the Pixel Editor. Source of truth for pixel data while
+// the editor is open; the visible canvas is a render target that mirrors
+// store state.
+//
+// Wave 1 of the Pixel Editor Redesign — replaces the previous dataCanvasRef
+// pattern that lived only in DOM, which silently lost user edits on
+// backdrop/Esc close. With the store owning pixels, the editor can
+// detect isDirty and gate close behind a confirm dialog.
+
+import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
+import { hexToRgb } from '@/lib/colorUtils';
+import { applyLeftover, cachedArtPixelRead, cachedKeyScan, holdsLeftoverColour, scanLeftover, type LeftoverScan } from '@/lib/editorLeftover';
+import { artPixelRead, sheetArtPixel, KEY_NAMES, type KeyName } from '@/lib/keyResidue';
+import { applyMagicFix, planMagicFix, type MagicPlan } from '@/lib/magicFix';
+import { applyReplace, replaceMask, type ReplaceOptions } from '@/lib/replaceColor';
+import { applyMapping, colorsIn, type ColorCount, type RemapOptions, type RemapScope } from '@/lib/paletteRemap';
+import { cleanOutline as cleanOutlinePixels, eraseRegion, floodRegion } from '@/lib/outlineClean';
+import {
+  fillPixels,
+  joinBoxes,
+  linePoints,
+  mirrorChanges,
+  mirrorPartners,
+  rectPoints,
+  type Cell,
+  type FillOptions,
+} from '@/lib/editorTools';
+import { perfectKeeps, perfectStep, startPerfectStroke, type PerfectStroke } from '@/lib/pixelPerfect';
+import {
+  clampOffset,
+  clearMasked,
+  clipBox,
+  extractPiece,
+  flipPiece,
+  maskCount,
+  piecePosition,
+  placePiece,
+  sameBytes,
+  turnPiece,
+  unionBox,
+  visibleCount,
+  type Box,
+  type Piece,
+  type SelectMode,
+} from '@/lib/editorSelection';
+import {
+  EDITOR_MAX_DIMENSION,
+  EDITOR_MAX_PIXELS,
+  editorSizeRefusal,
+  type EditorRefusalPlace,
+} from '@/lib/editorConstants';
+import {
+  ACTIVE_FRAME_MEMORY_KEY,
+  createProjectFromImageData,
+  validateProject,
+  type SpriteProjectSource,
+  type SpriteProjectV1,
+} from '@/lib/spriteProject';
+import {
+  deleteAt,
+  duplicateAt,
+  durationFromFps,
+  insertBlankAfter,
+  moveFrame as moveFrameIn,
+  newFrameId,
+  rangeIds,
+  sessionFits,
+  setDurations,
+  setDurationsRaw,
+  type EditorFrame,
+} from '@/lib/editorFrames';
+
+export type Tool = 'pencil' | 'eraser' | 'eyedropper' | 'erasearea' | 'select' | 'fill' | 'line' | 'rect' | 'magicfix';
+/** The shapes the Line and Rectangle tools draw (DESIGN's tools batch, A3). */
+export type ShapeKind = 'line' | 'rect';
+
+/**
+ * A lifted piece of the picture (the Select tool). While it is lifted,
+ * `pixels` holds `base` with the piece laid over it where it now sits, so
+ * what shows, downloads and is kept as a draft is what the person sees;
+ * history is untouched until Done, as for a stroke. `base` is the picture
+ * with the cut made see-through (or as it was, for a copy).
+ */
+export interface FloatingPiece extends Piece {
+  base: Uint8ClampedArray;
+  /** Twice the piece's centre: turns keep it, moves add twice the step. */
+  cx2: number;
+  cy2: number;
+  /** The top-left, from the centre (piecePosition). */
+  x: number;
+  y: number;
+  /** Alt+drag: the original stays where it was. */
+  copy: boolean;
+  /** The selection it was lifted from, for Cancel. */
+  from: Uint8Array;
+}
+
+/** What Done did: how many pixels showing something were put down, how
+ *  many piece cells were cut off at the picture's edge, and whether the
+ *  picture changed (no history entry when it did not). */
+export interface PutDown {
+  moved: number;
+  cutOff: number;
+  changed: boolean;
+}
+export type BrushSize = 1 | 2 | 4 | 8 | 16;
+export const VALID_BRUSH_SIZES: readonly BrushSize[] = [1, 2, 4, 8, 16];
+
+const MAX_HISTORY = 50;
+
+// Dimension guardrails — the constants themselves live in @/lib/editorConstants
+// (Wave 1b.1 break-the-circular-import lift). Re-exported here so existing
+// importers of editorStore see no surface change.
+export { EDITOR_MAX_DIMENSION, EDITOR_MAX_PIXELS };
+
+/** The refusal for an image over the caps, in DESIGN's words: `place` says
+ *  whether the editor was opened from a result card or on /editor itself. */
+export function editorDimsRejectionMessage(w: number, h: number, place: EditorRefusalPlace = 'page'): string {
+  return editorSizeRefusal(w, h, place);
+}
+
+/** True when (w, h) fit the editor's load caps. */
+export function dimsWithinEditorLimits(w: number, h: number): boolean {
+  if (!Number.isFinite(w) || !Number.isFinite(h)) return false;
+  if (w <= 0 || h <= 0) return false;
+  if (w > EDITOR_MAX_DIMENSION || h > EDITOR_MAX_DIMENSION) return false;
+  if (w * h > EDITOR_MAX_PIXELS) return false;
+  return true;
+}
+
+export interface DirtyRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Compute the canvas-clipped bounding box of a brush stamp centered at (cx, cy).
+ * Matches applyBrushSquare's footprint exactly: brushSize × brushSize square,
+ * `half = floor(brushSize/2)`, dx range [-half, brushSize-half-1].
+ *
+ * Returns null when the brush is fully off-canvas — callers should treat that
+ * as a no-op (no pixel changes, no dirty rect to render).
+ */
+function computeStampBbox(
+  cx: number,
+  cy: number,
+  brushSize: number,
+  width: number,
+  height: number
+): DirtyRect | null {
+  const half = Math.floor(brushSize / 2);
+  const left = Math.max(0, cx - half);
+  const top = Math.max(0, cy - half);
+  const right = Math.min(width - 1, cx + brushSize - half - 1);
+  const bottom = Math.min(height - 1, cy + brushSize - half - 1);
+  if (right < left || bottom < top) return null;
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
+/**
+ * Union bbox of two brush stamps at (x0,y0) and (x1,y1) — used as the dirty
+ * rect for a Bresenham-interpolated line. The line is monotonic in each axis
+ * within this AABB, so the union of endpoints fully covers all intermediate
+ * stamps too. Clipped to canvas bounds.
+ */
+function computeLineBbox(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  brushSize: number,
+  width: number,
+  height: number
+): DirtyRect | null {
+  const half = Math.floor(brushSize / 2);
+  const left = Math.max(0, Math.min(x0, x1) - half);
+  const top = Math.max(0, Math.min(y0, y1) - half);
+  const right = Math.min(width - 1, Math.max(x0, x1) + brushSize - half - 1);
+  const bottom = Math.min(height - 1, Math.max(y0, y1) + brushSize - half - 1);
+  if (right < left || bottom < top) return null;
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
+export interface PixelEditorState {
+  // ── Document model (Wave 1b) ───────────────────────────────────────────
+  // The editor's runtime backs ONE frame of a SpriteProjectV1 document.
+  // Today: single-frame, but the document carries frames[] so save/import
+  // never need a frames migration (Wave 5 lights up the multi-buffer
+  // runtime on top of this same shape).
+
+  /** Server-side project identifier, set when the project has been saved.
+   *  Null for unsaved in-memory documents. Wave 3 will populate this. */
+  projectId: string | null;
+  /** Human-facing project name. Defaults to "Untitled project" until the
+   *  user (or a future Save dialog) renames. */
+  projectName: string;
+  /** Origin lineage — see SpriteProjectSource. Null when unknown. */
+  source: SpriteProjectSource | null;
+
+  // ── Active-frame runtime state ─────────────────────────────────────────
+  // Pixel data: source of truth at native frame resolution. RGBA bytes,
+  // length = width * height * 4. Stored as Uint8ClampedArray (not ImageData)
+  // because ImageData's internal buffer is non-cloneable and breaks
+  // Zustand's structural sharing.
+  pixels: Uint8ClampedArray | null;
+  /** Active frame's stable id (matches frames[activeIndex].id in the
+   *  document). Today there is exactly one frame, so this is the only id
+   *  getFramePixels accepts. */
+  frameId: string | null;
+  width: number;
+  height: number;
+
+  // Undo/redo timeline. historyStack[0] = initial loaded frame UNTIL the
+  // 50-entry cap forces a shift; after overflow, historyStack[0] is no longer
+  // the loaded baseline — use `originalPixels` for that instead. Each
+  // subsequent entry = post-stroke snapshot. historyIndex points to the
+  // entry that currently matches `pixels`.
+  historyStack: Uint8ClampedArray[];
+  historyIndex: number; // -1 = empty, 0 = initial state, 1+ = edits
+
+  // ── Frames (ED-11, the timeline) ────────────────────────────────────────
+  /** The session's frames as committed. frames[activeFrame].pixels is
+   *  historyStack[historyIndex]; `pixels` is that frame's live buffer, so
+   *  every tool works on one frame as before. One frame for a single image. */
+  frames: EditorFrame[];
+  activeFrame: number;
+  /** The frames a duration change applies to; always holds the active one. */
+  selectedFrameIds: string[];
+  /** Beside historyStack, one document per entry: the frames after it, the
+   *  frame active then, and the frame it changed. Undo and Redo restore it
+   *  and show the frame the step changed (one stack across frames, spec
+   *  section 2). Unchanged frames share their buffers between entries. */
+  historyDocs: HistoryDoc[];
+  /** The frames as opened: what "unchanged" means for Save and Undo. */
+  loadedFrames: EditorFrame[];
+  /**
+   * Bumps on every history write that changes what the editor holds (load,
+   * a stroke end that changed pixels, undo, redo, revert, flip, reset). The
+   * "something changed" signal for
+   * subscribers such as useEditorRecovery: historyIndex alone stops moving
+   * once the stack is at MAX_HISTORY, because endStroke shifts the stack and
+   * leaves the index at MAX_HISTORY - 1.
+   */
+  revision: number;
+
+  /**
+   * Flips true on the first paint-pointer-down (see beginStroke) and survives
+   * cancelStroke. Only loadProject / reset clear it. Lets selectIsDirty stay
+   * true even when iOS interrupts the only stroke a user has attempted —
+   * cancelStroke unwinds historyIndex back to 0, which would otherwise read
+   * as "clean" and let the unsaved-changes confirm be silently skipped.
+   */
+  hasAttemptedEdit: boolean;
+
+  /**
+   * Loaded-frame baseline, captured by loadFrame and independent of the
+   * history stack. Survives history overflow so "Revert to original" remains
+   * possible after >50 strokes. Cleared by reset() between frame loads.
+   */
+  originalPixels: Uint8ClampedArray | null;
+
+  activeTool: Tool;
+  foregroundColor: string;
+  brushSize: BrushSize;
+
+  /** The Select tool's way to pick. */
+  selectMode: SelectMode;
+  /** The selected cells (width * height, 1 = selected), or null for none.
+   *  Null while a piece is lifted: the piece is then the selection. */
+  selection: Uint8Array | null;
+  /** The lifted piece, or null. */
+  floating: FloatingPiece | null;
+
+  /** Mirror drawing (the tools batch, A4): what the Pencil, Eraser, Line,
+   *  Rectangle and Fill change is written across the vertical axis at the
+   *  image's centre too, and across the horizontal one with
+   *  `mirrorHorizontal`. */
+  mirror: boolean;
+  mirrorHorizontal: boolean;
+
+  /**
+   * Per-event dirty rect for the brush-smoothness fix: when set, only this
+   * sub-region of the canvas needs re-rendering (chrome — checkerboard, grid —
+   * is preserved across patches). When null, signals "full repaint needed"
+   * (mount, undo/redo, frame load, stroke end). The Body subscribes to `pixels`
+   * and reads this field via getState to decide between full vs patch render.
+   */
+  lastDirtyRect: DirtyRect | null;
+
+  /**
+   * The seam (Wave 1b). Returns the bytes for a given frame id, or null if
+   * the editor doesn't have that frame loaded. Today only the active frame's
+   * id is recognized; Wave 5 multi-buffer runtime will broaden this.
+   */
+  getFramePixels: (frameId: string) => Uint8ClampedArray | null;
+
+  /**
+   * Materialize a SpriteProjectV1 into the editor's runtime. Validates the
+   * envelope first (boundary check from the Plan); on failure returns false
+   * and leaves state untouched. On success: copies pixels into the active
+   * buffer, captures the originalPixels baseline, resets history, populates
+   * document fields. The `framePixels` argument supplies the bytes for
+   * frames[0] — for {kind:'memory'} pixelRefs the bytes can't live inside
+   * the JSON envelope, so they're passed in alongside.
+   *
+   * ED-11: `allFrames` (a draft of several frames) holds every frame's bytes
+   * in the project's frame order; every frame opens, with its id and
+   * duration, at the frame that was showing (its pixelRef is the active
+   * key). Refused when it does not hold one buffer of the canvas's size per
+   * frame.
+   */
+  loadProject: (
+    project: SpriteProjectV1,
+    framePixels: Uint8ClampedArray,
+    allFrames?: readonly Uint8ClampedArray[]
+  ) => boolean;
+
+  /**
+   * Serialize the current runtime state into a SpriteProjectV1 envelope.
+   * The bytes themselves are NOT embedded — frames[0].pixelRef points to
+   * the active-memory key, and a future caller (Wave 3 Save) will fetch
+   * the bytes via getFramePixels(frames[0].id).
+   */
+  toProject: () => SpriteProjectV1 | null;
+
+  loadFrame: (
+    frameId: string,
+    pixels: Uint8ClampedArray,
+    width: number,
+    height: number,
+    source?: SpriteProjectSource,
+  ) => void;
+
+  /** ED-11: open an animation's frames, each with its id and duration; the
+   *  canvas shows `active`. Refused (false, nothing changed) for an empty
+   *  list, a buffer of the wrong size, or a session over the cap. */
+  loadFrames: (
+    list: readonly { id?: string; pixels: Uint8ClampedArray; durationMs: number }[],
+    width: number,
+    height: number,
+    opts?: { active?: number; name?: string; source?: SpriteProjectSource },
+  ) => boolean;
+  /** Every frame as it stands, the active one with its live pixels. */
+  getFrames: () => EditorFrame[];
+  /** As getFrames, each with whether its pixels differ from what it opened
+   *  with (true for a frame added here): what Save hands back. */
+  getFramesForSave: () => (EditorFrame & { changed: boolean })[];
+  /** Show another frame. No step; a lifted piece is put down first; ignored
+   *  while a stroke is in flight. */
+  setActiveFrame: (index: number) => void;
+  /** A click ('only': active and alone), Shift ('range' from the active
+   *  frame) or Ctrl or Cmd ('toggle'); the last two keep the active frame. */
+  selectFrame: (index: number, how: 'only' | 'range' | 'toggle') => void;
+  /** Frame operations, each one undo step. */
+  addFrame: () => void;
+  duplicateFrame: () => void;
+  deleteFrame: () => void;
+  moveFrame: (from: number, to: number) => void;
+  /** Durations on the given frames (20 to 5,000 ms, steps of 10); false when
+   *  refused or unchanged. */
+  setFrameDurations: (ids: readonly string[], ms: number) => boolean;
+  /** Every frame at round(1000 / fps). */
+  setDurationsFromFps: (fps: number) => void;
+  // Stroke boundaries: endStroke pushes the post-stroke pixel snapshot as a
+  // single history entry, dropping any redo branch first, when the stroke
+  // changed pixels; a stroke that changed nothing, or one cancelled, keeps
+  // the history and Redo as they were (SB-27).
+  // Editor calls these on mousedown / mouseup so each stroke = one undo
+  // entry (matches the original PixelEditor behaviour).
+  beginStroke: () => void;
+  endStroke: () => void;
+  paintPixel: (x: number, y: number, color: string) => void;
+  erasePixel: (x: number, y: number) => void;
+  /** Stamp the brush at every cell from (x0,y0) to (x1,y1) via Bresenham, in
+   *  a single store mutation (one subscription fire instead of N). Used by
+   *  Body for mid-stroke interpolation to close the per-event gap. With
+   *  `pixelPerfect` and a 1 px brush the Pencil's stroke takes out its
+   *  doubled corners as it goes (ED-17). */
+  paintLine: (x0: number, y0: number, x1: number, y1: number, color: string, opts?: PencilOptions) => void;
+  eraseLine: (x0: number, y0: number, x1: number, y1: number) => void;
+  eyedrop: (x: number, y: number) => string | null;
+  undo: () => void;
+  redo: () => void;
+  /**
+   * Restore the loaded-frame baseline as a new undoable history entry. No-ops
+   * if there's no baseline or the current pixels already byte-match it. The
+   * revert itself is undoable (pushes onto historyStack like a normal stroke).
+   */
+  revertToOriginal: () => void;
+  /**
+   * Mirror the whole canvas left to right as one undoable history entry.
+   * No-ops with no pixels or when the flip changes nothing (symmetric image).
+   */
+  flipHorizontal: () => void;
+  /**
+   * What "Clean leftover background" would change in the frame showing
+   * (src/lib/editorLeftover.ts: magenta, green, blue and cyan, the reach in
+   * the frames' art pixels), without changing anything: what "Show leftover
+   * background" marks. Null with no pixels.
+   */
+  scanLeftover: () => LeftoverScan | null;
+  /**
+   * Clean the leftover background in the frame showing (scanLeftover's
+   * scan) as one undoable history entry and return what changed and how
+   * many key colors it took. No entry when nothing did.
+   */
+  cleanResidue: () => { cleared: number; despilled: number; colors: number; left: KeyName[] };
+  /**
+   * Magic fix (src/lib/magicFix.ts): what a fix inside the loop's mask would
+   * do to the frame showing, without changing anything; gaps filled only
+   * with `fillGaps`, closed-in key color Clean would leave as art only with
+   * `fixArt`. The speck and gap limits are counted in the frames' art
+   * pixels. Null with no pixels.
+   */
+  magicPlan: (mask: Uint8Array, opts?: { fillGaps?: boolean; fixArt?: boolean }) => MagicPlan | null;
+  /** Makes that fix as one undoable history entry and says what changed. No
+   *  entry when nothing did. */
+  magicFix: (mask: Uint8Array, opts?: { fillGaps?: boolean; fixArt?: boolean }) => { removed: number; filled: number };
+  /**
+   * ED-06: what Replace color would change, without changing anything: the
+   * frame showing's mask (for the preview's marks), and how many pixels in
+   * how many frames. Scope 'all' looks at every frame; 'selection' at the
+   * selection in the frame showing.
+   */
+  replacePlan: (opts: Omit<ReplaceOptions, 'to'>) => { mask: Uint8Array | null; pixels: number; frames: number };
+  /**
+   * ED-06: replace From with To in the scope, as one undo step across every
+   * frame it touched (none when nothing matches). A lifted piece is put down
+   * first. Not mirrored: it already covers every match. Returns how many
+   * pixels in how many frames.
+   */
+  replaceColor: (opts: ReplaceOptions) => { pixels: number; frames: number };
+  /** ED-16: the colors in the frames in scope, most used first. */
+  remapColorsIn: (scope: RemapScope) => ColorCount[];
+  /** ED-16: what a palette remap would do, read only: the pixels and frames
+   *  that would change, and each frame that changes with the mapping applied,
+   *  by id (the one picture with no frames is ''), for the preview. */
+  remapPlan: (opts: RemapOptions) => { pixels: number; frames: number; previews: Map<string, Uint8ClampedArray> };
+  /** ED-16: the remap applied to every frame in scope in one undo step.
+   *  Nothing while a stroke is open or when nothing would change. */
+  remapColors: (opts: RemapOptions) => { pixels: number; frames: number };
+  /** ED-16, "Apply to a copy": what Apply would give (every frame, in order,
+   *  with its duration, the frames in scope remapped), for a new animation
+   *  on Upload & Slice; `frames` counts the frames that change. Reads only:
+   *  the editor's frames and history stay as they are. */
+  remapCopies: (opts: RemapOptions) => { copies: { sourceId: string; durationMs: number; pixels: Uint8ClampedArray }[]; pixels: number; frames: number };
+  /** "Clean outline" (DESIGN's outline ticket): clear the white outline as
+   *  one undoable history entry and return how many pixels went. No entry
+   *  when none is found. */
+  cleanOutline: () => number;
+  /** "Erase area": clear the 4-way connected run of colours within
+   *  `tolerance` of the pixel at (x, y), as one undoable history entry, and
+   *  return how many pixels went. No entry when none did (a transparent
+   *  pixel, or outside the image). */
+  eraseArea: (x: number, y: number, tolerance: number) => number;
+  /** Push a whole new image as one undoable history entry (used by
+   *  cleanOutline and eraseArea). */
+  commitWhole: (next: Uint8ClampedArray) => void;
+  /** Discard an in-progress stroke: restore the pre-stroke snapshot.
+   *  A partial stroke's pixels are live in `pixels` but not yet in history
+   *  (endStroke hasn't fired), so restoring historyStack[historyIndex]
+   *  drops them. Used by gesture arbitration when a second finger lands. */
+  cancelStroke: () => void;
+
+  // ── The tools batch (DESIGN's spec design/tickets/editor-tools-batch.md) ─
+  /** Fill (A1): the connected area of the clicked colour takes `color`, as
+   *  one undoable history entry (mirrored with Mirror on). Returns how many
+   *  pixels changed; a fill that changes nothing adds no entry. */
+  fillAt: (x: number, y: number, color: string, opts: FillOptions) => number;
+  /** Line or Rectangle while dragging (A3): the picture as it was when the
+   *  stroke began, with the shape drawn at the brush size (and mirrored).
+   *  Not in history: endStroke on release adds the one step, cancelStroke
+   *  drops it. Call beginStroke first. */
+  previewShape: (
+    kind: ShapeKind,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    color: string,
+    opts: { filled: boolean },
+  ) => void;
+  setMirror: (on: boolean) => void;
+  setMirrorHorizontal: (on: boolean) => void;
+
+  // ── The Select tool (DESIGN's scope design/editor-select/scope.md) ─────
+  setSelectMode: (mode: SelectMode) => void;
+  /** Replace the selection (an empty mask means none). A lifted piece is
+   *  put down first. No history entry: a selection changes no pixel. */
+  setSelection: (mask: Uint8Array | null) => void;
+  /** Lift the selection off the picture: the place it leaves becomes
+   *  see-through, or stays as it was for a copy. Opens a stroke; nothing
+   *  reaches history until Done, and the redo branch goes only when Done or
+   *  Delete changed pixels (REV-M1). False when there is no selection. True
+   *  when a piece is already lifted. */
+  liftSelection: (copy: boolean) => boolean;
+  /** Move the lifted piece by whole pixels, or to a top-left. At least one
+   *  column and one row of its box stay over the picture. */
+  moveFloatingBy: (dx: number, dy: number) => void;
+  moveFloatingTo: (x: number, y: number) => void;
+  /** Flip or turn the piece (lifting the selection first). */
+  transformSelection: (kind: 'flipH' | 'flipV' | 'left' | 'right') => void;
+  /** Done: put the lifted piece down as one undo step (none when the
+   *  picture did not change); the selection ends. */
+  putDownSelection: () => PutDown;
+  /** Cancel: the lifted piece goes back as it was, and the selection it
+   *  came from stays. No lifted piece: the selection ends. */
+  cancelSelection: () => void;
+  /** Delete: the selected pixels become see-through, as one undo step; a
+   *  lifted piece is dropped (its cut stays). Returns how many pixels that
+   *  showed something went. */
+  deleteSelection: () => number;
+  /** Put down any lifted piece and end the selection: before any change to
+   *  the whole picture, a stroke, or another tool. */
+  settleSelection: () => void;
+
+  setActiveTool: (tool: Tool) => void;
+  setForegroundColor: (color: string) => void;
+  setBrushSize: (size: BrushSize) => void;
+  reset: () => void;
+}
+
+// hexToRgb lifted to @/lib/colorUtils in Wave 1b — single source of truth for
+// editor paint + spriteProject validation. Behavior is byte-identical to the
+// Wave 1a private version.
+
+/**
+ * Mirror drawing (the tools batch, A4): with Mirror on, what changed between
+ * `before` and `next` is written to its partners too; returns the buffer and
+ * the box to repaint (the change's own box joined with its partners').
+ */
+function mirrored(
+  st: Pick<PixelEditorState, 'mirror' | 'mirrorHorizontal' | 'width' | 'height'>,
+  before: Uint8ClampedArray,
+  next: Uint8ClampedArray,
+  box: DirtyRect | null,
+): { next: Uint8ClampedArray; box: DirtyRect | null } {
+  if (!st.mirror) return { next, box };
+  const m = mirrorChanges(before, next, st.width, st.height, st.mirrorHorizontal, box);
+  return { next: m.next, box: box ? joinBoxes(box, m.box) : null };
+}
+
+function applyBrushSquare(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+  cx: number,
+  cy: number,
+  brushSize: number,
+  rgba: [number, number, number, number]
+) {
+  // Square footprint, Aseprite convention. brushSize=1 → 1×1 at (cx, cy).
+  // brushSize=4 → 4×4 spanning (cx-2..cx+1, cy-2..cy+1).
+  const half = Math.floor(brushSize / 2);
+  for (let dy = -half; dy < brushSize - half; dy++) {
+    for (let dx = -half; dx < brushSize - half; dx++) {
+      const px = cx + dx;
+      const py = cy + dy;
+      if (px < 0 || px >= width || py < 0 || py >= height) continue;
+      const idx = (py * width + px) * 4;
+      pixels[idx] = rgba[0];
+      pixels[idx + 1] = rgba[1];
+      pixels[idx + 2] = rgba[2];
+      pixels[idx + 3] = rgba[3];
+    }
+  }
+}
+
+/**
+ * Return a new buffer with each row's RGBA pixels reversed (left-right mirror).
+ * Pixels move as whole 4-byte units, so channel order is preserved.
+ */
+export function flipPixelsHorizontal(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(pixels.length);
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      const src = row + x * 4;
+      const dst = row + (width - 1 - x) * 4;
+      out[dst] = pixels[src];
+      out[dst + 1] = pixels[src + 1];
+      out[dst + 2] = pixels[src + 2];
+      out[dst + 3] = pixels[src + 3];
+    }
+  }
+  return out;
+}
+
+/**
+ * True when `pixels` byte-matches the loaded baseline. Lets undo/redo clear
+ * hasAttemptedEdit only on a genuine return to the original load — not on a
+ * bare history index that merely happens to be 0 after the 50-entry buffer
+ * shifts. Returns false when the baseline is unknown (fail toward "dirty",
+ * never toward silently clean). Early-exit loop; cheap at editor sizes.
+ */
+export interface HistoryDoc {
+  frames: EditorFrame[];
+  /** The frame showing when the entry was made (re-pointed when the person
+   *  switches frames on it). */
+  active: number;
+  /** The frame the entry changed; null for the loaded state. */
+  changed: string | null;
+}
+
+/** A stroke is in flight (beginStroke until endStroke or cancelStroke): the
+ *  frame cannot change under it. */
+let strokeOpen = false;
+
+/** The same frames, in the same order, with the same durations and bytes. */
+function framesMatch(a: readonly EditorFrame[], b: readonly EditorFrame[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id || a[i].durationMs !== b[i].durationMs) return false;
+    if (a[i].pixels !== b[i].pixels && !pixelsMatchOriginal(a[i].pixels, b[i].pixels)) return false;
+  }
+  return true;
+}
+/** ED-16: the frames a remap covers, in order: the one showing, the strip's
+ *  selection (which always holds the one showing), or every frame. */
+function remapIndices(st: Pick<PixelEditorState, 'frames' | 'activeFrame' | 'selectedFrameIds'>, scope: RemapScope): number[] {
+  if (scope === 'all') return st.frames.map((_, i) => i);
+  if (scope === 'selected') {
+    const on = new Set(st.selectedFrameIds);
+    // The frame showing is always in the strip's selection (selectFrame
+    // keeps it; moving to a frame selects that frame alone).
+    const at = st.frames.flatMap((f, i) => (on.has(f.id) ? [i] : []));
+    if (at.length > 0) return at;
+  }
+  return [st.activeFrame];
+}
+
+function loadedPixelsOf(st: Pick<PixelEditorState, 'loadedFrames'>, id: string): Uint8ClampedArray | null {
+  return st.loadedFrames.find((f) => f.id === id)?.pixels ?? null;
+}
+
+type StoreGet = () => PixelEditorState;
+type StoreSet = (partial: Partial<PixelEditorState>) => void;
+/**
+ * One history step: drop any redo branch, add the entry (the active frame's
+ * committed pixels on historyStack, the whole document on historyDocs),
+ * keep MAX_HISTORY, and make the given frames the editor's.
+ */
+function pushStep(get: StoreGet, set: StoreSet, frames: EditorFrame[], active: number, changed: string | null, extra: Partial<PixelEditorState> = {}) {
+  const st = get();
+  const at = frames[active];
+  const keep = st.historyIndex + 1;
+  const stack = [...st.historyStack.slice(0, keep), at.pixels];
+  const docs = [...alignedDocs(st).slice(0, keep), { frames, active, changed }];
+  while (stack.length > MAX_HISTORY) { stack.shift(); docs.shift(); }
+  set({
+    frames, activeFrame: active, frameId: at.id,
+    historyStack: stack, historyDocs: docs, historyIndex: stack.length - 1,
+    revision: st.revision + 1,
+    ...extra,
+  });
+}
+/** A pixel step on the active frame: `committed` becomes its pixels. */
+function pushPixels(get: StoreGet, set: StoreSet, committed: Uint8ClampedArray, extra: Partial<PixelEditorState> = {}) {
+  const st = get();
+  if (st.frames.length === 0) {
+    // No frames known (a caller set the state by hand): the old one-buffer step.
+    const keep = st.historyIndex + 1;
+    const stack = [...st.historyStack.slice(0, keep), committed];
+    while (stack.length > MAX_HISTORY) stack.shift();
+    set({ historyStack: stack, historyIndex: stack.length - 1, revision: st.revision + 1, ...extra });
+    return;
+  }
+  const a = st.activeFrame;
+  const frames = st.frames.map((f, i) => (i === a ? { ...f, pixels: committed } : f));
+  pushStep(get, set, frames, a, frames[a].id, extra);
+}
+/** The art pixel Show and Clean leftover background count the reach in: what
+ *  most of the frames read (keyResidue's sheetArtPixel, as /upload reads a
+ *  sheet), the frame showing by its live pixels, the others once each, so a
+ *  frame too plain to read takes its animation's (AUDIT clean-frames r1 M5).
+ *  1 when none can say. */
+function leftoverArtPixel(st: PixelEditorState): number {
+  const { pixels, width, height, frames, activeFrame } = st;
+  if (!pixels) return 1;
+  const all: (number | null)[] = [artPixelRead(pixels, width, height)];
+  frames.forEach((f, i) => {
+    if (i !== activeFrame && f.pixels.length === width * height * 4) all.push(cachedArtPixelRead(f.pixels, width, height));
+  });
+  return sheetArtPixel(all);
+}
+
+/** What Show leftover background marks and Clean changes in the frame
+ *  showing: its scan at the frames' art pixel, each key color judged with
+ *  the other frames' key scans (each read once). Null with no pixels. */
+function leftoverScan(st: PixelEditorState): LeftoverScan | null {
+  const { pixels, width, height, frames, activeFrame } = st;
+  if (!pixels || width <= 0 || height <= 0) return null;
+  // Most pictures hold no key color: nothing more to read.
+  if (!holdsLeftoverColour(pixels)) return scanLeftover(pixels, width, height, 1);
+  const size = leftoverArtPixel(st);
+  const others = frames.flatMap((f, i) => (i !== activeFrame && f.pixels.length === width * height * 4 ? [cachedKeyScan(f.pixels, width, height, size)] : []));
+  return scanLeftover(pixels, width, height, size, others);
+}
+
+/** historyDocs as long as historyStack: an entry made without a document
+ *  (state set by hand) reads as the frames now. */
+function alignedDocs(st: PixelEditorState): HistoryDoc[] {
+  if (st.historyDocs.length === st.historyStack.length) return st.historyDocs;
+  return st.historyStack.map((_, i) => st.historyDocs[i] ?? { frames: st.frames, active: st.activeFrame, changed: null });
+}
+
+/** Undo or Redo onto entry `index`: its frames, showing `changed` when that
+ *  frame is in it, else the frame that showed then. */
+function restoreDoc(get: StoreGet, set: StoreSet, index: number, changed: string | null) {
+  const st = get();
+  const doc = st.historyDocs[index];
+  let active = changed ? doc.frames.findIndex((f) => f.id === changed) : -1;
+  if (active < 0) active = Math.min(doc.active, doc.frames.length - 1);
+  const at = doc.frames[active];
+  const stack = [...st.historyStack];
+  stack[index] = at.pixels;
+  const docs = [...st.historyDocs];
+  docs[index] = { ...doc, active };
+  set({
+    historyIndex: index,
+    historyStack: stack,
+    historyDocs: docs,
+    frames: doc.frames,
+    activeFrame: active,
+    frameId: at.id,
+    selectedFrameIds: [at.id],
+    pixels: new Uint8ClampedArray(at.pixels),
+    originalPixels: loadedPixelsOf(st, at.id),
+    revision: st.revision + 1,
+    lastDirtyRect: null, // wholesale pixel replacement → full repaint
+    // Clean again only when every frame is as it was opened (after history
+    // overflow index 0 is not the load, so the index alone cannot say).
+    ...(framesMatch(doc.frames, st.loadedFrames) ? { hasAttemptedEdit: false } : {}),
+  });
+}
+
+function pixelsMatchOriginal(
+  pixels: Uint8ClampedArray,
+  originalPixels: Uint8ClampedArray | null
+): boolean {
+  if (originalPixels == null) return false;
+  if (pixels.length !== originalPixels.length) return false;
+  for (let i = 0; i < pixels.length; i++) {
+    if (pixels[i] !== originalPixels[i]) return false;
+  }
+  return true;
+}
+
+/** The lifted piece's box on the picture (clipped), or null when it is all
+ *  off the picture. */
+function floatingBox(f: Pick<FloatingPiece, 'x' | 'y' | 'w' | 'h'>, W: number, H: number): Box | null {
+  return clipBox({ x: f.x, y: f.y, w: f.w, h: f.h }, W, H);
+}
+
+/**
+ * The picture with the lifted piece moved from where `before` sat to where
+ * `after` sits: `before`'s box gets `base` back, then `after` is laid over.
+ * Returns the new buffer and the box that changed (null when none did).
+ */
+function relayPiece(
+  pixels: Uint8ClampedArray,
+  W: number,
+  H: number,
+  before: FloatingPiece | null,
+  after: FloatingPiece,
+): { next: Uint8ClampedArray; dirty: Box | null } {
+  const next = new Uint8ClampedArray(pixels);
+  const old = before ? floatingBox(before, W, H) : null;
+  if (old && before) {
+    for (let y = old.y; y < old.y + old.h; y++) {
+      const i = (y * W + old.x) * 4;
+      next.set(before.base.subarray(i, i + old.w * 4), i);
+    }
+  }
+  placePiece(next, W, H, after, after.x, after.y);
+  return { next, dirty: unionBox(old, floatingBox(after, W, H)) };
+}
+
+/** The Pencil's options (ED-17). Off by default: today's pencil. */
+export interface PencilOptions {
+  pixelPerfect?: boolean;
+}
+
+// The Pencil's stroke while Pixel-perfect is on with a 1 px brush (ED-17):
+// the picture as the stroke found it, the cells it keeps, and the picture
+// it last wrote. A stroke's bookkeeping, not part of the document. It holds
+// only while the picture is the one it last wrote: when anything else has
+// written pixels since (the pointer down's stamp, Undo, Redo, Flip image, a
+// wider brush, any whole-picture action), the next move begins it afresh
+// from the picture as it is then (AUDIT ED-17 r1 L1). Dropped when the
+// stroke ends.
+let perfect: { base: Uint8ClampedArray; stroke: PerfectStroke; wrote: Uint8ClampedArray } | null = null;
+
+// paintLine's way with Pixel-perfect on and a 1 px brush (ED-17).
+function perfectLine(
+  st: Pick<PixelEditorState, 'mirror' | 'mirrorHorizontal' | 'width' | 'height'>,
+  pixels: Uint8ClampedArray,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  rgba: [number, number, number, number],
+  bbox: DirtyRect,
+): { pixels: Uint8ClampedArray; lastDirtyRect: DirtyRect | null } {
+  const { width, height } = st;
+  if (!perfect || perfect.wrote !== pixels) {
+    perfect = { base: new Uint8ClampedArray(pixels), stroke: startPerfectStroke(x0, y0), wrote: pixels };
+  }
+  const { base, stroke } = perfect;
+  const next = new Uint8ClampedArray(pixels);
+  const out: Cell[] = [];
+  let box: DirtyRect | null = bbox;
+  // Each cell is painted as it comes; a corner put back is painted again
+  // (it may have gone back to the picture on an earlier move).
+  for (const [cx, cy] of linePoints(x0, y0, x1, y1)) {
+    applyBrushSquare(next, width, height, cx, cy, 1, rgba);
+    const r = perfectStep(stroke, cx, cy);
+    if (r.out) out.push(r.out);
+    if (r.back) {
+      applyBrushSquare(next, width, height, r.back[0], r.back[1], 1, rgba);
+      box = joinBoxes(box, { x: r.back[0], y: r.back[1], w: 1, h: 1 });
+    }
+  }
+  const m = mirrored(st, pixels, next, box);
+  box = m.box ?? box;
+  // A corner taken out goes back to what the stroke found there, and so do
+  // its mirror partners, each to its own pixel. Not a cell the stroke still
+  // keeps, nor a partner of one: those stay painted.
+  const partners = (x: number, y: number): Cell[] =>
+    st.mirror ? mirrorPartners(x, y, width, height, st.mirrorHorizontal) : [[x, y]];
+  for (const [ox, oy] of out) {
+    for (const [px, py] of partners(ox, oy)) {
+      if (partners(px, py).some(([kx, ky]) => perfectKeeps(stroke, kx, ky))) continue;
+      const i = (py * width + px) * 4;
+      m.next[i] = base[i];
+      m.next[i + 1] = base[i + 1];
+      m.next[i + 2] = base[i + 2];
+      m.next[i + 3] = base[i + 3];
+      box = joinBoxes(box, { x: px, y: py, w: 1, h: 1 });
+    }
+  }
+  perfect.wrote = m.next;
+  return { pixels: m.next, lastDirtyRect: box };
+}
+
+export const useEditorStore = create<PixelEditorState>()(
+  subscribeWithSelector((set, get) => ({
+    // Document fields (Wave 1b)
+    projectId: null,
+    projectName: 'Untitled project',
+    source: null,
+
+    pixels: null,
+    frameId: null,
+    width: 0,
+    height: 0,
+    historyStack: [],
+    historyIndex: -1,
+    frames: [],
+    activeFrame: 0,
+    selectedFrameIds: [],
+    historyDocs: [],
+    loadedFrames: [],
+    revision: 0,
+    originalPixels: null,
+    hasAttemptedEdit: false,
+    activeTool: 'pencil',
+    foregroundColor: '#d4871c',
+    brushSize: 1,
+    lastDirtyRect: null,
+    selectMode: 'rect',
+    selection: null,
+    floating: null,
+    mirror: false,
+    mirrorHorizontal: false,
+
+    getFramePixels: (frameId) => {
+      const s = get();
+      // The active frame's live buffer, or another frame's committed one.
+      if (s.frameId && s.frameId === frameId) return s.pixels;
+      return s.frames.find((f) => f.id === frameId)?.pixels ?? null;
+    },
+
+    loadProject: (project, framePixels, allFrames) => {
+      // Boundary validator first (defense in depth; Wave 3 untrusted loads
+      // will hit this same path). On failure, leave state untouched.
+      const result = validateProject(project);
+      if (!result.ok) {
+        if (process.env.NODE_ENV !== 'production') {
+          console.error('[editorStore.loadProject] validation failed:', result.error);
+        }
+        return false;
+      }
+      const p = result.project;
+
+      // Wave 1b only materializes frames[0]. Multi-frame runtime is Wave 5.
+      const frame0 = p.frames[0];
+
+      // Cross-check the supplied pixel bytes against the document's declared
+      // canvas dims. A length mismatch is an integration bug — refuse rather
+      // than corrupt the buffer.
+      const expectedLength = p.canvas.width * p.canvas.height * 4;
+      if (framePixels.length !== expectedLength) {
+        if (process.env.NODE_ENV !== 'production') {
+          console.error(
+            '[editorStore.loadProject] pixel buffer size mismatch:',
+            `expected ${expectedLength} bytes for ${p.canvas.width}x${p.canvas.height}, got ${framePixels.length}`,
+          );
+        }
+        return false;
+      }
+
+      // ED-11: a draft of several frames opens every frame.
+      if (allFrames && p.frames.length > 1) {
+        if (allFrames.length !== p.frames.length || allFrames.some((b) => b.length !== expectedLength)) return false;
+        const shown = Math.max(0, p.frames.findIndex((f) => f.pixelRef.kind === 'memory' && f.pixelRef.key === ACTIVE_FRAME_MEMORY_KEY));
+        const ok = get().loadFrames(
+          p.frames.map((f, i) => ({ id: f.id, durationMs: f.durationMs, pixels: allFrames[i] })),
+          p.canvas.width, p.canvas.height,
+          { active: shown, name: p.name, source: p.source },
+        );
+        if (ok) set({ projectId: p.projectId ?? null, foregroundColor: p.color.foreground });
+        return ok;
+      }
+
+      // Capture three independent copies of the source bytes (matches the
+      // prior loadFrame contract exactly).
+      const liveCopy = new Uint8ClampedArray(framePixels);
+      const historySeed = new Uint8ClampedArray(framePixels);
+      const baselineCopy = new Uint8ClampedArray(framePixels);
+
+      strokeOpen = false;
+      const seeded: EditorFrame[] = [{ id: frame0.id, durationMs: frame0.durationMs, pixels: historySeed }];
+      set({
+        projectId: p.projectId ?? null,
+        projectName: p.name,
+        source: p.source ?? null,
+        frameId: frame0.id,
+        width: p.canvas.width,
+        height: p.canvas.height,
+        pixels: liveCopy,
+        historyStack: [historySeed],
+        historyIndex: 0,
+        frames: seeded,
+        activeFrame: 0,
+        selectedFrameIds: [frame0.id],
+        historyDocs: [{ frames: seeded, active: 0, changed: null }],
+        loadedFrames: [{ id: frame0.id, durationMs: frame0.durationMs, pixels: baselineCopy }],
+        revision: get().revision + 1,
+        originalPixels: baselineCopy,
+        hasAttemptedEdit: false, // fresh load — no edit attempts yet
+        foregroundColor: p.color.foreground,
+        lastDirtyRect: null, // full repaint needed for a fresh frame
+        selection: null,
+        floating: null,
+      });
+
+      // Dev-only round-trip assert (Wave 1b): the freshly loaded state must
+      // serialize back to a valid project. Catches regressions in the
+      // document <-> runtime translation on every editor open.
+      if (process.env.NODE_ENV !== 'production') {
+        const roundTripped = get().toProject();
+        const reValidated = roundTripped ? validateProject(roundTripped) : { ok: false as const, error: 'toProject returned null' };
+        console.assert(
+          reValidated.ok === true,
+          '[editorStore] toProject round-trip failed:',
+          reValidated.ok === false ? reValidated.error : '',
+        );
+        if (reValidated.ok) {
+          console.assert(
+            reValidated.project.canvas.width === p.canvas.width &&
+            reValidated.project.canvas.height === p.canvas.height,
+            '[editorStore] round-trip dims drifted',
+          );
+        }
+      }
+
+      return true;
+    },
+
+    toProject: () => {
+      const s = get();
+      if (!s.pixels || !s.frameId || s.width === 0 || s.height === 0) return null;
+      const now = Date.now();
+      return {
+        schema: 'spritebrew.project',
+        schemaVersion: 1,
+        projectId: s.projectId ?? undefined,
+        name: s.projectName,
+        createdAt: now,
+        updatedAt: now,
+        canvas: { width: s.width, height: s.height, transparent: true },
+        color: {
+          mode: 'rgba',
+          palette: [], // Palette lives in PixelEditorBody local state today;
+                      // Wave 3 Save will source it from the caller.
+          recentColors: [],
+          foreground: s.foregroundColor,
+          background: 'none',
+        },
+        // Every frame, in order, with its own duration; the bytes come from
+        // getFramePixels(id) (the active frame's from the live buffer).
+        frames: (s.frames.length > 0 ? s.frames : [{ id: s.frameId, durationMs: Math.round(1000 / 12) }]).map((f, i) => ({
+          id: f.id,
+          index: i,
+          durationMs: f.durationMs,
+          pixelRef: { kind: 'memory' as const, key: f.id === s.frameId ? ACTIVE_FRAME_MEMORY_KEY : `frame:${f.id}` },
+        })),
+        animation: { fps: 12, playback: 'loop' },
+        source: s.source ?? undefined,
+      };
+    },
+
+    loadFrame: (frameId, pixels, width, height, source) => {
+      // Wave 1b: route every loadFrame through the document model so the
+      // SpriteProjectV1 path is exercised on every editor open (not dead
+      // code waiting for Wave 3). The frameId arg is ignored — the document
+      // model assigns a fresh id via createProjectFromImageData — because
+      // callers today only ever pass the literal 'current', and routing
+      // through the project model normalizes that.
+      void frameId; // intentionally unused — kept in signature for compat
+      // Defense in depth: editor dim caps re-checked here (the canonical
+      // entry points already check via dimsWithinEditorLimits, and
+      // validateProject inside loadProject checks again).
+      if (!dimsWithinEditorLimits(width, height)) {
+        if (process.env.NODE_ENV !== 'production') {
+          console.error(
+            '[editorStore.loadFrame] dims exceed editor caps:',
+            editorDimsRejectionMessage(width, height),
+          );
+        }
+        return;
+      }
+      // Build a one-frame ImageData from the supplied bytes purely for the
+      // document factory's dims hint. The bytes themselves are also passed
+      // to loadProject; ImageData is not retained.
+      const imageData = new ImageData(new Uint8ClampedArray(pixels), width, height);
+      const project = createProjectFromImageData(imageData, { source });
+      get().loadProject(project, pixels);
+    },
+
+    loadFrames: (list, width, height, opts = {}) => {
+      if (list.length === 0 || !dimsWithinEditorLimits(width, height) || !sessionFits(width, height, list.length)) return false;
+      const size = width * height * 4;
+      if (list.some((f) => f.pixels.length !== size)) return false;
+      const seen = new Set<string>();
+      const frames: EditorFrame[] = list.map((f) => {
+        let id = f.id && !seen.has(f.id) ? f.id : newFrameId();
+        while (seen.has(id)) id = newFrameId();
+        seen.add(id);
+        const ms = Number.isFinite(f.durationMs) && f.durationMs > 0 ? Math.round(f.durationMs) : durationFromFps(8);
+        return { id, durationMs: ms, pixels: new Uint8ClampedArray(f.pixels) };
+      });
+      const loaded = frames.map((f) => ({ ...f, pixels: new Uint8ClampedArray(f.pixels) }));
+      const active = Math.min(frames.length - 1, Math.max(0, Math.floor(opts.active ?? 0)));
+      const at = frames[active];
+      strokeOpen = false;
+      set({
+        projectId: null,
+        projectName: opts.name ?? 'Untitled project',
+        source: opts.source ?? null,
+        frameId: at.id,
+        width,
+        height,
+        pixels: new Uint8ClampedArray(at.pixels),
+        historyStack: [at.pixels],
+        historyIndex: 0,
+        frames,
+        activeFrame: active,
+        selectedFrameIds: [at.id],
+        historyDocs: [{ frames, active, changed: null }],
+        loadedFrames: loaded,
+        revision: get().revision + 1,
+        originalPixels: loaded[active].pixels,
+        hasAttemptedEdit: false,
+        lastDirtyRect: null,
+        selection: null,
+        floating: null,
+      });
+      return true;
+    },
+
+    getFrames: () => {
+      const st = get();
+      if (!st.pixels) return st.frames;
+      return st.frames.map((f, i) => (i === st.activeFrame ? { ...f, pixels: st.pixels as Uint8ClampedArray } : f));
+    },
+
+    getFramesForSave: () => {
+      const st = get();
+      return st.getFrames().map((f) => ({ ...f, changed: !pixelsMatchOriginal(f.pixels, loadedPixelsOf(st, f.id)) }));
+    },
+
+    setActiveFrame: (index) => {
+      if (strokeOpen) return;
+      const st0 = get();
+      if (!st0.pixels || index === st0.activeFrame || index < 0 || index >= st0.frames.length) return;
+      get().settleSelection();
+      const st = get();
+      const f = st.frames[index];
+      const stack = [...st.historyStack];
+      const docs = [...alignedDocs(st)];
+      if (st.historyIndex >= 0 && st.historyIndex < stack.length) {
+        stack[st.historyIndex] = f.pixels;
+        docs[st.historyIndex] = { ...docs[st.historyIndex], active: index };
+      }
+      set({
+        activeFrame: index,
+        frameId: f.id,
+        pixels: new Uint8ClampedArray(f.pixels),
+        historyStack: stack,
+        historyDocs: docs,
+        selectedFrameIds: [f.id],
+        originalPixels: loadedPixelsOf(st, f.id),
+        lastDirtyRect: null,
+        selection: null,
+      });
+    },
+
+    selectFrame: (index, how) => {
+      const st = get();
+      if (index < 0 || index >= st.frames.length) return;
+      if (how === 'only') {
+        get().setActiveFrame(index);
+        const id = get().frames[index]?.id;
+        if (id && get().activeFrame === index) set({ selectedFrameIds: [id] });
+        return;
+      }
+      const activeId = st.frames[st.activeFrame]?.id;
+      if (how === 'range') {
+        set({ selectedFrameIds: rangeIds(st.frames, st.activeFrame, index) });
+        return;
+      }
+      const id = st.frames[index].id;
+      if (id === activeId) return;
+      const on = new Set(st.selectedFrameIds);
+      if (on.has(id)) on.delete(id); else on.add(id);
+      if (activeId) on.add(activeId);
+      set({ selectedFrameIds: st.frames.filter((f) => on.has(f.id)).map((f) => f.id) });
+    },
+
+    addFrame: () => {
+      if (strokeOpen) return;
+      get().settleSelection();
+      const st = get();
+      if (!st.pixels || !sessionFits(st.width, st.height, st.frames.length + 1)) return;
+      const next = insertBlankAfter(st.frames, st.activeFrame, st.width, st.height);
+      if (next === st.frames) return;
+      const a = st.activeFrame + 1;
+      pushStep(get, set, next, a, next[a].id, {
+        pixels: new Uint8ClampedArray(next[a].pixels), selectedFrameIds: [next[a].id],
+        originalPixels: null, lastDirtyRect: null, selection: null, hasAttemptedEdit: true,
+      });
+    },
+
+    duplicateFrame: () => {
+      if (strokeOpen) return;
+      get().settleSelection();
+      const st = get();
+      if (!st.pixels || !sessionFits(st.width, st.height, st.frames.length + 1)) return;
+      const next = duplicateAt(st.frames, st.activeFrame);
+      if (next === st.frames) return;
+      const a = st.activeFrame + 1;
+      pushStep(get, set, next, a, next[a].id, {
+        pixels: new Uint8ClampedArray(next[a].pixels), selectedFrameIds: [next[a].id],
+        originalPixels: null, lastDirtyRect: null, selection: null, hasAttemptedEdit: true,
+      });
+    },
+
+    deleteFrame: () => {
+      if (strokeOpen) return;
+      get().settleSelection();
+      const st = get();
+      if (!st.pixels) return;
+      const gone = st.frames[st.activeFrame];
+      const next = deleteAt(st.frames, st.activeFrame);
+      if (next === st.frames) return;
+      const a = Math.min(st.activeFrame, next.length - 1);
+      pushStep(get, set, next, a, gone.id, {
+        pixels: new Uint8ClampedArray(next[a].pixels), selectedFrameIds: [next[a].id],
+        originalPixels: loadedPixelsOf(st, next[a].id), lastDirtyRect: null, selection: null, hasAttemptedEdit: true,
+      });
+    },
+
+    moveFrame: (from, to) => {
+      if (strokeOpen) return;
+      get().settleSelection();
+      const st = get();
+      if (!st.pixels) return;
+      const next = moveFrameIn(st.frames, from, to);
+      if (next === st.frames) return;
+      const activeId = st.frames[st.activeFrame].id;
+      const a = next.findIndex((f) => f.id === activeId);
+      pushStep(get, set, next, a, st.frames[from].id, { hasAttemptedEdit: true });
+    },
+
+    setFrameDurations: (ids, ms) => {
+      if (strokeOpen) return false;
+      const st = get();
+      if (!st.pixels) return false;
+      const next = setDurations(st.frames, ids, ms);
+      if (next === st.frames) return false;
+      pushStep(get, set, next, st.activeFrame, next[st.activeFrame].id, { hasAttemptedEdit: true });
+      return true;
+    },
+
+    setDurationsFromFps: (fps) => {
+      if (strokeOpen) return;
+      const st = get();
+      if (!st.pixels) return;
+      const next = setDurationsRaw(st.frames, st.frames.map((f) => f.id), durationFromFps(fps));
+      if (next === st.frames) return;
+      pushStep(get, set, next, st.activeFrame, next[st.activeFrame].id, { hasAttemptedEdit: true });
+    },
+
+    beginStroke: () => {
+      // A stroke never paints under a lifted piece: it is put down first.
+      get().settleSelection();
+      // Flip hasAttemptedEdit on the FIRST paint-pointer-down. Survives a
+      // subsequent cancelStroke (gesture interrupt / pointercancel) so the
+      // unsaved-changes confirm fires on dismiss even when iOS unwound the
+      // only stroke. Cleared only by loadProject / reset.
+      //
+      // The redo branch is no longer dropped here: a stroke that is
+      // cancelled, or that changes nothing (erasing an empty pixel), keeps
+      // Redo (SB-27, the outside audit of Nov 24, 2026). endStroke drops it
+      // when the stroke changed pixels.
+      strokeOpen = true;
+      if (!get().hasAttemptedEdit) set({ hasAttemptedEdit: true });
+    },
+
+    endStroke: () => {
+      perfect = null;
+      strokeOpen = false;
+      const { pixels, historyStack, historyIndex } = get();
+      if (!pixels) return;
+      // A stroke that left the pixels as they were adds no step and keeps
+      // the redo branch (SB-27).
+      const current = historyIndex >= 0 ? historyStack[historyIndex] : undefined;
+      if (current && sameBytes(current, pixels)) return;
+      // A real edit: drop the redo branch, then add the step (on the active
+      // frame; the other frames are kept as they are).
+      pushPixels(get, set, new Uint8ClampedArray(pixels));
+    },
+
+    paintPixel: (x, y, color) => {
+      const { pixels, width, height, brushSize } = get();
+      if (!pixels) return;
+      const bbox = computeStampBbox(x, y, brushSize, width, height);
+      if (!bbox) return; // fully off-canvas — no-op
+      const rgba = hexToRgb(color);
+      if (!rgba) return; // malformed color — no-op (do NOT silently paint black)
+      const next = new Uint8ClampedArray(pixels);
+      applyBrushSquare(next, width, height, x, y, brushSize, rgba);
+      const m = mirrored(get(), pixels, next, bbox);
+      set({ pixels: m.next, lastDirtyRect: m.box });
+    },
+
+    erasePixel: (x, y) => {
+      const { pixels, width, height, brushSize } = get();
+      if (!pixels) return;
+      const bbox = computeStampBbox(x, y, brushSize, width, height);
+      if (!bbox) return;
+      const next = new Uint8ClampedArray(pixels);
+      applyBrushSquare(next, width, height, x, y, brushSize, [0, 0, 0, 0]);
+      const m = mirrored(get(), pixels, next, bbox);
+      set({ pixels: m.next, lastDirtyRect: m.box });
+    },
+
+    paintLine: (x0, y0, x1, y1, color, opts) => {
+      const { pixels, width, height, brushSize } = get();
+      if (!pixels) return;
+      const bbox = computeLineBbox(x0, y0, x1, y1, brushSize, width, height);
+      if (!bbox) return;
+      const rgba = hexToRgb(color);
+      if (!rgba) return; // malformed color — no-op
+      if (opts?.pixelPerfect && brushSize === 1) {
+        set(perfectLine(get(), pixels, x0, y0, x1, y1, rgba, bbox));
+        return;
+      }
+      const next = new Uint8ClampedArray(pixels);
+      // Bresenham. Both endpoints stamped (idempotent w.r.t. last event's prev).
+      const dx = Math.abs(x1 - x0);
+      const dy = Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx - dy;
+      let cx = x0;
+      let cy = y0;
+      while (true) {
+        applyBrushSquare(next, width, height, cx, cy, brushSize, rgba);
+        if (cx === x1 && cy === y1) break;
+        const e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; cx += sx; }
+        if (e2 < dx) { err += dx; cy += sy; }
+      }
+      const m = mirrored(get(), pixels, next, bbox);
+      set({ pixels: m.next, lastDirtyRect: m.box });
+    },
+
+    eraseLine: (x0, y0, x1, y1) => {
+      const { pixels, width, height, brushSize } = get();
+      if (!pixels) return;
+      const bbox = computeLineBbox(x0, y0, x1, y1, brushSize, width, height);
+      if (!bbox) return;
+      const next = new Uint8ClampedArray(pixels);
+      const dx = Math.abs(x1 - x0);
+      const dy = Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx - dy;
+      let cx = x0;
+      let cy = y0;
+      while (true) {
+        applyBrushSquare(next, width, height, cx, cy, brushSize, [0, 0, 0, 0]);
+        if (cx === x1 && cy === y1) break;
+        const e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; cx += sx; }
+        if (e2 < dx) { err += dx; cy += sy; }
+      }
+      const m = mirrored(get(), pixels, next, bbox);
+      set({ pixels: m.next, lastDirtyRect: m.box });
+    },
+
+    eyedrop: (x, y) => {
+      const { pixels, width, height } = get();
+      if (!pixels || x < 0 || y < 0 || x >= width || y >= height) return null;
+      const idx = (y * width + x) * 4;
+      // An empty pixel keeps the paint as it is: the Pencil never turns into
+      // an eraser (DESIGN 2026-11-25-034). Any other pixel is picked with its
+      // opacity, as #rrggbbaa when it is see-through, so the paint writes all
+      // four channels as picked (SB-28, the outside audit of Nov 24, 2026).
+      const a = pixels[idx + 3];
+      if (a === 0) return null;
+      const hex = (v: number) => v.toString(16).padStart(2, '0');
+      const rgb = `#${hex(pixels[idx])}${hex(pixels[idx + 1])}${hex(pixels[idx + 2])}`;
+      return a === 255 ? rgb : `${rgb}${hex(a)}`;
+    },
+
+    undo: () => {
+      // Undo while a piece is lifted puts it back, as Cancel does: the lift
+      // is not in history yet.
+      if (get().floating) {
+        get().cancelSelection();
+        return;
+      }
+      if (get().selection) set({ selection: null });
+      const { historyStack, historyIndex, originalPixels } = get();
+      if (historyIndex <= 0) return;
+      const newIndex = historyIndex - 1;
+      // With frames: restore the document and show the frame the undone
+      // step changed (or the one showing before it, for a frame added).
+      const docs = get().historyDocs;
+      if (docs.length === historyStack.length && docs[newIndex] && docs[historyIndex]) {
+        restoreDoc(get, set, newIndex, docs[historyIndex].changed);
+        return;
+      }
+      const restored = new Uint8ClampedArray(historyStack[newIndex]);
+      set({
+        historyIndex: newIndex,
+        revision: get().revision + 1,
+        pixels: restored,
+        lastDirtyRect: null, // wholesale pixel replacement → full repaint
+        // Clear the attempted-edit flag only when the canvas truly equals the
+        // loaded baseline. After history overflow (>50 strokes) index 0 is a
+        // mid-edit snapshot, not the load — so a bare newIndex===0 check would
+        // make an edited canvas read clean and skip the dismiss confirm. Fail
+        // toward "dirty" if the baseline is unknown.
+        ...(pixelsMatchOriginal(restored, originalPixels) ? { hasAttemptedEdit: false } : {}),
+      });
+    },
+
+    redo: () => {
+      // Nothing to redo while a piece is lifted: the lift is an edit in
+      // progress, as a stroke is. The redo branch stays until a change is
+      // put down (REV-M1).
+      if (get().floating) return;
+      if (get().selection) set({ selection: null });
+      const { historyStack, historyIndex, originalPixels } = get();
+      if (historyIndex >= historyStack.length - 1) return;
+      const newIndex = historyIndex + 1;
+      const docs = get().historyDocs;
+      if (docs.length === historyStack.length && docs[newIndex]) {
+        restoreDoc(get, set, newIndex, docs[newIndex].changed);
+        return;
+      }
+      const restored = new Uint8ClampedArray(historyStack[newIndex]);
+      set({
+        historyIndex: newIndex,
+        revision: get().revision + 1,
+        pixels: restored,
+        lastDirtyRect: null, // wholesale pixel replacement → full repaint
+        // Same baseline-equality rule as undo (see comment there).
+        ...(pixelsMatchOriginal(restored, originalPixels) ? { hasAttemptedEdit: false } : {}),
+      });
+    },
+
+    revertToOriginal: () => {
+      get().settleSelection();
+      const { originalPixels, pixels } = get();
+      if (!originalPixels || !pixels) return;
+      if (originalPixels.length !== pixels.length) return; // defensive
+      // Byte-equal check, early-exit on first diff. Cheap at editor sizes
+      // (≤ EDITOR_MAX_PIXELS × 4 bytes = ~4 MB worst case at the total cap).
+      let equal = true;
+      for (let i = 0; i < originalPixels.length; i++) {
+        if (originalPixels[i] !== pixels[i]) { equal = false; break; }
+      }
+      if (equal) return; // already at baseline — no-op
+      // Truncate any redo branch (same shape as beginStroke), then push the
+      // baseline as a new history entry so the revert itself is undoable.
+      pushPixels(get, set, new Uint8ClampedArray(originalPixels), {
+        pixels: new Uint8ClampedArray(originalPixels),
+        lastDirtyRect: null, // wholesale replacement → full repaint
+        // Pixels are back at the loaded baseline; drop the attempted-edit flag.
+        hasAttemptedEdit: false,
+      });
+    },
+
+    flipHorizontal: () => {
+      get().settleSelection();
+      const { pixels, width, height, originalPixels } = get();
+      if (!pixels || width <= 0 || height <= 0) return;
+      const flipped = flipPixelsHorizontal(pixels, width, height);
+      // Symmetric image: nothing changed, so no history entry.
+      if (pixelsMatchOriginal(flipped, pixels)) return;
+      // Same shape as revertToOriginal: drop any redo branch, push, cap.
+      pushPixels(get, set, new Uint8ClampedArray(flipped), {
+        pixels: flipped,
+        lastDirtyRect: null, // wholesale replacement, full repaint
+        // Same baseline rule as undo: clean only on a byte match to the load.
+        hasAttemptedEdit: !pixelsMatchOriginal(flipped, originalPixels),
+      });
+    },
+
+    replacePlan: ({ from, tolerance, scope }) => {
+      const st = get();
+      if (!st.pixels || st.width <= 0 || st.height <= 0) return { mask: null, pixels: 0, frames: 0 };
+      const frames = st.getFrames();
+      const within = scope === 'selection' ? st.selection : null;
+      // As Replace: Selection with no selection has nothing to change.
+      if (scope === 'selection' && !within) return { mask: null, pixels: 0, frames: 0 };
+      let pixels = 0, touched = 0, mask: Uint8Array | null = null;
+      frames.forEach((f, i) => {
+        if (scope !== 'all' && i !== st.activeFrame) return;
+        const m = replaceMask(f.pixels, st.width, st.height, from, tolerance, within);
+        if (i === st.activeFrame) mask = m.mask;
+        pixels += m.count;
+        if (m.count > 0) touched++;
+      });
+      if (frames.length === 0) {
+        const m = replaceMask(st.pixels, st.width, st.height, from, tolerance, within);
+        mask = m.mask;
+        pixels = m.count;
+        touched = m.count > 0 ? 1 : 0;
+      }
+      return { mask, pixels, frames: touched };
+    },
+
+    replaceColor: ({ from, to, tolerance, scope }) => {
+      if (strokeOpen) return { pixels: 0, frames: 0 };
+      // A lifted piece goes down first (its selection ends with it, so a
+      // 'selection' scope then has nothing to look at).
+      if (get().floating) get().putDownSelection();
+      const st = get();
+      if (!st.pixels || st.width <= 0 || st.height <= 0) return { pixels: 0, frames: 0 };
+      const within = scope === 'selection' ? st.selection : null;
+      if (scope === 'selection' && !within) return { pixels: 0, frames: 0 };
+      if (st.frames.length === 0) {
+        const m = replaceMask(st.pixels, st.width, st.height, from, tolerance, within);
+        if (m.count === 0) return { pixels: 0, frames: 0 };
+        const next = applyReplace(st.pixels, m.mask, to);
+        pushPixels(get, set, new Uint8ClampedArray(next), { pixels: next, lastDirtyRect: null, hasAttemptedEdit: true });
+        return { pixels: m.count, frames: 1 };
+      }
+      const live = st.getFrames();
+      let pixels = 0, touched = 0;
+      const next = live.map((f, i) => {
+        if (scope !== 'all' && i !== st.activeFrame) return st.frames[i];
+        const m = replaceMask(f.pixels, st.width, st.height, from, tolerance, within);
+        if (m.count === 0) return st.frames[i];
+        pixels += m.count;
+        touched++;
+        return { ...f, pixels: applyReplace(f.pixels, m.mask, to) };
+      });
+      if (pixels === 0) return { pixels: 0, frames: 0 };
+      const a = st.activeFrame;
+      const activeChanged = next[a] !== st.frames[a];
+      // Undo shows the frame that was showing (the step's frame).
+      pushStep(get, set, next, a, next[a].id, {
+        ...(activeChanged ? { pixels: new Uint8ClampedArray(next[a].pixels) } : {}),
+        lastDirtyRect: null,
+        hasAttemptedEdit: true,
+      });
+      return { pixels, frames: touched };
+    },
+
+    remapColorsIn: (scope) => {
+      const st = get();
+      if (!st.pixels || st.width <= 0 || st.height <= 0) return [];
+      const live = st.getFrames();
+      if (live.length === 0) return colorsIn([st.pixels]);
+      return colorsIn(remapIndices(st, scope).map((i) => live[i].pixels));
+    },
+
+    remapPlan: ({ mapping, scope }) => {
+      const st = get();
+      const previews = new Map<string, Uint8ClampedArray>();
+      if (!st.pixels || st.width <= 0 || st.height <= 0) return { pixels: 0, frames: 0, previews };
+      const live = st.getFrames();
+      const list = live.length > 0 ? remapIndices(st, scope).map((i) => live[i]) : [{ id: '', pixels: st.pixels }];
+      let pixels = 0;
+      for (const f of list) {
+        const r = applyMapping(f.pixels, mapping);
+        if (r.changed === 0) continue;
+        previews.set(f.id, r.out);
+        pixels += r.changed;
+      }
+      return { pixels, frames: previews.size, previews };
+    },
+
+    remapColors: ({ mapping, scope }) => {
+      if (strokeOpen) return { pixels: 0, frames: 0 };
+      // A lifted piece goes down first, so the remap sees it in place.
+      if (get().floating) get().putDownSelection();
+      const st = get();
+      if (!st.pixels || st.width <= 0 || st.height <= 0) return { pixels: 0, frames: 0 };
+      if (st.frames.length === 0) {
+        const r = applyMapping(st.pixels, mapping);
+        if (r.changed === 0) return { pixels: 0, frames: 0 };
+        pushPixels(get, set, new Uint8ClampedArray(r.out), { pixels: r.out, lastDirtyRect: null, hasAttemptedEdit: true });
+        return { pixels: r.changed, frames: 1 };
+      }
+      const live = st.getFrames();
+      const at = remapIndices(st, scope);
+      const done = at.map((i) => ({ i, ...applyMapping(live[i].pixels, mapping) }));
+      const pixels = done.reduce((n, d) => n + d.changed, 0);
+      if (pixels === 0) return { pixels: 0, frames: 0 };
+      const touched = done.filter((d) => d.changed > 0).length;
+      const byIndex = new Map(done.map((d) => [d.i, d]));
+      const next = live.map((f, i) => {
+        const d = byIndex.get(i);
+        return d && d.changed > 0 ? { ...f, pixels: d.out } : st.frames[i];
+      });
+      const a = st.activeFrame;
+      const activeChanged = next[a] !== st.frames[a];
+      // Undo shows the frame that was showing (the step's frame).
+      pushStep(get, set, next, a, next[a].id, {
+        ...(activeChanged ? { pixels: new Uint8ClampedArray(next[a].pixels) } : {}),
+        lastDirtyRect: null,
+        hasAttemptedEdit: true,
+      });
+      return { pixels, frames: touched };
+    },
+
+    remapCopies: ({ mapping, scope }) => {
+      const st = get();
+      const live = st.getFrames();
+      if (!st.pixels || st.width <= 0 || st.height <= 0 || live.length === 0) return { copies: [], pixels: 0, frames: 0 };
+      // What Apply would give: every frame, in order, the ones in scope
+      // remapped; each a buffer of its own.
+      const inScope = new Set(remapIndices(st, scope));
+      const done = live.map((f, i) => (inScope.has(i) ? { f, ...applyMapping(f.pixels, mapping) } : { f, out: new Uint8ClampedArray(f.pixels), changed: 0 }));
+      const pixels = done.reduce((n, d) => n + d.changed, 0);
+      if (pixels === 0) return { copies: [], pixels: 0, frames: 0 };
+      const frames = done.filter((d) => d.changed > 0).length;
+      return { copies: done.map((d) => ({ sourceId: d.f.id, durationMs: d.f.durationMs, pixels: d.out })), pixels, frames };
+    },
+
+    scanLeftover: () => leftoverScan(get()),
+
+    cleanResidue: () => {
+      get().settleSelection();
+      const { pixels, originalPixels } = get();
+      const scan = leftoverScan(get());
+      if (!pixels || !scan || scan.clear + scan.despill === 0) return { cleared: 0, despilled: 0, colors: 0, left: scan?.left ?? [] };
+      const cleaned = new Uint8ClampedArray(pixels);
+      applyLeftover(cleaned, scan);
+      // Same shape as flipHorizontal: drop any redo branch, push, cap.
+      pushPixels(get, set, new Uint8ClampedArray(cleaned), {
+        pixels: cleaned,
+        lastDirtyRect: null, // wholesale replacement, full repaint
+        hasAttemptedEdit: !pixelsMatchOriginal(cleaned, originalPixels),
+      });
+      return { cleared: scan.clear, despilled: scan.despill, colors: scan.colors.length, left: scan.left };
+    },
+
+    magicPlan: (mask, opts = {}) => {
+      const st = get();
+      const { pixels, width, height } = st;
+      if (!pixels || width <= 0 || height <= 0 || mask.length !== width * height) return null;
+      // The key colors Clean would leave as art in this frame (DESIGN
+      // 2026-12-02-075): their closed patches are offered, not filled.
+      const left = leftoverScan(st)?.left ?? [];
+      const artKeys = new Set(left.map((k) => KEY_NAMES.indexOf(k)));
+      return planMagicFix(pixels, width, height, mask, { artPixel: leftoverArtPixel(st), fillGaps: opts.fillGaps, artKeys, fixArt: opts.fixArt });
+    },
+
+    magicFix: (mask, opts = {}) => {
+      get().settleSelection();
+      const plan = get().magicPlan(mask, opts);
+      const { pixels } = get();
+      if (!pixels || !plan || plan.removed + plan.filled === 0) return { removed: 0, filled: 0 };
+      const fixed = new Uint8ClampedArray(pixels);
+      applyMagicFix(fixed, plan);
+      get().commitWhole(fixed);
+      return { removed: plan.removed, filled: plan.filled };
+    },
+
+    cleanOutline: () => {
+      get().settleSelection();
+      const { pixels, width, height } = get();
+      if (!pixels || width <= 0 || height <= 0) return 0;
+      const cleaned = new Uint8ClampedArray(pixels);
+      const n = cleanOutlinePixels(cleaned, width, height);
+      if (n === 0) return 0;
+      get().commitWhole(cleaned);
+      return n;
+    },
+
+    eraseArea: (x, y, tolerance) => {
+      get().settleSelection();
+      const { pixels, width, height } = get();
+      if (!pixels || width <= 0 || height <= 0) return 0;
+      const { mask, count } = floodRegion(pixels, width, height, x, y, tolerance);
+      if (count === 0) return 0;
+      const erased = new Uint8ClampedArray(pixels);
+      eraseRegion(erased, mask);
+      get().commitWhole(erased);
+      return count;
+    },
+
+    commitWhole: (next) => {
+      // Callers settle first (a lifted piece's Done is its own step); this
+      // is the backstop, and a selection never outlives a whole change.
+      get().settleSelection();
+      const { originalPixels } = get();
+      // Same shape as cleanResidue: drop any redo branch, push, cap.
+      pushPixels(get, set, new Uint8ClampedArray(next), {
+        pixels: next,
+        lastDirtyRect: null, // wholesale replacement, full repaint
+        hasAttemptedEdit: !pixelsMatchOriginal(next, originalPixels),
+      });
+    },
+
+    cancelStroke: () => {
+      strokeOpen = false;
+      const { historyStack, historyIndex, pixels } = get();
+      if (!pixels) return;
+      if (historyIndex < 0 || historyIndex >= historyStack.length) return;
+      set({
+        pixels: new Uint8ClampedArray(historyStack[historyIndex]),
+        lastDirtyRect: null, // wholesale replacement → full repaint
+      });
+    },
+
+    fillAt: (x, y, color, opts) => {
+      get().settleSelection();
+      const { pixels, width, height } = get();
+      if (!pixels || width <= 0 || height <= 0) return 0;
+      const rgba = hexToRgb(color);
+      if (!rgba) return 0;
+      const r = fillPixels(pixels, width, height, x, y, rgba, opts);
+      if (!r) return 0;
+      const m = mirrored(get(), pixels, r.next, r.box);
+      let changed = 0;
+      for (let p = 0; p < width * height; p++) {
+        const i = p * 4;
+        if (pixels[i] !== m.next[i] || pixels[i + 1] !== m.next[i + 1] || pixels[i + 2] !== m.next[i + 2] || pixels[i + 3] !== m.next[i + 3]) changed++;
+      }
+      get().commitWhole(m.next);
+      return changed;
+    },
+
+    previewShape: (kind, x0, y0, x1, y1, color, opts) => {
+      const { historyStack, historyIndex, width, height, brushSize, pixels } = get();
+      const base = historyIndex >= 0 ? historyStack[historyIndex] : undefined;
+      if (!base || !pixels) return;
+      const rgba = hexToRgb(color);
+      if (!rgba) return;
+      const next = new Uint8ClampedArray(base);
+      const cells = kind === 'line' ? linePoints(x0, y0, x1, y1) : rectPoints(x0, y0, x1, y1, opts.filled);
+      for (const [cx, cy] of cells) applyBrushSquare(next, width, height, cx, cy, brushSize, rgba);
+      const m = mirrored(get(), base, next, null);
+      // The last preview and this one both repaint: the whole picture is
+      // simplest and a shape is redrawn from the base each move.
+      set({ pixels: m.next, lastDirtyRect: null });
+    },
+
+    setMirror: (on) => set({ mirror: on }),
+    setMirrorHorizontal: (on) => set({ mirrorHorizontal: on }),
+
+    setSelectMode: (mode) => set({ selectMode: mode }),
+
+    setSelection: (mask) => {
+      if (get().floating) get().putDownSelection();
+      const { width, height } = get();
+      const ok = mask !== null && mask.length === width * height && maskCount(mask) > 0;
+      set({ selection: ok ? mask : null });
+    },
+
+    liftSelection: (copy) => {
+      const { floating, selection, pixels, width, height, hasAttemptedEdit } = get();
+      if (floating) return true;
+      if (!selection || !pixels) return false;
+      const cut = extractPiece(pixels, width, height, selection);
+      if (!cut) return false;
+      // The lift opens a stroke, as beginStroke does: the session counts as
+      // edited even if it is cancelled, and history is left alone. A lift
+      // that ends with the picture as it was (Cancel, Undo while lifted, a
+      // turn and turn back) keeps Redo; Done or Delete that changed pixels
+      // ends the redo branch through endStroke (SB-27; REV-M1, REV
+      // 2026-11-30-091).
+      const piece: FloatingPiece = {
+        pixels: cut.pixels,
+        mask: cut.mask,
+        w: cut.w,
+        h: cut.h,
+        base: copy ? new Uint8ClampedArray(pixels) : clearMasked(pixels, selection),
+        cx2: 2 * cut.x + cut.w,
+        cy2: 2 * cut.y + cut.h,
+        x: cut.x,
+        y: cut.y,
+        copy,
+        from: selection,
+      };
+      const { next, dirty } = relayPiece(piece.base, width, height, null, piece);
+      set({
+        ...(hasAttemptedEdit ? {} : { hasAttemptedEdit: true }),
+        floating: piece,
+        selection: null,
+        pixels: next,
+        lastDirtyRect: dirty,
+      });
+      return true;
+    },
+
+    moveFloatingBy: (dx, dy) => {
+      const f = get().floating;
+      if (!f) return;
+      get().moveFloatingTo(f.x + dx, f.y + dy);
+    },
+
+    moveFloatingTo: (x, y) => {
+      const { floating: f, pixels, width, height } = get();
+      if (!f || !pixels) return;
+      const nx = clampOffset(Math.round(x), f.w, width);
+      const ny = clampOffset(Math.round(y), f.h, height);
+      if (nx === f.x && ny === f.y) return;
+      const moved: FloatingPiece = { ...f, x: nx, y: ny, cx2: f.cx2 + 2 * (nx - f.x), cy2: f.cy2 + 2 * (ny - f.y) };
+      const { next, dirty } = relayPiece(pixels, width, height, f, moved);
+      set({ floating: moved, pixels: next, lastDirtyRect: dirty });
+    },
+
+    transformSelection: (kind) => {
+      if (!get().floating && !get().liftSelection(false)) return;
+      const { floating: f, pixels, width, height } = get();
+      if (!f || !pixels) return;
+      const p = kind === 'flipH' ? flipPiece(f, 'h') : kind === 'flipV' ? flipPiece(f, 'v') : turnPiece(f, kind);
+      const at = piecePosition(f.cx2, f.cy2, p.w, p.h);
+      // Kept over the picture, as a move is (AUDIT, editor-select r1, L1):
+      // the centre moves by what the clamp moved, so later turns follow it.
+      const x = clampOffset(at.x, p.w, width);
+      const y = clampOffset(at.y, p.h, height);
+      const turned: FloatingPiece = { ...f, ...p, x, y, cx2: f.cx2 + 2 * (x - at.x), cy2: f.cy2 + 2 * (y - at.y) };
+      const { next, dirty } = relayPiece(pixels, width, height, f, turned);
+      set({ floating: turned, pixels: next, lastDirtyRect: dirty });
+    },
+
+    putDownSelection: () => {
+      const { floating: f, pixels, width, height, historyStack, historyIndex } = get();
+      if (!f || !pixels) {
+        if (get().selection) set({ selection: null });
+        return { moved: 0, cutOff: 0, changed: false };
+      }
+      // pixels already hold the piece where it sits, cut at the edges.
+      const probe = new Uint8ClampedArray(f.base);
+      const { shown, outside } = placePiece(probe, width, height, f, f.x, f.y);
+      const before = historyStack[historyIndex];
+      const changed = !before || !sameBytes(pixels, before);
+      set({ floating: null, selection: null });
+      if (changed) get().endStroke();
+      return { moved: changed ? shown : 0, cutOff: outside, changed };
+    },
+
+    cancelSelection: () => {
+      const { floating: f, historyStack, historyIndex, pixels } = get();
+      if (!f) {
+        if (get().selection) set({ selection: null });
+        return;
+      }
+      const before = historyStack[historyIndex];
+      set({
+        floating: null,
+        selection: f.from,
+        ...(before && pixels ? { pixels: new Uint8ClampedArray(before), lastDirtyRect: null } : {}),
+      });
+    },
+
+    deleteSelection: () => {
+      const { floating: f, selection, pixels, historyStack, historyIndex } = get();
+      if (!pixels) return 0;
+      if (f) {
+        // The lifted piece is dropped; what it was cut from stays cut.
+        const before = historyStack[historyIndex];
+        const gone = f.copy ? 0 : visibleCount(f);
+        set({ floating: null, selection: null, pixels: new Uint8ClampedArray(f.base), lastDirtyRect: null });
+        if (before && !sameBytes(f.base, before)) get().endStroke();
+        return gone;
+      }
+      if (!selection) return 0;
+      let gone = 0;
+      for (let p = 0; p < selection.length; p++) if (selection[p] && pixels[p * 4 + 3] > 0) gone++;
+      set({ selection: null });
+      if (gone === 0) return 0;
+      get().commitWhole(clearMasked(pixels, selection));
+      return gone;
+    },
+
+    settleSelection: () => {
+      if (get().floating) get().putDownSelection();
+      else if (get().selection) set({ selection: null });
+    },
+
+    setActiveTool: (tool) => {
+      // Another tool puts a lifted piece down and ends the selection.
+      if (tool !== 'select') get().settleSelection();
+      set({ activeTool: tool });
+    },
+    setForegroundColor: (color) => set({ foregroundColor: color }),
+    setBrushSize: (size) => set({ brushSize: size }),
+
+    reset: () =>
+      set({
+        projectId: null,
+        projectName: 'Untitled project',
+        source: null,
+        pixels: null,
+        frameId: null,
+        width: 0,
+        height: 0,
+        historyStack: [],
+        historyIndex: -1,
+        frames: [],
+        activeFrame: 0,
+        selectedFrameIds: [],
+        historyDocs: [],
+        loadedFrames: [],
+        revision: get().revision + 1,
+        originalPixels: null,
+        hasAttemptedEdit: false,
+        activeTool: 'pencil',
+        foregroundColor: '#d4871c',
+        brushSize: 1,
+        lastDirtyRect: null,
+        selectMode: 'rect',
+        selection: null,
+        floating: null,
+        mirror: false,
+        mirrorHorizontal: false,
+      }),
+  }))
+);
+
+// Derived selectors — pass to useEditorStore(selector) to subscribe.
+// Dirty = committed history past initial OR user has attempted a paint (even
+// if iOS cancelled the stroke before endStroke could commit). Keeps the
+// unsaved-changes confirm from being silently bypassed on dismiss.
+export const selectIsDirty = (s: PixelEditorState) =>
+  s.historyIndex > 0 || s.hasAttemptedEdit;
+/** True when the editor's pixels differ from the image it loaded: whether a
+ *  Save has anything to write. The history index cannot answer that: after
+ *  more than MAX_HISTORY steps, Undo back to the oldest kept step leaves the
+ *  index at 0 with the edits still on the canvas, and a Save that trusted
+ *  the index wrote nothing (BUILD-2, Nov 11). An unknown baseline counts as
+ *  changed, so a Save never drops work. */
+export const selectHasPixelChanges = (s: PixelEditorState) =>
+  s.pixels !== null && (
+    s.frames.length > 1 || s.loadedFrames.length > 1
+      // Frames: any frame, its order or its duration differs from the opening.
+      ? !framesMatch(s.frames.map((f, i) => (i === s.activeFrame ? { ...f, pixels: s.pixels as Uint8ClampedArray } : f)), s.loadedFrames)
+      : !pixelsMatchOriginal(s.pixels, s.originalPixels)
+        || (s.frames.length === 1 && s.loadedFrames.length === 1 && s.frames[0].durationMs !== s.loadedFrames[0].durationMs)
+  );
+/** ED-11 (spec section 2, "Drafts"): every frame for a draft of several,
+ *  in order; undefined for one frame, whose draft is saved as before. The
+ *  active frame is what is on screen: the store's own buffer for it when
+ *  the screen shows nothing else (so the draft store can keep its record),
+ *  else a copy, since the screen's buffer changes as it is drawn on. The
+ *  other frames are the store's buffers, which never change in place. */
+export function framesForDraft(s: PixelEditorState): { id: string; bytes: Uint8ClampedArray }[] | undefined {
+  if (!s.pixels || s.frames.length < 2) return undefined;
+  const live = s.pixels;
+  return s.frames.map((f, i) => {
+    if (i !== s.activeFrame) return { id: f.id, bytes: f.pixels };
+    return { id: f.id, bytes: pixelsMatchOriginal(live, f.pixels) ? f.pixels : new Uint8ClampedArray(live) };
+  });
+}
+export const selectCanUndo = (s: PixelEditorState) => s.historyIndex > 0 || s.floating !== null;
+export const selectCanRedo = (s: PixelEditorState) =>
+  s.floating === null && s.historyIndex >= 0 && s.historyIndex < s.historyStack.length - 1;
