@@ -1,0 +1,49 @@
+# ──────────────────────────────────────────────────────────────
+# Dependencies
+# ──────────────────────────────────────────────────────────────
+node_modules/
+remotion/node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# ──────────────────────────────────────────────────────────────
+# Generated output (never commit rendered videos or temp props)
+# ──────────────────────────────────────────────────────────────
+/output/
+/remotion/public/input/
+/remotion/props.tmp.json
+/remotion/out/
+
+# Generated transcripts — but keep the bundled sample so the repo
+# works out of the box.
+/transcripts/*
+!/transcripts/.gitkeep
+!/transcripts/demo.json
+
+# ──────────────────────────────────────────────────────────────
+# Personal / input media — DO NOT commit users' own videos.
+# (Leading slash = repo root only, so samples/ and docs/ are safe.)
+# ──────────────────────────────────────────────────────────────
+/*.mp4
+/*.mov
+/*.mkv
+/*.webm
+/*.avi
+/*.wav
+/*.mp3
+/*.m4a
+
+# ──────────────────────────────────────────────────────────────
+# OS / editor / logs
+# ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+*.swp

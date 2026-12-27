@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * HireAI design system.
+ *
+ * Fonts are loaded in app/layout.tsx via next/font so they are self-hosted and
+ * do not cause a flash of unstyled text — a @import here would block render.
+ */
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-gray-25 text-gray-900;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Rule 2: Urbanist headlines. H1 is weight 400 — thin on purpose; the
+     system gets its authority from spacing and restraint, not from bold. */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-heading;
+  }
+  h1 { font-weight: 400; }
+  h2, h3 { font-weight: 500; }
+
+  ::selection {
+    background: theme('colors.primary.100');
+    color: theme('colors.primary.900');
+  }
+
+  /* One focus treatment everywhere, matching --shadow-ring. */
+  :focus-visible {
+    outline: none;
+    @apply ring-4 ring-primary-600/[.12] ring-offset-0;
+  }
+
+  /* The system is quiet; motion should never be the loud part. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Rule 3: the eyebrow label. The most recognisable signature in the
+     system, so it gets a first-class class rather than being re-typed. */
+  .eyebrow {
+    @apply font-mono text-eyebrow uppercase text-gray-400;
+  }
+
+  /* Rule 6: the single italic accent, for a soft emphasis in headings. */
+  .accent-italic {
+    @apply font-accent italic font-normal;
+  }
+
+  /* ── Surfaces ──────────────────────────────────────────────────────────
+     Rule 4: no gradients. Depth comes from a hairline border and the
+     lightest shadow, never from a colour ramp. */
+  .card {
+    /* 24px padding is part of the card, as in DESIGN_SYSTEM.html. Callers
+       that need a flush edge (image cards, list rows) opt out with p-0. */
+    @apply rounded-xl border border-gray-200 bg-white p-6 shadow-xs;
+  }
+
+  /* Landing-page feature tile: a card that lifts one shadow step on hover. */
+  .feature-card {
+    @apply rounded-xl border border-gray-200 bg-white p-6 shadow-xs
+           transition-shadow duration-200 hover:shadow-sm;
+  }
+
+  /* The 2% black tint the system uses instead of a tinted background. */
+  .card-tint {
+    @apply rounded-xl border border-gray-200 shadow-xs;
+    background: rgba(0, 0, 0, .02);
+  }
+
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-sm;
+  }
+
+  /* Rule 4: hero panels are solid ink, not a gradient. */
+  .panel-hero {
+    @apply rounded-2xl bg-ink text-gray-25;
+  }
+
+  /* ── Controls — 8px radius per rule 5 ─────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5
+           text-sm font-medium transition-colors duration-150
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 text-white shadow-xs hover:bg-primary-700;
+  }
+
+  .btn-secondary {
+    @apply btn border border-gray-300 bg-white text-gray-700 shadow-xs hover:bg-gray-50;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-gray-600 hover:bg-gray-100;
+  }
+
+  .btn-danger {
+    @apply btn bg-error-600 text-white shadow-xs hover:bg-error-700;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-md
+           border border-gray-300 bg-white text-gray-600 shadow-xs
+           transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3.5 py-2.5
+           text-gray-900 placeholder:text-gray-400 shadow-xs
+           transition-shadow duration-150
+           focus:border-primary-300 focus:outline-none focus:ring-4 focus:ring-primary-50;
+  }
+
+  /* Same control as .input. Kept as a second name because every form in the
+     app was written against it before the design-system restyle. */
+  .input-field {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3.5 py-2.5
+           text-sm text-gray-900 placeholder:text-gray-400 shadow-xs
+           transition-shadow duration-150
+           focus:border-primary-300 focus:outline-none focus:ring-4 focus:ring-primary-50
+           disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-gray-700;
+  }
+
+  /* ── Badges — fully rounded per rule 5, hairline via inset ring ───────── */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5
+           text-xs font-medium;
+  }
+  .badge-gray   { @apply badge bg-gray-100 text-gray-700    ring-1 ring-inset ring-gray-500/[.12]; }
+  .badge-green  { @apply badge bg-success-50 text-success-700 ring-1 ring-inset ring-success-600/[.12]; }
+  .badge-yellow { @apply badge bg-warning-50 text-warning-700 ring-1 ring-inset ring-warning-700/[.12]; }
+  .badge-red    { @apply badge bg-error-50 text-error-700     ring-1 ring-inset ring-error-700/[.12]; }
+  .badge-brand  { @apply badge bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/[.12]; }
+  /* Names from before the restyle, mapped onto the system's palette (which
+     has one accent, so "blue" and "purple" are both the brand badge). */
+  .badge-blue   { @apply badge bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/[.12]; }
+  .badge-purple { @apply badge bg-primary-50 text-primary-700 ring-1 ring-inset ring-primary-600/[.12]; }
+  .badge-amber  { @apply badge bg-warning-50 text-warning-700 ring-1 ring-inset ring-warning-700/[.12]; }
+
+  /* ── Status & meters ──────────────────────────────────────────────────── */
+  .status-dot {
+    @apply inline-block h-2 w-2 shrink-0 rounded-full bg-gray-300;
+  }
+  .status-dot.online     { @apply bg-success-500; }
+  .status-dot.processing { @apply animate-pulse-soft bg-warning-500; }
+  .status-dot.offline    { @apply bg-error-500; }
+
+  /* Mic input meter fill. Flat brand colour — rule 4, no ramp. */
+  .voice-level {
+    @apply rounded-full bg-primary-600;
+    transition: width 80ms linear;
+  }
+
+  /* Loading placeholder block. */
+  .skeleton {
+    @apply animate-pulse-soft bg-gray-100;
+  }
+
+  /* The one accent on the stage: a hairline brand ring while the avatar is
+     speaking. A ring, not a glow — there is no glow shadow in this system. */
+  .speaking-ring {
+    @apply ring-2 ring-inset ring-primary-600/40;
+  }
+
+  /* Modal scrim: ink at low opacity so the page stays legible behind it. */
+  .scrim {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-sm;
+  }
+
+  .divider {
+    @apply h-px w-full bg-gray-200;
+  }
+
+  /* Scrollbars, kept in the monochrome register rather than left as the
+     browser default, which reads as unfinished against this much white. */
+  .scrollbar-thin,
+  .messages-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.gray.300') transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar,
+  .messages-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track,
+  .messages-scroll::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb,
+  .messages-scroll::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover,
+  .messages-scroll::-webkit-scrollbar-thumb:hover { @apply bg-gray-400; }
+}
+
+/* Recording indicator bars. Defined here rather than in the Tailwind config
+   because each bar offsets it with its own animation-delay. */
+@keyframes waveform {
+  0%, 100% { transform: scaleY(.45); }
+  50% { transform: scaleY(1); }
+}
+.animate-waveform {
+  animation: waveform 1.2s ease-in-out infinite;
+  transform-origin: center;
+}

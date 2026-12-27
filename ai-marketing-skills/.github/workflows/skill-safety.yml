@@ -1,0 +1,22 @@
+name: Skill Safety Rails
+
+# The old "PII Sanitizer Check" job (security/sanitizer.py --scan) was retired on 2026-12-06.
+# It failed every PR on ~121 legacy findings in older skills. Secrets, emails, phone numbers,
+# internal paths and private names are now covered by "Sanitize + Gateway nudge check"
+# and "Secret scan (gitleaks)" in sanitize.yml.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  skill-contract:
+    name: Repository Contract Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run repository contract tests
+        run: python3 tests/test_repo_contract.py
