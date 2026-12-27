@@ -1,0 +1,1855 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://vos.so/schemas/doc.schema.json",
+  "title": "vosso doc.json (the studio document \u2014 a recording document or a program document)",
+  "description": "The editable document a vos carries beside its config: a RECORDING document (a take: `source` plus the tracks and layers) or a PROGRAM document (`program.config` plus the shared layers). Time is SECONDS everywhere. Edit this file, then re-run `vos render` \u2014 renders are deterministic, only your edits change the output. `vos validate <dir>` checks these contracts plus semantic lints (overlap, footage bounds).",
+  "oneOf": [
+    {
+      "title": "Recording document",
+      "description": "The take: a recording plus everything the video carries. `source` is the anchor. zoom/speed/segments/tilt/camMotion are SOURCE-time spans (footage-anchored: they follow footage through trims); audio, overlays and object spans are OUTPUT-time.",
+      "type": "object",
+      "required": [
+        "source",
+        "segments",
+        "zoom",
+        "audio",
+        "cursor",
+        "cam",
+        "frame",
+        "export"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "type": "object",
+          "description": "The recording this doc edits. Written by record/plan \u2014 treat as read-only except videoKey/camKey/micKey when relinking assets. micKey (extension takes recorded after the audio split) is a separately-recorded mic sidecar: the voice, gained by micGain; the recording's own audio track is then system/tab audio, gained by systemGain. meta.speech ([[from, to], …] in SOURCE seconds on a 50 ms grid) is where the take's voice speaks, measured from its file by the studio when it saves: it is what lets `duck` lower music under the take's own voice in every player and export. Leave it as written; delete it if you replace the voice's file, and the studio measures it again.",
+          "additionalProperties": true
+        },
+        "segments": {
+          "type": "array",
+          "description": "Kept SOURCE-time footage spans; the output timeline is their concatenation, in list order. Trim dead time by shrinking spans. Empty array = untrimmed. Never carry `rate` here (only lowered/derived segments do). Unlike every other span list, segments may overlap: a segment may play seconds an earlier one already played (a cold open showing the end state, then the whole recording from its start), and every source-anchored span over those seconds (zoom, tilt, camMotion, speed, freeze, the cursor's clicks) plays in each occurrence. A layer anchored to a step starts in the pass where the step plays the longest. A segment with `camera: rest` keeps the camera at rest through its pass.",
+          "items": {
+            "type": "object",
+            "required": ["in", "out"],
+            "properties": {
+              "in": {
+                "type": "number",
+                "minimum": 0,
+                "description": "SOURCE seconds"
+              },
+              "out": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "SOURCE seconds, > in"
+              },
+              "hold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30,
+                "description": "LEGACY spelling of a freeze at this segment's end, read into `freeze` on every path; write `freeze` instead"
+              },
+              "anim": {
+                "$ref": "#/definitions/anim",
+                "description": "how this clip meets the clips beside it: `enter` is its arrival at the boundary with the clip BEFORE it, `exit` its leaving at the boundary with the clip AFTER it (slide | fade | scale | none; a slide names its `side`, a step its `seconds`, 0.15..2, never longer than half the shorter clip). An exit and the next clip's enter at one boundary run together (a push); one alone moves one card. The first clip's enter and the last clip's exit are the card's own (frame.anim) and are ignored. Absent = a hard cut"
+              },
+              "media": {
+                "type": "string",
+                "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+              },
+              "camera": {
+                "enum": ["rest"],
+                "description": "`rest`: the camera rests through this clip's pass. No zoom, tilt, cam move or follow recenter applies there, even over seconds another pass zooms on (a cold open of the settled whole before the recording plays with its zooms); the cursor, the click effects, the speed spans and the freezes still play. A span that runs into or out of the clip ramps at its edge as at any span's. Absent = the camera plays here as everywhere"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "speed": {
+          "$ref": "#/definitions/speed"
+        },
+        "freeze": {
+          "$ref": "#/definitions/freeze"
+        },
+        "zoom": {
+          "type": "array",
+          "description": "Zoom regions (SOURCE time, footage-anchored, non-overlapping). The camera ramps in around `in`, holds until `out`, ramps out \u2014 or pans straight to the next span when the gap is short. Planner-made spans have source:'auto' (replaced on re-plan); set source:'manual' on any span you add or edit so it survives.",
+          "items": {
+            "type": "object",
+            "required": ["id", "in", "out", "level", "cx", "cy"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "stable identity (`z{n}` planner, `u{n}` user)"
+              },
+              "in": {
+                "type": "number",
+                "minimum": 0,
+                "description": "SOURCE seconds"
+              },
+              "out": {
+                "type": "number",
+                "description": "SOURCE seconds, > in (\u2265 0.3s span reads well)"
+              },
+              "level": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "zoom level; 1.4\u20132.8 reads well"
+              },
+              "cx": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "focus X as a NORMALIZED [0..1] fraction of the VIDEO, the recording itself (0 = its left edge, 0.5 = center), never of the output frame: the video sits inside the frame\u2019s padding, so the same number is a different place on screen. NOT pixels. `vos zoom` computes it from a recorded element or a rect and says where it lands."
+              },
+              "cy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "focus Y as a NORMALIZED [0..1] fraction of the VIDEO, the recording itself (0 = its top edge, 0.5 = center), never of the output frame: the video sits inside the frame\u2019s padding, so the same number is a different place on screen. NOT pixels. `vos zoom` computes it from a recorded element or a rect and says where it lands."
+              },
+              "ease": {
+                "type": "string",
+                "description": "arrival ease (@vosjs/timeline EASINGS name). Absent = the style's default ramp."
+              },
+              "transition": {
+                "enum": ["instant", "fast", "smooth", "slow"],
+                "description": "transition SPEED for this span's ramps (in, out, and a chained pan arriving here). Absent = 'smooth' (the camera style's stock motion); 'instant' = hard cut; 'fast' \u2248 half, 'slow' \u2248 1.6\u00d7."
+              },
+              "focusMode": {
+                "enum": ["manual", "auto"],
+                "description": "'auto' = camera follows the cursor through the span (needs a cursor track); absent/'manual' = fixed cx/cy"
+              },
+              "screen": {
+                "type": "object",
+                "required": ["x", "y"],
+                "additionalProperties": false,
+                "properties": {
+                  "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "y": { "type": "number", "minimum": 0, "maximum": 1 }
+                },
+                "description": "where the target lands ON SCREEN at the apex, as FRACTIONS of the frame (0.35, 0.5 = a third of the way across, centred), under the stage camera (frame.camera: 'stage'). Absent = the centre. A placed span is the author's composition, ground beside the card included, so the stage camera's padding line does not clamp it. Ignored on a span that follows the cursor (focusMode 'auto')"
+              },
+              "source": {
+                "enum": ["auto", "manual"],
+                "description": "'auto' = planner suggestion, replaced by re-plan; 'manual' = user/agent work, always preserved"
+              },
+              "anchor": {
+                "type": "object",
+                "required": ["step"],
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "type": ["string", "integer"],
+                    "description": "the actions.json step: its `id` when it has one, else its record-time index (meta.steps)"
+                  },
+                  "at": {
+                    "enum": ["start", "end"],
+                    "description": "which edge of the step the span's `in` is measured from (default start)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "seconds from that edge to the span's `in` (negative = before it)"
+                  }
+                },
+                "description": "Re-record tie: `vos plan --reuse` re-times this span onto a NEW recording of the same script by resolving the step in the new meta.steps. Metadata only \u2014 `in`/`out` stay authoritative and lowering never reads it, so it costs nothing at render time"
+              },
+              "media": {
+                "type": "string",
+                "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "zoomStyle": {
+          "enum": [
+            "glide",
+            "focus",
+            "cinema",
+            "snappy",
+            "cut",
+            "none",
+            "keynote",
+            "drift"
+          ],
+          "description": "Camera style preset driving planner + camera motion: glide (default), focus, cinema, snappy, cut, none. Absent = 'glide'. 'none' disables auto-zoom planning (manual spans move like glide). Every style also sets the tempo of the tilt track (a lean lands with its zoom); the lean's intensity is tiltStyle. 'keynote' and 'drift' are RETIRED names still accepted for old documents: they read as glide + tiltStyle medium and cinema + tiltStyle subtle (docSchemaVersion 5 rewrites them on read)."
+        },
+        "zoomParams": {
+          "type": "object",
+          "description": "Per-doc overrides layered on the named style (the Custom seam). Any named-style pick clears them.",
+          "additionalProperties": true
+        },
+        "motionBlur": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.0417,
+          "description": "Motion blur: the shutter, in seconds. While the camera moves (a zoom's ramp, a pan, a follow) the card is smeared along its path across that long, and so is the cursor while it travels; a frame where neither moves is unchanged. Absent or 0 = none; a new take is planned with 0.016667, and removing the field switches the blur off. Write 0.016667 (1/60 s, what the studio's switch writes): a full frame at 60 fps, half a frame at 30. Capped at 1/24 s. Tilt and overlay layers are not smeared."
+        },
+        "speedParams": {
+          "type": "object",
+          "description": "Auto-speed planner overrides: idleMin/idleRate/typingMin/typingRate/scrollMin/scrollRate. Absent = defaults (idle \u22655s\u21924\u00d7, typing \u22653s\u21923\u00d7, scroll \u22652.5s\u21922\u00d7).",
+          "additionalProperties": true
+        },
+        "tilt": {
+          "type": "array",
+          "description": "Card tilt regions (SOURCE time, footage-anchored, non-overlapping). While a span is active the 3D card leans to its pose; between spans it returns to FLAT (there is no static card pose: a lean is a moment on the timeline). Ramps ~0.9s in / ~0.8s out; spans \u2264 ~1.35s apart swing pose-to-pose. Direction: +rx brings the TOP edge toward the camera, +ry the LEFT edge \u2014 to lean toward a right-side focus use NEGATIVE ry. Wand-made spans have source:'auto' (replaced when Dynamic tilt re-runs); set source:'manual' on spans you add or edit.",
+          "items": {
+            "type": "object",
+            "required": ["id", "in", "out", "rx", "ry"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "stable identity (`t-{zoomId}` wand, `u{n}` user)"
+              },
+              "in": {
+                "type": "number",
+                "minimum": 0,
+                "description": "SOURCE seconds"
+              },
+              "out": {
+                "type": "number",
+                "description": "SOURCE seconds, > in (\u2265 0.8s so the pose can settle)"
+              },
+              "rx": {
+                "type": "number",
+                "minimum": -45,
+                "maximum": 45,
+                "description": "pose DEGREES about the horizontal axis (+ = top edge toward camera). NOT radians, NOT fractions; \u00b15..18\u00b0 reads premium."
+              },
+              "ry": {
+                "type": "number",
+                "minimum": -45,
+                "maximum": 45,
+                "description": "pose DEGREES about the vertical axis (+ = left edge toward camera; lean toward a right-side focus = negative). NOT radians, NOT fractions."
+              },
+              "ease": {
+                "type": "string",
+                "description": "arrival ease (@vosjs/timeline EASINGS name). Absent = the house tilt ease."
+              },
+              "transition": {
+                "enum": ["instant", "fast", "smooth", "slow"],
+                "description": "transition SPEED for this span's ramps. Absent = 'smooth' (~0.9s in / ~0.8s out); 'instant' snaps the card to the pose."
+              },
+              "source": {
+                "enum": ["auto", "manual"],
+                "description": "'auto' = Dynamic-tilt suggestion, replaced by re-plan; 'manual' = user/agent work, always preserved"
+              },
+              "anchor": {
+                "type": "object",
+                "required": ["step"],
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "type": ["string", "integer"],
+                    "description": "the actions.json step: its `id` when it has one, else its record-time index (meta.steps)"
+                  },
+                  "at": {
+                    "enum": ["start", "end"],
+                    "description": "which edge of the step the span's `in` is measured from (default start)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "seconds from that edge to the span's `in` (negative = before it)"
+                  }
+                },
+                "description": "Re-record tie: `vos plan --reuse` re-times this span onto a NEW recording of the same script by resolving the step in the new meta.steps. Metadata only \u2014 `in`/`out` stay authoritative and lowering never reads it, so it costs nothing at render time"
+              },
+              "media": {
+                "type": "string",
+                "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "tiltStyle": {
+          "enum": ["off", "subtle", "medium", "strong"],
+          "description": "Dynamic-tilt wand intensity: derives source:'auto' tilt spans FROM the zoom spans, leaning toward each zoom's focus (max 5/9/14\u00b0 per axis). 'off'/absent = no auto tilt; manual spans work either way."
+        },
+        "rejected": {
+          "type": "array",
+          "description": "Deleted planner proposals, kept so no re-plan proposes them again (\"not this one\"). Each entry is the lane and the SOURCE extent of an auto span you deleted; a fresh proposal on that lane overlapping the extent by half of the shorter span is dropped by vos plan, by plan --reuse (which re-times these like manual spans) and by the studio's re-plans. Manual spans never need this: a re-plan keeps them by contract. The renderer never reads it.",
+          "items": {
+            "type": "object",
+            "required": ["id", "lane", "in", "out"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "stable identity (`r{n}`)"
+              },
+              "lane": {
+                "enum": ["zoom", "tilt", "speed"],
+                "description": "which planner's proposals this rejects"
+              },
+              "in": {
+                "type": "number",
+                "minimum": 0,
+                "description": "SOURCE seconds, the deleted span's start"
+              },
+              "out": {
+                "type": "number",
+                "description": "SOURCE seconds, > in"
+              },
+              "anchor": {
+                "type": "object",
+                "description": "the deleted span's step anchor, when it had one, so a re-record re-times the rejection the same way",
+                "required": ["step"],
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "type": ["string", "integer"],
+                    "description": "the actions.json step: its `id` when it has one, else its record-time index (meta.steps)"
+                  },
+                  "at": {
+                    "enum": ["start", "end"],
+                    "description": "which edge of the step the span's `in` is measured from (default start)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "seconds from that edge to `in` (negative = before it)"
+                  }
+                }
+              },
+              "note": {
+                "type": "string",
+                "description": "why, in the deleter's words"
+              },
+              "media": {
+                "type": "string",
+                "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "audio": {
+          "$ref": "#/definitions/audio"
+        },
+        "micGain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "master gain for the VOICE: the mic sidecar when source.micKey exists, else the recording's own audio. Absent = 1. 0 = muted."
+        },
+        "systemGain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "master gain for the recording's own system/tab audio track \u2014 split takes (source.micKey) only; legacy takes have one track on micGain. Absent = 1. 0 = muted."
+        },
+        "cursor": {
+          "type": "object",
+          "description": "Cursor rendering (visible, hideWhenIdle, smoothing, size, style, click effects). See CursorStyle in @vosjs/studio-core. `style: \"arrow\"` (the default for new takes) draws an OS-style pointer with its tip on the recorded point; `\"default\"` (every earlier take) draws the white dot. `smoothing` (0.02 to 1, default 0.15) is how closely the drawn pointer follows the recorded one: higher follows more closely and 1 is the recorded track; at any value a move is drawn centred on the real one and the tip is on a press when it lands. `size` is the pointer's size in px of a 1080-high frame: a new take opens at 42, and a take that stores 24 keeps it. A click's ring grows with the size. `visible: false` hides the drawn pointer only \u2014 the track still drives cursor-follow zoom, and click effects keep drawing (silence those with clickFx.style: \"none\"). `hideWhenIdle` (default true) fades the dot out after ~1s parked and back in when it moves; scrolling is not movement, and it is always back at full opacity on a click. `off` hides the drawn pointer over time ranges.",
+          "properties": {
+            "clickFx": {
+              "type": "object",
+              "required": ["intensity"],
+              "properties": {
+                "intensity": {
+                  "type": "string",
+                  "enum": ["subtle", "medium", "strong"],
+                  "description": "Controls the size, opacity and duration of the click effect."
+                }
+              }
+            },
+            "off": {
+              "type": "array",
+              "description": "Time ranges in which the drawn pointer is hidden, in OUTPUT seconds (the timeline the viewer sees, like overlays, so a range stays put through trims and speed changes). `{ in, out?, from? }`: an absent `out` hides it to the end of the film. The pointer fades out over 0.15 s before `in` and back in over 0.15 s after `out`, so the range itself is fully hidden; overlapping ranges read as their union. The track still drives cursor-follow zoom and click effects, as with `visible: false`. `from` marks a range something else placed (`endcard`: the end card's, written by `vos plan` and replaced or removed with the end card); a range without one is yours and a re-plan never touches it.",
+              "items": {
+                "type": "object",
+                "required": ["in"],
+                "properties": {
+                  "in": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "OUTPUT seconds the pointer is gone from."
+                  },
+                  "out": {
+                    "type": "number",
+                    "description": "OUTPUT seconds it returns at, past `in`. Absent = to the end of the film."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "What placed it (e.g. `endcard`). Absent = a person's own."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "cam": {
+          "type": "object",
+          "description": "Webcam bubble style + SOURCE-time window \u2014 the bubble's REST pose. Only applies when the take has a cam track. Placement: x/y (bubble CENTER as frame fractions, the zoom cx/cy convention) when present, else the `position` corner anchor; size = diameter as a fraction of frame height. Look: shape circle|rounded; radius (rounded corner, design px, default 18); border { width design px (default 3; 0 = none), color } (default white at 0.9); shadow none|soft|strong (default soft). Animate the pose over time with camMotion spans.",
+          "additionalProperties": true
+        },
+        "camMotion": {
+          "type": "array",
+          "description": "Animated cam layout (SOURCE time, footage-anchored, non-overlapping): while a span is active the webcam bubble holds its pose; outside spans it rests at doc.cam; spans \u2264 ~1.2s apart in output time morph pose-to-pose. Ramps ~0.65s, settled at span start (a cam move frames what follows). Absent pose fields inherit the rest pose, so a span may move without resizing. Only renders when the take has a cam track (source.camKey).",
+          "items": {
+            "type": "object",
+            "required": ["id", "in", "out"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "stable identity (`m{n}` user-created)"
+              },
+              "in": {
+                "type": "number",
+                "minimum": 0,
+                "description": "SOURCE seconds"
+              },
+              "out": {
+                "type": "number",
+                "description": "SOURCE seconds, > in (\u2265 0.5s so the move can settle)"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "bubble CENTER as a fraction of the frame width [0..1] (the zoom cx/cy convention). NOT pixels. Absent = the rest pose's x."
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "bubble CENTER as a fraction of the frame height [0..1]. Absent = the rest pose's y."
+              },
+              "size": {
+                "type": "number",
+                "minimum": 0.08,
+                "maximum": 0.6,
+                "description": "bubble diameter as a fraction of the frame height. Absent = the rest pose's size."
+              },
+              "ease": {
+                "type": "string",
+                "description": "arrival ease (@vosjs/timeline EASINGS name, e.g. 'power2.out'). Absent = the house settle ease."
+              },
+              "transition": {
+                "enum": ["instant", "fast", "smooth", "slow"],
+                "description": "transition SPEED for this span's morphs. Absent = 'smooth' (~0.65s); 'instant' jump-cuts the bubble to its pose (the layout-cut)."
+              },
+              "source": {
+                "type": "string",
+                "enum": ["auto", "manual"],
+                "description": "reserved for a future planner; spans you add or edit are 'manual'"
+              },
+              "media": {
+                "type": "string",
+                "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+              }
+            }
+          }
+        },
+        "frame": {
+          "type": "object",
+          "description": "Card framing: background (CSS), padding, radius, shadow 0..1, border 0..1, aspectRatio, browserBar.",
+          "additionalProperties": true,
+          "properties": {
+            "background": {
+              "type": "string",
+              "description": "CSS background (gradient/color) \u2014 the underlay/fallback, always painted under backgroundMedia"
+            },
+            "backgroundMedia": {
+              "type": ["object", "null"],
+              "description": "Optional media layer drawn OVER the CSS background and UNDER the card: a vos animation baked to a seamless loop, or a still image. Video time is OUTPUT-anchored modulo the loop (bgT = t % duration) \u2014 trims/speed never retime it. Draws outside the zoom transform. `key` may be a file inside the take dir (e.g. \"/bg.webm\"), a public https://assets.vos.so/... loop, or an /api/... URL. Fail-open: if it can't load, the CSS background still shows.",
+              "required": ["kind", "key", "dim"],
+              "properties": {
+                "kind": {
+                  "enum": ["video", "image"]
+                },
+                "key": {
+                  "type": "string",
+                  "description": "media URL or take-dir file (e.g. \"/bg.webm\")"
+                },
+                "duration": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "loop length in seconds (video only \u2014 required for the modulo loop)"
+                },
+                "vosId": {
+                  "type": "string",
+                  "description": "provenance: the vos this loop was rendered from (powers re-bake at export resolution)"
+                },
+                "versionId": {
+                  "type": "string"
+                },
+                "poster": {
+                  "type": "string",
+                  "description": "poster/thumbnail URL (picker display + reduced-motion)"
+                },
+                "dim": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "black scrim over the media for legibility (0 = none)"
+                },
+                "blur": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "V2: blur radius in design px \u2014 softens the media behind the card"
+                }
+              },
+              "additionalProperties": true
+            },
+            "padding": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            },
+            "shadow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "the card shadow's strength 0..1, shared by three layered shadows whose blur and offset grow (3/1, 14/6, 48/22 design px) while each stays at a low alpha, so the card reads as lifted rather than sitting in a dark pool"
+            },
+            "shadowContact": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "contact shadow strength: a second tight layer (blur 10, offset 3 design px) over the ambient one, what makes a light card sit on a light ground. Absent = 0"
+            },
+            "shadowColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "shadow colour as #rrggbb; the strengths are its alpha. Absent = black"
+            },
+            "shadowSide": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "description": "which way the shadow is thrown: the share of each layer's drop that also goes sideways, right when positive and left when negative (1 = as far right as down). The frame's light, so every card in the frame is thrown the same way. Absent = 0, straight down"
+            },
+            "inset": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "per-side card placement as FRACTIONS of the frame (left/right of its width, top/bottom of its height), each overriding `padding` on its side; a NEGATIVE side bleeds the card past the frame edge (headroom above, the window running off the bottom). Absent sides keep padding. Under contain the card centres inside the inset area; under cover the inset area is the card",
+              "properties": {
+                "top": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 0.9
+                },
+                "right": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 0.9
+                },
+                "bottom": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 0.9
+                },
+                "left": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 0.9
+                }
+              }
+            },
+            "border": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "stroke around the card: the switch AND its alpha (0 = off)"
+            },
+            "borderWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24,
+              "description": "border stroke width in design px (scales with the canvas, like radius), drawn OUTWARD from the card's edge so it never covers the recording. Absent = 1.5"
+            },
+            "borderColor": {
+              "type": "string",
+              "description": "border stroke colour, any CSS colour string. Absent = #ffffff; `border` is the alpha it is drawn at"
+            },
+            "aspectRatio": {
+              "type": "string"
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "V2: background media counter-pans subtly with the zoom camera (depth cue). 0/absent = static; 0.6 reads well"
+            },
+            "fit": {
+              "type": "string",
+              "enum": ["contain", "cover"],
+              "description": "How footage meets an off-ratio frame. contain (default) letterboxes the card onto the background; cover makes the padded area the card and fills it with footage, cropped around `focus` \u2014 what a 9:16 cut of 16:9 footage demands"
+            },
+            "camera": {
+              "type": "string",
+              "enum": ["card", "stage"],
+              "description": "The zoom camera's model. card (absent; every older take) is the magnifier: the card scales about the focus, which stays where it is on screen, and the focus is clamped so the zoomed card always covers the canvas. stage is a camera: the card scales and slides so the focus lands at the frame's centre, and past the card's edge the frame shows the ground, held to the padding line: a zoom shows no more ground on a side than the frame's padding there (and never more than a tenth of the frame), so a target near an edge stands off-centre instead of pulling the backdrop in. New takes open on stage"
+            },
+            "focus": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cx": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "description": "cover-crop anchor, normalized video-frame fractions (the zoom cx/cy convention). Absent = center; ignored under contain"
+            },
+            "browserBar": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "'mac' | 'windows' | 'minimal' | 'none' | 'original' (window takes with a chrome crop)"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "the address pill's text, seeded from the page the take opened on. While it is still that seed the pill FOLLOWS the page: it names the address the footage is at, at each moment (the take's meta.pages, source-anchored, so a cut moves it with the picture). Typed as anything else it is what the pill says for the whole take; empty draws no pill"
+                },
+                "host": {
+                  "type": "string",
+                  "description": "the host the pill names in place of the recorded one, for a take of a local or staging app shown at the product's address ('app.acme.com' for localhost). The path still follows the page, and a page on another site keeps its own name. It says nothing once url is typed over"
+                },
+                "showUrl": {
+                  "type": "boolean",
+                  "description": "false draws the bar with no address pill"
+                }
+              }
+            },
+            "anim": {
+              "$ref": "#/definitions/anim",
+              "description": "how the card ENTERS at t = 0 (tilt-in | pull-out | rise | fade) and LEAVES when its footage ends (recede settles it smaller and dimmer behind whatever plays after it; fade takes it out). Past its footage the card holds its last frame at the exit's end pose. Absent = neither"
+            },
+            "entrance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["tilt-in", "pull-out", "rise", "none"]
+                },
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 3
+                }
+              },
+              "description": "DEPRECATED: the card's anim.enter (migrated on read). How the card ENTERS at t = 0: tilt-in swings in from a perspective pose while the card settles up and in; pull-out opens zoomed in and pulls out; rise settles up and in flat"
+            },
+            "focusFollow": {
+              "type": "string",
+              "enum": ["camera"],
+              "description": "under fit: cover, the crop follows the zoom track's focus (a 9:16 cut of a 16:9 take keeps the affordance in frame). Absent = focus, or the centre"
+            }
+          }
+        },
+        "overlays": {
+          "$ref": "#/definitions/overlays"
+        },
+        "objects": {
+          "$ref": "#/definitions/objects"
+        },
+        "export": {
+          "$ref": "#/definitions/export"
+        },
+        "endCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "seconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "headline": {
+              "type": "string"
+            },
+            "sub": {
+              "type": "string"
+            },
+            "wordmark": {
+              "type": "string"
+            },
+            "mark": {
+              "type": "object",
+              "required": ["key", "aspect"],
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "aspect": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "description": "the brand's mark as an image (a take-dir path or a URL the render page can load) with its width-over-height, drawn above the wordmark; a wide mark (a stylised wordmark asset) stands alone. vos deliver fetches BRAND.md's logoUrl into the take's brand/ folder and sets this"
+            }
+          },
+          "description": "the end card the clip closes on: a hold on the last frame (default 2.5 s) while the card recedes and the words rise as the house title, caption and label overlays. The clip's last frame is its poster"
+        },
+        "media": {
+          "type": "array",
+          "description": "The take's OTHER media (concat, a layer's source): each the `source` shape (a media plus the facts only a capture has) with an `id` a segment or a source-anchored span names. The primary stays `source`. Absent = one media. Each may carry `frame`, its own card.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "stable identity a segment or a span names (m1, m2, \u2026)"
+              },
+              "frame": {
+                "type": "object",
+                "description": "This media's OWN card over the take's frame while it plays: its placement and size (`inset`), the browser bar, the corner, the shadow, the border, the cover fit and its focus. Frame-wide fields (aspectRatio, padding, background, backgroundMedia, anim) stay the take's. Absent fields fall to the take's frame; the bar names this media's recorded page, and a media with no page wears no bar unless `browserBar` says so.",
+                "additionalProperties": false,
+                "properties": {
+                  "browserBar": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/browserBar"
+                  },
+                  "radius": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/radius"
+                  },
+                  "shadow": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/shadow"
+                  },
+                  "shadowContact": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/shadowContact"
+                  },
+                  "shadowColor": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/shadowColor"
+                  },
+                  "inset": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/inset"
+                  },
+                  "border": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/border"
+                  },
+                  "borderWidth": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/borderWidth"
+                  },
+                  "borderColor": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/borderColor"
+                  },
+                  "fit": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/fit"
+                  },
+                  "camera": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/camera"
+                  },
+                  "focus": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/focus"
+                  },
+                  "focusFollow": {
+                    "$ref": "#/oneOf/0/properties/frame/properties/focusFollow"
+                  }
+                }
+              }
+            },
+            "required": ["id"]
+          }
+        },
+        "still": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The frame that stands for this take, in OUTPUT seconds: the cover the shelf shows (vos plan --still <t>, LAUNCH.md still:). Absent, the take's own last freeze (the rest a closing hold ends on; a template's freezes never count), else the hero moment after the card and the opening clips have entered."
+        }
+      }
+    },
+    {
+      "title": "Program document",
+      "description": "A program plus the shared layers. `program.config` is THE user's config (functions as strings), untouched; the platform stores the COMPOSED config (the config plus the studio stack entry) as what plays. In a program DIRECTORY the CLI keeps `program.config` in config.json and omits it here. Minted only when a program gains a layer, a tween edit, a speed span, its own length or a cover; a bare program has no doc.",
+      "type": "object",
+      "required": ["program"],
+      "additionalProperties": true,
+      "properties": {
+        "program": {
+          "type": "object",
+          "description": "The anchor.",
+          "required": [],
+          "properties": {
+            "config": {
+              "type": "object",
+              "description": "The user's VosConfigJson, as authored. Present on the wire; omitted on disk in a program directory (config.json is the config).",
+              "additionalProperties": true
+            },
+            "tweenEdits": {
+              "type": "object",
+              "description": "Retimes over the config's recorded tweens, keyed by spec index: { startTime?, duration?, ease?, to?, from? }. Baked into the composed config's createTimeline; the authored config keeps its own.",
+              "additionalProperties": true
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The anchor's own output length in seconds, when the config's duration is a placeholder. Absent = the config's."
+            }
+          },
+          "additionalProperties": true
+        },
+        "overlays": {
+          "$ref": "#/definitions/overlays"
+        },
+        "objects": {
+          "$ref": "#/definitions/objects"
+        },
+        "audio": {
+          "$ref": "#/definitions/audio"
+        },
+        "speed": {
+          "$ref": "#/definitions/speed"
+        },
+        "export": {
+          "$ref": "#/definitions/export"
+        },
+        "still": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The program's cover, in OUTPUT seconds: the still the shelf, the thumbnail and the OG card show (vos push --still <t>). Clamped to the program's length. Absent, the platform's default early frame."
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "animStep": {
+      "oneOf": [
+        {
+          "enum": [
+            "none",
+            "fade",
+            "rise",
+            "pop",
+            "blur",
+            "typewriter",
+            "tilt-in",
+            "pull-out",
+            "recede",
+            "slide",
+            "scale"
+          ]
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "fade",
+                "rise",
+                "pop",
+                "blur",
+                "typewriter",
+                "tilt-in",
+                "pull-out",
+                "recede",
+                "slide",
+                "scale"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 3,
+              "description": "seconds the step takes (the house length when absent)"
+            },
+            "side": {
+              "enum": ["left", "right", "up", "down"],
+              "description": "a slide's side: where an enter comes FROM, where an exit goes TO (absent: in from the right, out to the left)"
+            },
+            "unit": {
+              "enum": ["block", "line", "word", "char"],
+              "description": "words only: the unit the step animates by"
+            },
+            "direction": {
+              "enum": ["forward", "reverse", "center"],
+              "description": "words only: the order units animate in"
+            },
+            "stagger": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "description": "words only: seconds between one unit's start and the next"
+            },
+            "at": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "the CARD's enter only (frame.anim.enter): OUTPUT seconds the card waits before it enters. The ground plays alone until then, so a film can open on its title over the ground, and the card arrives from nothing. Absent = 0, the card on screen from the first frame"
+            }
+          }
+        }
+      ],
+      "description": "one step of an animation: a bare kind is the house motion; an object adds its seconds and, for words, the per-unit grammar (a fade or rise that names its unit, stagger or seconds animates per unit)"
+    },
+    "anim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enter": {
+          "$ref": "#/definitions/animStep"
+        },
+        "exit": {
+          "$ref": "#/definitions/animStep"
+        },
+        "idle": {
+          "enum": ["spin", "float", null],
+          "description": "props only: what it does while it stays"
+        }
+      },
+      "description": "THE animation vocabulary, one for every visual primitive. The card enters by tilt-in | pull-out | rise | fade | slide and leaves by recede | fade; words enter by none | fade | rise | pop | blur | typewriter and leave by none | fade | rise; an image or video clip enters and leaves by none | fade | rise; a prop idles by spin | float; a FOOTAGE clip meets the clip beside it by slide | fade | scale (a transition at the boundary: the incoming clip plays live while the outgoing, frozen on its last frame, moves away; a slide names its side). Absent = the house default; none = an explicit nothing"
+    },
+    "overlays": {
+      "type": "array",
+      "description": "Screen-space layers drawn ABOVE the card, outside the zoom transform. OUTPUT-anchored (start is final-cut seconds \u2014 trims/speed never retime a title). A layer about something on the page names it with `pin` and is placed beside it, following it as the camera moves; a layer with no referent is a caption and sits in the margin. Optional; absent = none.",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "duration", "transform"],
+        "anyOf": [{ "required": ["start"] }, { "required": ["anchor"] }],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": ["text", "image", "video", "html"]
+          },
+          "pin": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The layer's REFERENT: the thing on the page it is about. Exactly one of step, press or rect names it. The lowering places the layer a gap off one side of the referent and carries it with the referent through the camera (the layer keeps its screen size), so the statement and its subject stay bound; transform.x/y stay the fallback when the pin cannot resolve (validate says why). Not the re-record `anchor` on spans.",
+            "properties": {
+              "step": {
+                "type": ["string", "integer"],
+                "description": "a recorder step (actions.json `id`, else its index in meta.steps) whose element rect is the referent \u2014 hover, click, type and drag steps carry one; an older take resolves it from the presses inside the step's window"
+              },
+              "press": {
+                "type": "number",
+                "description": "SOURCE seconds: the press nearest this moment (within 0.5 s) names the referent \u2014 for a human recording, which has no steps"
+              },
+              "rect": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "additionalProperties": false,
+                "properties": {
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "w": { "type": "number", "exclusiveMinimum": 0 },
+                  "h": { "type": "number", "exclusiveMinimum": 0 }
+                },
+                "description": "the referent itself, in FRACTIONS of the video frame [0..1] (the zoom cx/cy convention; NOT pixels)"
+              },
+              "side": {
+                "enum": ["auto", "right", "left", "below", "above", "over"],
+                "description": "which side of the referent the layer sits on; auto (the default) takes the first of right, left, below, above whose box fits inside the frame through the layer's life, else the roomiest. `over` is never chosen for you: the layer sits ON the referent, centre on centre, and scales with the camera, so it stays over that element through a zoom, a pan and a drag, and leaves the frame when the element does. Size it against the frame at rest (no zoom). It is drawn at play time over the footage: the recording still holds what is under it, so it restates or dresses something on the page and NEVER hides it (to hide, record with a `mask`)"
+              },
+              "gap": {
+                "type": "number",
+                "minimum": 0,
+                "description": "design px between the referent and the layer's visible box (default 24); not read when side is over"
+              },
+              "mark": {
+                "enum": ["none", "ring", "underline"],
+                "description": "a standing mark on the referent for the layer's life: a rounded ring around it, or a bar under it (default none)"
+              },
+              "leader": {
+                "type": "boolean",
+                "description": "a hairline from the layer's near edge to the referent, with a dot at the referent; never drawn when side is over"
+              },
+              "color": {
+                "type": "string",
+                "description": "the mark's and the leader's ink (CSS colour; default white over a dark rim, legible on any ground)"
+              }
+            }
+          },
+          "html": {
+            "type": "string",
+            "description": "html kind: the layer's MARKUP, well-formed XML (foreignObject is XML, not HTML: <br />, &amp;, quoted attributes). A UI component authored as DOM, laid out and painted by the browser and composited over the footage sharp at any export size. Required for html. No script runs. An image it names by URL is inlined for you when the URL is on https://assets.vos.so/ (the platform's own catalogs); any other address paints blank, a file of your own on vos.so included, so inline it as a data: URI. Faces are found from the CSS"
+          },
+          "css": {
+            "type": "string",
+            "description": "html kind: the layer's CSS, scoped by the layer's own wrapper (plain selectors are fine). Its box-shadow, border and radius ARE the layer's chrome (the compositor adds none). A font-family it names is resolved against the hosted catalog (GET https://vos.so/api/fonts) at every font-weight it names. An animation or transition inside a STILL layer runs on the wall clock, never the timeline, and validate warns; on a live layer (live: true) its @keyframes are scrubbed to the clip's time"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "html kind: a LIVE layer, the picture a function of clip-local time. CSS @keyframes inside it are scrubbed to t (paused, delayed by -t) and {{t}} / {{data.<name>}} placeholders in the markup and CSS fill per frame, so a counter, a progress bar or a typed line come out on the timeline's clock in the preview and in every export chunk alike. One rasterize per frame while on screen; an authored animation-delay is overridden (fold it into the keyframes). Absent = a still"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "number", "boolean"] },
+            "description": "html kind: values for a live layer's {{data.<name>}} placeholders, escaped as text (never markup)"
+          },
+          "box": {
+            "type": "object",
+            "required": ["width", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "height": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "description": "html kind: the design box the markup is laid out in, in 1080p design px (the frame is 1920 wide). Required for html"
+          },
+          "bleed": {
+            "type": "number",
+            "minimum": 0,
+            "description": "html kind: design px of room around the box for what paints OUTSIDE it (a shadow, a glow), or the SVG viewport clips it square. Absent = derived from the CSS's shadows; stated, it wins"
+          },
+          "fonts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["family", "url"],
+              "properties": {
+                "family": { "type": "string" },
+                "url": {
+                  "type": "string",
+                  "description": "A woff2 face: an https URL on assets.vos.so, a hosted file (/api/assets/<id>/file), or a path beside the document; any other host is refused, like an image"
+                },
+                "weight": { "type": "number", "minimum": 100, "maximum": 900 },
+                "style": { "enum": ["normal", "italic"] }
+              }
+            },
+            "description": "html kind: faces the CSS names that the catalog does NOT host, by URL (the page fetches and inlines them). A hosted family needs no entry: name it in the CSS"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0,
+            "description": "OUTPUT seconds. Required unless the layer carries an `anchor`; with one it is the fallback, used when the anchor cannot resolve, and may be left out (a layer whose anchor resolves nowhere and that has no start is refused by validate)"
+          },
+          "anchor": {
+            "type": "object",
+            "required": ["step"],
+            "additionalProperties": false,
+            "description": "When the layer starts, as a recorder step: the lowering maps the step's moment (meta.steps, SOURCE seconds of its media) through the segments, speed spans and freezes exactly as a source-anchored span is mapped, and adds `offset`. A trim, a speed change or a re-record moves the layer with its step; `start` is the fallback when the step is missing, skipped or cut out (validate says which) and may be left out, and `duration` stays the layer's own. On a cut that replays the step's seconds the layer starts in the pass where the step plays the longest (the first on a tie). A text layer's {elapsed} fills with the anchored step's off-camera wait (the meta.skips entry naming the step, else its offCameraMs; a step that waited for nothing reads the nearest earlier wait on its media) as a rounded duration, like \"12 minutes\". Not the re-record `anchor` on spans, which the lowering never reads",
+            "properties": {
+              "step": {
+                "type": ["string", "integer"],
+                "description": "the step: its actions.json `id` (meta.steps[].id), else its index"
+              },
+              "media": {
+                "type": "string",
+                "description": "whose steps: a media[].id (absent = the primary)"
+              },
+              "at": {
+                "enum": ["start", "end"],
+                "description": "which edge of the step is its moment (default start)"
+              },
+              "offset": {
+                "type": "number",
+                "description": "OUTPUT seconds after the step's moment (negative = before; default 0)"
+              }
+            }
+          },
+          "duration": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "text": {
+            "description": "the words; \\n breaks lines. On an anchored layer, {elapsed} fills with the anchored step's off-camera wait. A string, or a list of RUNS when parts of it are set differently: each run is a piece of text and the fields in which it departs from the layer's style. Example: [{ \"text\": \"Ship \" }, { \"text\": \"faster\", \"weight\": 700, \"underline\": true }]. There is no markup in the words: an asterisk is an asterisk. A run may hold \\n, a style may start and end anywhere, and a word-by-word reveal keeps every word in its own style",
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["text"],
+                  "properties": {
+                    "text": { "type": "string" },
+                    "weight": {
+                      "type": "number",
+                      "minimum": 100,
+                      "maximum": 900,
+                      "description": "font weight of this run, snapped to what the layer's family hosts (700 is bold). A family with one weight paints it as the layer's own"
+                    },
+                    "italic": {
+                      "type": "boolean",
+                      "description": "italic on, or false for upright words on an italic layer"
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "fill colour of this run (absent = the layer's)"
+                    },
+                    "underline": { "type": "boolean" },
+                    "strike": {
+                      "type": "boolean",
+                      "description": "strikethrough"
+                    },
+                    "highlight": {
+                      "type": "string",
+                      "description": "a colour behind this run"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "emphasis": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "weight": {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 900,
+                "description": "the weight of *marked* words, snapped to what the family hosts (absent = the family's bold step, 700 or the nearest)"
+              },
+              "color": {
+                "type": "string",
+                "description": "the colour of *marked* words (absent = the clip's colour)"
+              }
+            },
+            "description": "RETIRED: styled words are runs in `text` now. A layer that still carries this is read into runs (each *marked* word a run in this weight and colour); write runs instead"
+          },
+          "preset": {
+            "enum": ["title", "caption", "label"],
+            "description": "house style: title = Lexend 600 64px, caption = Lexend 400 32px, label = JetBrains Mono 22px"
+          },
+          "size": {
+            "type": "number",
+            "minimum": 12,
+            "maximum": 200,
+            "description": "font-size override, DESIGN px (H=1080 space)"
+          },
+          "color": {
+            "type": "string",
+            "description": "CSS color override"
+          },
+          "family": {
+            "type": "string",
+            "description": "font family override \u2014 a catalog family name (GET https://vos.so/api/fonts). Unknown names fail open to the preset stack on the render fleet"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 900,
+            "description": "weight override \u2014 snapped to the nearest weight the catalog hosts for the family (weights are files, not synthesis)"
+          },
+          "italic": {
+            "type": "boolean",
+            "description": "synthesized oblique (no italic files are hosted)"
+          },
+          "align": {
+            "enum": ["left", "center", "right"],
+            "description": "multi-line alignment within the block (default center)"
+          },
+          "letterSpacing": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 60,
+            "description": "letter spacing, design px at the resolved size (default 0)"
+          },
+          "lineHeight": {
+            "type": "number",
+            "minimum": 0.8,
+            "maximum": 3,
+            "description": "line-height multiplier (default 1.25)"
+          },
+          "stroke": {
+            "type": "object",
+            "required": ["color", "width"],
+            "additionalProperties": false,
+            "description": "text outline drawn under the fill",
+            "properties": {
+              "color": {
+                "type": "string"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 40,
+                "description": "design px at the resolved size"
+              }
+            }
+          },
+          "box": {
+            "type": "object",
+            "required": ["color"],
+            "additionalProperties": false,
+            "description": "background pill behind the text block (text only; absent = none). Paddings/radius are EMs of the resolved font size",
+            "properties": {
+              "color": {
+                "type": "string",
+                "description": "CSS pill color"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "paddingX": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4,
+                "description": "EMs, default 0.6"
+              },
+              "paddingY": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4,
+                "description": "EMs, default 0.35"
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "EMs, default 0.25"
+              }
+            }
+          },
+          "transform": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 1.5,
+                "description": "anchor CENTER as a FRACTION of the frame width [0..1] (0.5 = center at ANY aspect \u2014 the zoom cx/cy convention; NOT pixels)"
+              },
+              "y": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 1.5,
+                "description": "anchor CENTER as a FRACTION of the frame height [0..1] (lower-third \u2248 0.82; NOT pixels)"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "uniform multiplier on the preset size (default 1)"
+              },
+              "rotation": {
+                "type": "number",
+                "description": "degrees, screen-space (default 0)"
+              }
+            },
+            "additionalProperties": true
+          },
+          "maxWidth": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1,
+            "description": "text kind: wrap budget as a FRACTION of the frame width (greedy word wrap at measured widths; absent = lines break only on \\n; no intra-word breaks)"
+          },
+          "shadow": {
+            "oneOf": [
+              {
+                "enum": ["none", "soft", "strong"]
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            ],
+            "description": "media kinds: the card shadow, 'none' | 'soft' | 'strong' (absent = 'soft', the house picture-in-picture look). Text kind: the legibility shadow STRENGTH 0..1 (absent = the preset's; 0 = none, which words on a plate ground want)"
+          },
+          "border": {
+            "type": "object",
+            "required": ["color", "width"],
+            "properties": {
+              "color": {
+                "type": "string",
+                "description": "CSS color"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40,
+                "description": "design px (scales with the canvas, like radius)"
+              }
+            },
+            "description": "media kinds: an outline stroke over the clipped media edge. Absent = none"
+          },
+          "anim": {
+            "$ref": "#/definitions/anim",
+            "description": "how the clip enters and leaves. Words: enter by none | fade | rise (the block transition), or per unit by pop | blur | typewriter, or a fade | rise that names its unit, stagger or seconds; leave by none | fade | rise. Image and video clips: none | fade | rise both ways. Absent = a rise in, a fade out"
+          },
+          "from": {
+            "type": "string",
+            "description": "the template that placed this clip (its vos id): provenance the lowering never reads. A loop drops a template's clips, a re-apply replaces one template's and leaves the maker's"
+          },
+          "enter": {
+            "enum": ["none", "fade", "rise"],
+            "description": "DEPRECATED: anim.enter (migrated on read)"
+          },
+          "exit": {
+            "enum": ["none", "fade", "rise"],
+            "description": "DEPRECATED: anim.exit (migrated on read)"
+          },
+          "motion": {
+            "type": "array",
+            "description": "Pose keyframes (MO): the clip's transform animated over CLIP-LOCAL time. Values interpolate across the gap between poses (~symmetric in-out ease; a hold is two identical poses); the base transform is the value before the first pose, and absent pose fields inherit it. Pure f(t) \u2014 scrub, export and chunked server renders agree.",
+            "items": {
+              "type": "object",
+              "required": ["at"],
+              "properties": {
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "CLIP-LOCAL seconds (0 = the clip's start; poses ride along when the clip moves)"
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 1.5,
+                  "description": "anchor CENTER as a fraction of the frame width (the transform.x convention). NOT pixels. Absent = the base transform's x."
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 1.5,
+                  "description": "anchor CENTER as a fraction of the frame height. Absent = the base transform's y."
+                },
+                "scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "uniform scale multiplier. Absent = the base transform's scale."
+                },
+                "rotation": {
+                  "type": "number",
+                  "description": "degrees, screen-space. Absent = the base transform's rotation."
+                },
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "opacity MULTIPLIER on the clip's own alpha (default 1)"
+                },
+                "ease": {
+                  "type": "string",
+                  "description": "arrival ease (@vosjs/timeline EASINGS name). Absent = 'power2.inOut'."
+                }
+              }
+            }
+          },
+          "fx": {
+            "type": "object",
+            "description": "text kind only: entrance animation evaluated per unit \u2014 pure f(t), segmentation baked at lowering (scrub/seek/server chunks agree by construction)",
+            "properties": {
+              "fx": {
+                "enum": ["fade", "rise", "pop", "blur", "typewriter"],
+                "description": "the entrance; typewriter is a step reveal by unit count"
+              },
+              "unit": {
+                "enum": ["block", "line", "word", "char"],
+                "description": "what animates as one thing (default block \u2014 the whole text; char is grapheme-safe)"
+              },
+              "direction": {
+                "enum": ["forward", "reverse", "center"],
+                "description": "unit start order (default forward; center ripples outward)"
+              },
+              "stagger": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "seconds between unit starts (defaults: typewriter 0.05, others 0.06 when unit \u2260 block; clamped so the entrance fits the clip)"
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 2,
+                "description": "per-unit seconds (default 0.35); typewriter ignores it"
+              }
+            },
+            "required": ["fx"],
+            "additionalProperties": false
+          },
+          "key": {
+            "type": "string",
+            "description": "image/video kinds: media URL or take-dir file (e.g. \"/logo.png\", \"/clip.webm\") \u2014 required for media. A media layer may show a DOCUMENT media by reference: media:<id> (media: alone is the primary), which brings the media's facts (its cursor track, its recorded page) and follows its kind."
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "description": "media and html kinds: base width as a FRACTION of the frame width (media default 0.35; html default = the design size, the box plus its bleed over 1920); height follows the picture's aspect; \u00d7 transform.scale"
+          },
+          "radius": {
+            "type": "number",
+            "minimum": 0,
+            "description": "media kinds: corner radius, design px (default 12)"
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "media and html kinds: opacity (default 1)"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "video kind: loop while active (default: hold the last frame)"
+          },
+          "frame": {
+            "type": "object",
+            "description": "A media layer as a CARD, drawn by the card painter on its own plane above the primary card: a browser bar (allowed on any card, opens off; its address defaults to the media's recorded page for a media:<id> layer), a lean in degrees (the tilt convention), the layered shadow, and for a document media its cursor dot and click rings. Absent = the flat picture.",
+            "additionalProperties": false,
+            "properties": {
+              "browserBar": {
+                "$ref": "#/oneOf/0/properties/frame/properties/browserBar"
+              },
+              "lean": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rx": {
+                    "type": "number"
+                  },
+                  "ry": {
+                    "type": "number"
+                  }
+                }
+              },
+              "shadow": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "shadowContact": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "shadowColor": {
+                "type": "string"
+              },
+              "cursor": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "description": "Compositor v2 (V3): world-space 3D props between the card and the overlays \u2014 the drafted V4 engine spec. Curated primitives, GLB models by key, and extruded 3D text (TX7).",
+      "items": {
+        "type": "object",
+        "required": ["id", "asset", "transform3d"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["primitive", "gltf", "text3d"]
+              },
+              "shape": {
+                "enum": ["cube", "sphere", "torus", "knot"],
+                "description": "primitive kind"
+              },
+              "color": {
+                "type": "string",
+                "description": "CSS color (default #e4e4e7); text3d: the material's base/emissive color"
+              },
+              "key": {
+                "type": "string",
+                "description": "gltf kind: GLB URL or take-dir file (e.g. \"/model.glb\") \u2014 bbox-normalized so scale means the same as primitives"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "text3d kind: the extruded string (REQUIRED there)"
+              },
+              "typeface": {
+                "type": "string",
+                "description": "text3d kind: a 3D typeface catalog slug or family name (e.g. \"bebas-neue\", \"Playfair Display\"); unknown names fall back to the house face"
+              },
+              "material": {
+                "enum": ["standard", "metal", "glass", "neon"],
+                "description": "text3d kind: fleet-audited material preset (single-sided, no dispersion; default standard)"
+              },
+              "depth": {
+                "type": "number",
+                "minimum": 0.02,
+                "maximum": 1,
+                "description": "text3d kind: extrusion as a fraction of the glyph height (default 0.25)"
+              },
+              "bevel": {
+                "type": "boolean",
+                "description": "text3d kind: beveled edges (default true)"
+              }
+            },
+            "additionalProperties": true
+          },
+          "span": {
+            "type": "object",
+            "description": "OUTPUT-time visibility with soft edge fades; absent = whole timeline",
+            "properties": {
+              "start": {
+                "type": "number",
+                "minimum": 0
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "transform3d": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+              "x": {
+                "type": "number",
+                "description": "FRACTION of the frame width [0..1] (0.5 = center; NOT pixels)"
+              },
+              "y": {
+                "type": "number",
+                "description": "FRACTION of the frame height [0..1]"
+              },
+              "z": {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2.5,
+                "description": "world units toward the camera from the card plane (0 = on it; 0.5 floats clearly in front)"
+              },
+              "rx": {
+                "type": "number"
+              },
+              "ry": {
+                "type": "number"
+              },
+              "rz": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "description": "fraction of the frame height (default 0.18)"
+              }
+            },
+            "additionalProperties": true
+          },
+          "anim": {
+            "$ref": "#/definitions/anim",
+            "description": "what the prop does while it stays (idle: spin | float, composing ADDITIVELY on top of motion poses)"
+          },
+          "from": {
+            "type": "string",
+            "description": "the template that placed this prop (see the overlay clip's from)"
+          },
+          "animation": {
+            "enum": ["spin", "float", null],
+            "description": "DEPRECATED: anim.idle (migrated on read)"
+          },
+          "motion": {
+            "type": "array",
+            "description": "Pose keyframes (MO) over transform3d, CLIP-LOCAL time (seconds from span.start; 0 when span-less). Values interpolate across the gap between poses; absent pose fields inherit transform3d; spin/float presets compose additively. Pure f(t).",
+            "items": {
+              "type": "object",
+              "required": ["at"],
+              "properties": {
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "CLIP-LOCAL seconds from the clip's span start"
+                },
+                "x": {
+                  "type": "number",
+                  "description": "frame fraction (the transform3d.x convention). Absent = the base."
+                },
+                "y": {
+                  "type": "number",
+                  "description": "frame fraction. Absent = the base."
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 2.5,
+                  "description": "world units toward the camera. Absent = the base."
+                },
+                "rx": {
+                  "type": "number",
+                  "description": "Euler degrees"
+                },
+                "ry": {
+                  "type": "number",
+                  "description": "Euler degrees"
+                },
+                "rz": {
+                  "type": "number",
+                  "description": "Euler degrees"
+                },
+                "scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1,
+                  "description": "fraction of the frame height. Absent = the base."
+                },
+                "ease": {
+                  "type": "string",
+                  "description": "arrival ease (@vosjs/timeline EASINGS name). Absent = 'power2.inOut'."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "audio": {
+      "type": "array",
+      "description": "Music/SFX clips placed on the OUTPUT timeline (they do NOT follow footage through trims; mic audio does). The CLI render mixes + muxes these (Opus for webm, AAC/Opus for mp4) on full single-flight renders; --range renders stay silent and --parallel is forced to 1 when audio is present. `key` may be a file inside the take dir (e.g. \"/music.mp3\").",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "name",
+          "start",
+          "in",
+          "out",
+          "duration",
+          "gain",
+          "fadeIn",
+          "fadeOut"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "audio file URL (blob or asset URL)"
+          },
+          "from": {
+            "type": "string",
+            "description": "the template that placed this clip (see the overlay clip's from)"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0,
+            "description": "OUTPUT seconds"
+          },
+          "in": {
+            "type": "number",
+            "minimum": 0,
+            "description": "kept span start within the source file, seconds"
+          },
+          "out": {
+            "type": "number",
+            "description": "kept span end, > in"
+          },
+          "duration": {
+            "type": "number",
+            "description": "full source-file length, seconds"
+          },
+          "gain": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "linear gain; with a measured `normalize`, a trim on the target"
+          },
+          "normalize": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": -6,
+            "description": "target integrated loudness, LUFS (e.g. -16). Applies only while `loudness.src` is this clip's `key`: the clip plays at 10^((normalize - loudness.lufs) / 20) × gain, which may exceed 1, capped so the file's sample peak stays under -1 dBFS and never lifted more than +24 dB. Unmeasured or measured for another key, it is ignored (vos validate warns: measure it with vos audio measure)"
+          },
+          "loudness": {
+            "type": "object",
+            "description": "what the file measures (BS.1770 integrated, K-weighted, gated, over the whole file), written by vos audio measure, vos score and vos join, never by hand",
+            "required": ["lufs", "peakDb", "at", "src"],
+            "properties": {
+              "lufs": {
+                "type": "number",
+                "description": "integrated loudness, LUFS"
+              },
+              "peakDb": {
+                "type": ["number", "null"],
+                "description": "sample peak, dBFS (not oversampled)"
+              },
+              "at": {
+                "type": "string",
+                "description": "when it was measured (ISO date)"
+              },
+              "src": {
+                "type": "string",
+                "description": "the key it was measured for"
+              }
+            },
+            "additionalProperties": false
+          },
+          "fadeIn": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fadeOut": {
+            "type": "number",
+            "minimum": 0
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "loopLen": {
+            "type": "number"
+          },
+          "duck": {
+            "type": "boolean",
+            "description": "lower this clip under a voice: every voice clip while it plays (a clip whose kind is voice, or page sound that states no kind), and the take's own voice wherever source.meta.speech says it speaks (a take with a mic whose speech is not measured yet ducks in the studio only, until the studio saves it). A clip that is itself such a voice never ducks"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["page"],
+            "description": "page: sound the recorded page itself played (a video or audio element heard during the take, meta.media), placed by the plan at the output time it was heard and keyed to the file fetched into page-sound/. A re-plan replaces only these; absent = a clip someone added"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["music", "effect", "voice"],
+            "description": "what the sound IS, stated: music (a track under the video), effect (a short sound at a moment) or voice (a voice-over, narration). A name only: it changes nothing about how the clip plays. Absent = read from the clip (a page clip is the recording's sound, a library track is music, a built-in effect is an effect, the score is music, a file from the top that loops or covers the video is music, any other file is unnamed). State it for a file of your own: a voice-over that covers the whole video otherwise reads as music, which a music pick replaces"
+          },
+          "media": {
+            "type": "string",
+            "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "export": {
+      "type": "object",
+      "required": ["resolution", "fps", "format"],
+      "properties": {
+        "resolution": {
+          "enum": ["720p", "1080p", "2k", "4k"],
+          "description": "names the SHORT edge. Presets above the footage's capture width upscale (validate warns)."
+        },
+        "fps": {
+          "enum": [30, 60]
+        },
+        "format": {
+          "enum": ["mp4"],
+          "description": "doc-level default; the CLI render's --format flag (webm|mp4) overrides"
+        }
+      },
+      "additionalProperties": true
+    },
+    "freeze": {
+      "type": "array",
+      "description": "Freezes (SOURCE moments, footage-anchored): the footage frozen on the frame just before `at` for `seconds` of output, anywhere in the take (a pause on a state while a caption reads, a beat before a cut, the rest a poster ends on). The retime primitive beside `speed`: a speed span is a source range with a rate, a freeze a source point with a length. A freeze whose frame is trimmed away has no effect and comes back when the trim does. The still every still-taking surface takes (the thumbnail, the cover) is where the LAST freeze begins. Absent = none. The output ending past the footage needs no freeze: the card holds its last frame under the clips that outlast it.",
+      "items": {
+        "type": "object",
+        "required": ["id", "at", "seconds"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "stable identity (f0, f1, \u2026)"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "SOURCE seconds: the frame just before this moment freezes"
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 30,
+            "description": "OUTPUT seconds the frame holds"
+          },
+          "anchor": {
+            "type": "object",
+            "required": ["step"],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "type": ["string", "integer"],
+                "description": "the actions.json step: its `id` when it has one, else its record-time index (meta.steps)"
+              },
+              "at": {
+                "enum": ["start", "end"],
+                "description": "which edge of the step the freeze's `at` is measured from (default start)"
+              },
+              "offset": {
+                "type": "number",
+                "description": "seconds from that edge to the freeze's `at` (negative = before it)"
+              }
+            },
+            "description": "re-record tie to a step (vos plan --reuse resolves it against the new take's steps and it wins over the step map); `at` stays the truth"
+          },
+          "from": {
+            "type": "string",
+            "description": "the template (a vos id, or 'endcard') that placed it, the clips' `from`: a re-apply replaces it, a loop drops it"
+          },
+          "media": {
+            "type": "string",
+            "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "speed": {
+      "type": "array",
+      "description": "Speed-change spans (SOURCE time, footage-anchored, non-overlapping). Absent = all 1\u00d7. The planner proposes source:'auto' spans for typing passages, scroll runs and idle gaps (ids s0\u2026); set source:'manual' on spans you add or edit so they survive a re-plan (absent source also counts as manual).",
+      "items": {
+        "type": "object",
+        "required": ["id", "in", "out", "rate"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "in": {
+            "type": "number",
+            "minimum": 0
+          },
+          "out": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 16,
+            "description": "playback rate: 2 = twice as fast"
+          },
+          "source": {
+            "enum": ["auto", "manual"],
+            "description": "'auto' = planner suggestion (typing/scroll/idle), replaced by re-plan; 'manual' (or absent) = user/agent work, always preserved"
+          },
+          "anchor": {
+            "type": "object",
+            "required": ["step"],
+            "additionalProperties": false,
+            "properties": {
+              "step": {
+                "type": ["string", "integer"],
+                "description": "the actions.json step: its `id` when it has one, else its record-time index (meta.steps)"
+              },
+              "at": {
+                "enum": ["start", "end"],
+                "description": "which edge of the step the span's `in` is measured from (default start)"
+              },
+              "offset": {
+                "type": "number",
+                "description": "seconds from that edge to the span's `in` (negative = before it)"
+              }
+            },
+            "description": "Re-record tie: `vos plan --reuse` re-times this span onto a NEW recording of the same script by resolving the step in the new meta.steps. Metadata only \u2014 `in`/`out` stay authoritative and lowering never reads it, so it costs nothing at render time"
+          },
+          "media": {
+            "type": "string",
+            "description": "the media this belongs to: a `media[].id`; absent = the primary, `source`"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

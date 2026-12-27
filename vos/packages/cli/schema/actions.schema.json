@@ -1,0 +1,1314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vos.so/schemas/actions.schema.json",
+  "title": "vosso actions script",
+  "description": "Declarative browser flow executed by `vos record` — the recipe an agent writes after exploring a site. The recorder synthesizes the cursor track from these steps.",
+  "type": "object",
+  "required": ["steps"],
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Page to record (overridable with --url)."
+    },
+    "app": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A desktop app to record in place of a page: its name or bundle id (overridable with --app; macOS). Selectors are then in the desktop dialect: a role, then what the element is called or its accessibility identifier, e.g. button[name='Save'], textfield[id='title'], toolbar > button[name*='Share'], button[name='Delete']:nth(1). vos look --app lists them. A desktop script takes no url, mask, setup, teardown, ready or peers, and its steps are wait, hover, click, type, press, scroll, move, drag and expect."
+    },
+    "apps": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A STAGE in place of one app: several desktop apps in one take (macOS), each by name or bundle id. Every window of theirs is recorded where it is, on one display, and nothing else is. A step says which app it acts on with its own `app`. `app` or `apps`, never both; `viewport` has no meaning on a stage."
+    },
+    "onSkip": {
+      "type": "string",
+      "enum": ["stop", "continue"],
+      "default": "stop",
+      "description": "A DESKTOP script's answer to a step that missed (an element that never appeared, an expect that never held, a disabled control): stop ends the take there, continue goes on. Default stop, because the keys of the steps after a miss land wherever focus is, and an app cannot be thrown away as a page can. Not a page script's field."
+    },
+    "viewport": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 320,
+          "default": 1280
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 240,
+          "default": 720
+        }
+      }
+    },
+    "setup": {
+      "type": "array",
+      "description": "Run BEFORE the camera rolls, after the first navigation: a sign-in form, a cookie banner, an onboarding tour. Plain actions with no cursor, no frames, no pace and nothing in meta.steps; then the recorder opens `url` again and the take begins where the setup left it. A selector that never appears fails the take before anything is recorded (exit 2). A `type` step's text may be { \"env\": \"NAME\" }, read at run time and never logged or stored; a literal typed into a password field is refused, because actions.json is committed and pushed.",
+      "items": {
+        "$ref": "#/$defs/offCameraStep"
+      }
+    },
+    "teardown": {
+      "type": "array",
+      "description": "Run AFTER the take, off camera, with the same verbs and rules as setup: what the take created in the product (an API key, a project, an invite) removed again, so a rehearsal or a re-record leaves the account as it found it. The steps run once the screencast has stopped, on the take's own page and session, after a --dry-run rehearsal too, and also when the take stops early or throws after its first step ran. Nothing of them is captured or written to meta.steps. Bounded at 60 s in all. A step that fails stops the teardown and is reported (the --json done event's `teardown`), and never fails the take or changes its exit code. A { \"env\": \"NAME\" } the shell does not hold refuses the take before it begins.",
+      "items": {
+        "$ref": "#/$defs/offCameraStep"
+      }
+    },
+    "ready": {
+      "type": "string",
+      "enum": ["dom", "networkidle"],
+      "default": "dom",
+      "description": "When the first page counts as ready for step 1. dom: after load, once the page has made no DOM change for 800 ms, at most 8 s. networkidle: once the network has gone quiet, at most 45 s, which a page holding a socket open or an analytics beacon never does. The same mode opens a setup goto, the page after a setup, and an await's reload. `--ready` overrides. The done event's `ready` says how the first load settled ({ mode, ms, capped }); `navTimeout` is true only when networkidle was asked for and never came."
+    },
+    "mask": {
+      "type": "array",
+      "description": "Hidden BEFORE the first frame is captured and kept hidden across navigations and re-renders: what a signed-in account shows that must not ship. The real value is never in a frame, never in the recording, never pushed. `vos record` reports what it still sees afterwards (meta.exposures), and a mask whose selector reached nothing fails --strict (unless it is marked optional).",
+      "items": {
+        "type": "object",
+        "required": ["selector"],
+        "additionalProperties": false,
+        "properties": {
+          "selector": {
+            "type": "string"
+          },
+          "as": {
+            "type": "string",
+            "enum": ["blur", "fill", "text"],
+            "default": "blur",
+            "description": "blur the element, cover it with one flat colour (`fill`), or swap its words for `text`. A blur still shows shapes: the length of a number, the outline of a face, the layout of a list; `fill` leaves none, over anything the element paints (words, a picture, a canvas, a frame, a field's value). A form control asked for `text` is blurred instead: writing into an input would change what the app submits. `text` is for IDENTIFIERS (an email, a name, an account id), never for product copy or numbers. A desktop take's mask is always a flat cover."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "description": "with as: \"fill\", the cover's colour as `#rgb` or `#rrggbb`. Left out, the cover takes the colour behind what it covers (the element's own background, else the nearest ancestor's)."
+          },
+          "text": {
+            "type": "string",
+            "description": "shown instead, with as: \"text\""
+          },
+          "app": {
+            "type": "string",
+            "minLength": 1,
+            "description": "On a stage of several desktop apps: the app the element is in."
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false,
+            "description": "For something that may not appear in a given take (a toast, a banner, a dialog one path opens): reaching no element is then no miss and does not fail --strict; it is hidden the moment it does appear. Never for what is always on the page: there a mask that reached nothing means the selector is wrong and the thing is showing."
+          }
+        }
+      }
+    },
+    "settle": {
+      "type": "boolean",
+      "default": false,
+      "description": "every gesture step waits on the app after it (a step's own settle overrides): a canvas that falls behind under load finishes the last stroke before the next one starts"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["do", "ms"],
+            "additionalProperties": false,
+            "properties": {
+              "do": {
+                "const": "wait"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "zoom": {
+                "type": "boolean",
+                "enum": [false],
+                "description": "false: the wait is watched whole. The planner proposes nothing over it, whatever the pointer does meanwhile (a long task, a result arriving). true is refused: a wait shows nothing to zoom on"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "properties": {
+              "do": {
+                "const": "hover"
+              },
+              "selector": {
+                "type": "string",
+                "description": "the element whose centre the pointer goes to; or x and y instead"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "description": "with y: a viewport point in CSS px, for a spot no selector names (a place on a canvas); takes no selector"
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "default": 700,
+                "description": "Dwell — parked cursor becomes a zoom signal."
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["selector"],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["x"]
+                    },
+                    {
+                      "required": ["y"]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": ["x", "y"],
+                "not": {
+                  "required": ["selector"]
+                }
+              }
+            ],
+            "description": "Rest the pointer on an element's centre (selector) or on a viewport point (x, y); ms is the dwell, a zoom signal."
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "properties": {
+              "do": {
+                "const": "click"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "the read after the press, ms (default 150), held from the page's last visual change: the recorder watches the screencast and pays the settle itself (a change within 400 ms says the page is answering, 250 ms of quiet says it settled, 1.2 s bounds a page that never stops), so the same ms reads the same on every run. Size it as a reading beat, about 1000 after a navigation and 600 after a control, never padded for a slow page."
+              },
+              "selector": {
+                "type": "string",
+                "description": "the element whose centre the pointer goes to; or x and y instead"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "description": "with y: a viewport point in CSS px, for a spot no selector names (a place on a canvas); takes no selector"
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "enum": [1, 2, 3],
+                "default": 1,
+                "description": "2 is a real double click, 3 a triple click: that many presses inside the platform's double-click interval, each carrying its click count; every press is a down and an up on the cursor track"
+              },
+              "button": {
+                "type": "string",
+                "enum": ["left", "right", "middle"],
+                "default": "left",
+                "description": "the button pressed: right opens a context menu"
+              },
+              "modifiers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["Alt", "Shift", "Meta", "Control", "Mod"]
+                },
+                "description": "held for the press (a Shift-click adds to the selection) and released after it, whatever happens; Mod is Meta on macOS, Control elsewhere"
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "guard": {
+                "type": "string",
+                "enum": ["spend"],
+                "description": "the step costs something real (credits, a purchase, a message sent): `vos record --dry-run` hovers it and never presses it, and `vos record` presses it only with `--confirm <id>`, refusing before any capture otherwise. Needs an id. A hosted take refuses a guarded step"
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["selector"],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["x"]
+                    },
+                    {
+                      "required": ["y"]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": ["x", "y"],
+                "not": {
+                  "required": ["selector"]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["do", "text"],
+            "additionalProperties": false,
+            "description": "A page's type needs a selector. A DESKTOP script's may leave it out with focus: false, to type where the keyboard already is (an editor the app draws and names no field for); the take refuses, before the first key, to type onto a row, a button or anything else where keys are commands. A new line in text is the Return key. Typing is a zoom signal — a type step earns a held frame on its field (the click into it opens the span, the camera releases after the last character). ~0.6s+ of typing qualifies, so pace delayMs like a person (60-90ms) for a camera moment.",
+            "properties": {
+              "do": {
+                "const": "type"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "the settle after the last character, ms (default 150)"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "delayMs": {
+                "type": "number",
+                "minimum": 0,
+                "default": 40
+              },
+              "focus": {
+                "type": "boolean",
+                "default": true,
+                "description": "The recorder clicks the field before typing, and that click is what opens the typing zoom on it. false types into the field as it is already focused: for a keystroke that finishes earlier typing (a submitting Enter) rather than starting it, where a second click rings a click effect on empty space beside the text."
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "replace": {
+                "type": "boolean",
+                "default": false,
+                "description": "select the field's value before typing, so what is typed replaces it: a form that opens filled in, a search box holding the last query"
+              },
+              "at": {
+                "type": "string",
+                "enum": ["end", "start"],
+                "description": "where the caret goes after the focusing click, before the first character: a click lands it where the pointer hit, and a code editor line is typed at its end"
+              },
+              "guard": {
+                "type": "string",
+                "enum": ["spend"],
+                "description": "the step costs something real (credits, a purchase, a message sent): `vos record --dry-run` hovers it and never presses it, and `vos record` presses it only with `--confirm <id>`, refusing before any capture otherwise. Needs an id. A hosted take refuses a guarded step"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "description": "A key, a chord or a sequence, each recorded as a typing ping where the pointer is (or on selector when given, with no click), never as the key itself. key names one control key (Escape closes what a click opened, Enter submits what was typed); keys names a chord (\"Shift+D\", \"Mod+Z\", Mod being Meta on macOS and Control elsewhere), a plain key (\"r\", a tool's shortcut) or a sequence ([\"v\", \"Escape\"]), 150 ms apart. Words are typed with type.",
+            "properties": {
+              "do": {
+                "const": "press"
+              },
+              "key": {
+                "type": "string",
+                "enum": [
+                  "Escape",
+                  "Enter",
+                  "Tab",
+                  "Backspace",
+                  "Delete",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "Home",
+                  "End",
+                  "PageUp",
+                  "PageDown",
+                  "Space"
+                ]
+              },
+              "keys": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                ],
+                "description": "a key name or chord (modifiers Shift, Control, Alt, Meta, Mod, ControlOrMeta joined with + before the key; a key is a single character, a named key like Escape or ArrowLeft, F1 to F24, or a code like KeyA or Digit1), or a list of them pressed in order"
+              },
+              "selector": {
+                "type": "string",
+                "description": "the element the key is about: the ping and the step's rect are its, with no click"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "the read after the key, ms (default 150), held from the page's last visual change like a click's"
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "guard": {
+                "type": "string",
+                "enum": ["spend"],
+                "description": "the step costs something real (credits, a purchase, a message sent): `vos record --dry-run` hovers it and never presses it, and `vos record` presses it only with `--confirm <id>`, refusing before any capture otherwise. Needs an id. A hosted take refuses a guarded step"
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["key"]
+              },
+              {
+                "required": ["keys"]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["do", "dy"],
+            "additionalProperties": false,
+            "properties": {
+              "do": {
+                "const": "scroll"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "the settle after the scroll lands, ms (default 200)"
+              },
+              "dy": {
+                "type": "number"
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "do": {
+                "const": "move"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "description": "Press-move-release: drag an element, slide a range input, move a clip. Start = selector center when given, else (x, y); end = (tx, ty), eased over ms. With path, the drag DRAWS: the press at the path's first point, a move at every later point in order (never dropped, so a page that answers slowly makes the stroke late, reported as meta.steps[].overrunMs, never a different stroke), the release at its last. modifiers are held from the press to the release.",
+            "properties": {
+              "do": {
+                "const": "drag"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tx": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ty": {
+                "type": "number",
+                "minimum": 0
+              },
+              "path": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 20000,
+                    "items": {
+                      "$ref": "#/$defs/pathPoint"
+                    }
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)[^/\\\\]+$",
+                    "description": "a JSON file beside the actions file (a plain name) holding the points, or { \"points\": [...] }"
+                  }
+                ],
+                "description": "viewport points to draw through, replayed by their own times (tMs from the first point) or, untimed, evenly over ms. A point that carries pressure draws the whole path with a pen (pointer events with that pressure); without, the mouse draws it. A path takes no selector, x, y, tx or ty"
+              },
+              "modifiers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["Alt", "Shift", "Meta", "Control", "Mod"]
+                },
+                "description": "held from the press to the release (Alt-drag to duplicate, Shift to constrain); Mod is Meta on macOS, Control elsewhere"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "default": 700,
+                "description": "the travel of a straight drag, or of an untimed path (default 700)"
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "to": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "A DESKTOP drag’s end, in place of tx and ty: an element, or a point of a window. On a stage it may be in another app (`app`): the thing is carried from one window into the other.",
+                "properties": {
+                  "app": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "selector": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["tx", "ty"],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["path"]
+                    },
+                    {
+                      "required": ["to"]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": ["path"]
+              },
+              {
+                "required": ["to"],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["path"]
+                    },
+                    {
+                      "required": ["tx"]
+                    },
+                    {
+                      "required": ["ty"]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "description": "Check the page is as the flow expects, on camera, with no cursor move: exactly one of selector (visible; with enabled, enabled or disabled), text (some visible text contains it), gone (no longer visible) or js (an expression evaluated in the page: holds when its value is truthy, or with equals when it equals that value; for state an app keeps in script, such as a canvas's shapes). A condition that never holds is a skip with its reason (a js check names the value it last got), which --strict turns into exit 2. A js check's last value is kept on meta.steps[].value. A hosted take refuses js.",
+            "oneOf": [
+              {
+                "required": ["selector"]
+              },
+              {
+                "required": ["text"]
+              },
+              {
+                "required": ["gone"]
+              },
+              {
+                "required": ["js"]
+              }
+            ],
+            "properties": {
+              "do": {
+                "const": "expect"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "with selector: wait for the element to be enabled (true) or disabled (false)"
+              },
+              "js": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a JavaScript expression evaluated in the page (a promise is awaited): the check holds when its value is truthy, or, with equals, when its value equals that one"
+              },
+              "equals": {
+                "description": "with js: the value the expression must answer, compared as JSON"
+              },
+              "timeout": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 5,
+                "description": "seconds to wait for the condition"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              },
+              "zoom": {
+                "type": "boolean",
+                "enum": [false],
+                "description": "false: the wait is watched whole. The planner proposes nothing over it, whatever the pointer does meanwhile (a long task, a result arriving). true is refused: a wait shows nothing to zoom on"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do", "until"],
+            "additionalProperties": false,
+            "description": "Wait OFF CAMERA for something slow (a render, a generated result): the capture stops, the condition is polled, and the capture resumes when it holds, so the footage has no gap and no frozen stretch. The cut lands in meta.skips[] ({ step, id, at, ms }) and becomes a segment boundary in the planned doc.json. A rehearsal waits for real and prints the time.",
+            "properties": {
+              "do": {
+                "const": "await"
+              },
+              "until": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "selector": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "gone": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "js": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "a JavaScript expression evaluated in the page (a promise is awaited): holds when its value is truthy, or, with equals, when its value equals that one. A hosted take refuses it."
+                  },
+                  "equals": {
+                    "description": "with js: the value the expression must answer, compared as JSON"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": ["selector"],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["text"]
+                        },
+                        {
+                          "required": ["gone"]
+                        },
+                        {
+                          "required": ["js"]
+                        },
+                        {
+                          "required": ["equals"]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": ["text"],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["selector"]
+                        },
+                        {
+                          "required": ["gone"]
+                        },
+                        {
+                          "required": ["js"]
+                        },
+                        {
+                          "required": ["equals"]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": ["gone"],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["selector"]
+                        },
+                        {
+                          "required": ["text"]
+                        },
+                        {
+                          "required": ["js"]
+                        },
+                        {
+                          "required": ["equals"]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": ["js"],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": ["selector"]
+                        },
+                        {
+                          "required": ["text"]
+                        },
+                        {
+                          "required": ["gone"]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "timeout": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 600,
+                "description": "the most seconds to wait"
+              },
+              "poll": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 2,
+                "description": "seconds between looks"
+              },
+              "reload": {
+                "type": "boolean",
+                "default": false,
+                "description": "reload the page between looks"
+              },
+              "onTimeout": {
+                "type": "string",
+                "enum": ["fail", "continue"],
+                "default": "fail",
+                "description": "fail: the take stops there, exit 1; continue: the capture resumes and the skip records timedOut"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "description": "Keep a file the page makes, in the take's outputs/: selector clicks a control and waits up to 30 s for the browser's download; src fetches the currentSrc of a video, audio or img element with the page's own cookies. Listed in meta.outputs[] ({ step, id, name, bytes, contentType }). A download that never arrives is a skip with its reason. A hosted take refuses a download.",
+            "oneOf": [
+              {
+                "required": ["selector"]
+              },
+              {
+                "required": ["src"]
+              }
+            ],
+            "properties": {
+              "do": {
+                "const": "download"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector (the same grammar as every other step) of a video, audio or img element"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!\\.)(?!.*\\.\\.)[^/\\\\]+$",
+                "description": "the file name inside outputs/ (a plain name: no path separator, no \"..\"); absent, the name the page suggested"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["do"],
+            "additionalProperties": false,
+            "description": "Put words or a file on the clipboard and paste it the way a person's ⌘V does: the browser's own clipboard and a trusted paste chord, so the page gets a trusted keydown and paste event and navigator.clipboard.read() sees the item; when the browser refuses the item, a paste event dispatched in the page (untrusted, said in the log). Into selector (clicked first) or where the focus is. Recorded as a typing ping, never its contents. A hosted take refuses a paste.",
+            "oneOf": [
+              {
+                "required": ["text"]
+              },
+              {
+                "required": ["file"]
+              }
+            ],
+            "properties": {
+              "do": {
+                "const": "paste"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the element to paste into, clicked first"
+              },
+              "text": {
+                "type": "string",
+                "description": "the words to paste"
+              },
+              "file": {
+                "type": "string",
+                "pattern": "^(?!\\.)(?!.*\\.\\.)[^/\\\\]+\\.(png|jpe?g|webp|gif|svg|txt|md|html?|json|csv)$",
+                "description": "a file beside the actions file, by a plain name, at most 10 MB: an image (a picture other than PNG is pasted as PNG), an SVG (also as its markup), or text"
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0,
+                "description": "the read after the paste, ms (default 150), held from the page's last visual change like a click's"
+              },
+              "settle": {
+                "type": "boolean",
+                "description": "after the gesture, wait until the page has made no DOM change and painted no new frame for 300 ms (at most 4 s), so an app that fell behind catches up before the next step; meta.steps[].settleMs says how long it waited. Absent: the script's top-level settle"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional stable identity: doc.json anchors name a step by this id (else by index), so a step survives moving or gaining neighbours across script edits. Unique across steps when present."
+              },
+              "app": {
+                "type": "string",
+                "minLength": 1,
+                "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "a beat's caption: vos deliver lands it as a lower-third at this step's moment on cuts that take words (feed cuts, the demo), never on a loop"
+              },
+              "zoom": {
+                "type": "boolean",
+                "description": "the cut's camera on this step: true marks it as its beat's payoff (vos plan --zooms per-beat keeps the zoom on it and only it), false means never zoom here (the planner's proposal on it is rejected); the planner still decides level and focus"
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector for what the camera frames while this step plays, when that is not the control it presses (the video a Play button starts, the chart a filter redraws): measured once the step has settled (meta.steps[].frame), and the zoom the planner proposes over the step holds the whole of it instead of following the cursor. It aims a zoom and never invents one; a subject that already fills the frame gets none; not with \"zoom\": false"
+              },
+              "read": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a selector whose words the recorder keeps once the step has settled (meta.steps[].text, trimmed, at most 2 KB): the take's own payload, which a layer quotes instead of a replay; on a click, what the click opened"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "peers": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Other people on the page, OFF CAMERA: each a browser context of its own (its own storage state, so its own user, or signed out) on the same url, driven by its own steps. Only the take's page is filmed and only the take's steps make the cursor track; what a peer does reaches the footage through the app's own sync (its presence, its remote cursors, the shape it drew). A peer step starts with a take step (`with`, as it starts) or after one (`after`, as it ends), named by id, else right after the peer's previous step (the first, as the camera rolls). The take never waits on a peer: wait for what the peer's work shows with the take's own expect or await. A hosted take refuses peers.",
+      "items": {
+        "type": "object",
+        "required": ["id", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+            "description": "a short word lines and meta.peers name the peer by"
+          },
+          "url": {
+            "type": "string",
+            "description": "the page the peer opens (http or https); absent, the take's url"
+          },
+          "viewport": {
+            "type": "object",
+            "required": ["width", "height"],
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            }
+          },
+          "storageState": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a Playwright storage state file (the second person's sign-in), by a path from the actions file's directory or an absolute one. Opened by the browser only: never copied into the take, never uploaded; a pushed script keeps its file name only. Absent, the peer is signed out. A peer that lands on a sign-in refuses the take."
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "The peer's steps: the take's own step shapes (see steps), for wait, move, hover, click, type, press, scroll, drag (path inline only) and expect, without guard, read, caption or settle, plus when each starts. Every step is bounded like a take step; a miss is a skip listed with the take's (peer set), which --strict fails on.",
+            "items": {
+              "type": "object",
+              "required": ["do"],
+              "properties": {
+                "do": {
+                  "enum": [
+                    "wait",
+                    "move",
+                    "hover",
+                    "click",
+                    "type",
+                    "press",
+                    "scroll",
+                    "drag",
+                    "expect"
+                  ]
+                },
+                "with": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "start as the take's step with this id starts: the two run together"
+                },
+                "after": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "start once the take's step with this id has ended"
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "app": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+                }
+              },
+              "not": {
+                "required": ["with", "after"]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pathPoint": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "[x, y], [x, y, tMs] or [x, y, tMs, pressure]: every point timed or none"
+        },
+        {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "t": {
+              "type": "number",
+              "minimum": 0,
+              "description": "ms"
+            },
+            "pressure": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      ]
+    },
+    "offCameraStep": {
+      "type": "object",
+      "required": ["do"],
+      "additionalProperties": false,
+      "properties": {
+        "do": {
+          "type": "string",
+          "enum": ["wait", "click", "type", "press", "goto", "if"],
+          "description": "if: a guard; when its selector is not on the page, the steps after it are skipped and the list ends there, which is not a failure"
+        },
+        "id": {
+          "type": "string"
+        },
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "description": "On a stage (`apps`): the app this step acts on, by the name or bundle id the stage gave it. Absent, the step stays with the app of the step before it, and the first with the first app of `apps`."
+        },
+        "selector": {
+          "type": "string"
+        },
+        "text": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": ["env"],
+              "additionalProperties": false,
+              "properties": {
+                "env": {
+                  "type": "string",
+                  "description": "the environment variable holding the value"
+                }
+              }
+            }
+          ]
+        },
+        "key": {
+          "type": "string",
+          "description": "press: a Playwright key name (Enter, Tab, Escape)"
+        },
+        "url": {
+          "type": "string",
+          "description": "goto: a page to open, for a sign-in that lives elsewhere"
+        },
+        "ms": {
+          "type": "number",
+          "description": "wait: the pause; click: the read after the page settled, held from its last visual change (default 150); type and scroll: the settle after (defaults 150/200); if: how long to look for its selector (default 3000)"
+        }
+      },
+      "description": "One setup or teardown step: a plain action, with no cursor and no frames."
+    }
+  }
+}

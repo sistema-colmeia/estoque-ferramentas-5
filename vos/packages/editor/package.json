@@ -1,0 +1,64 @@
+{
+  "name": "@vosjs/editor",
+  "version": "1.6.0",
+  "description": "Headless video-editor infrastructure for the vos programmatic video engine — patch-based document store (undo/redo/coalescing), live-edit classifier, editor-mode bridge client (element picking & drag preview), commit helpers, and timeline view-model math. Framework-free; UI stays app-side.",
+  "type": "module",
+  "license": "MIT",
+  "author": "vosso",
+  "homepage": "https://vos.so/engine",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vosjs/vos.git",
+    "directory": "packages/editor"
+  },
+  "bugs": {
+    "url": "https://github.com/vosjs/vos/issues"
+  },
+  "keywords": [
+    "vos",
+    "editor",
+    "video-editor",
+    "video-editing",
+    "undo",
+    "undo-redo",
+    "patches",
+    "immer",
+    "timeline",
+    "headless",
+    "video"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "clean": "rm -rf dist node_modules"
+  },
+  "dependencies": {
+    "immer": "^10.1.1"
+  },
+  "peerDependencies": {
+    "@vosjs/core": ">=0.5.1"
+  },
+  "devDependencies": {
+    "@vosjs/core": "workspace:^",
+    "tsup": "^8.5.0",
+    "typescript": "^5",
+    "vitest": "^3.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

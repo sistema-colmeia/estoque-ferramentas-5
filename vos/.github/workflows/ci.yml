@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  # On the Version Packages PR this run is held for approval, because the
+  # Release workflow's own token opened the PR; that workflow approves it (see
+  # the header of release.yml). Only this pull_request run counts toward the
+  # PR's required checks, so there is no dispatch trigger here.
+  pull_request:
+
+# A check reads the tree and writes nothing: the token it runs with can do
+# no more than that, whatever a dependency's install script or a test tries.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      # Every action is pinned to a commit, with its version beside it;
+      # Dependabot moves the pins (.github/dependabot.yml). A floating tag
+      # is whatever its owner's account pushes next.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      # Install scripts run only for the packages package.json allows
+      # (pnpm.onlyBuiltDependencies); every other dependency is files.
+      - run: pnpm install --frozen-lockfile
+      # Formatting is checked FIRST: it needs no build, it is the cheapest
+      # gate, and nothing enforcing it is how eleven files drifted out of
+      # style on main without anyone noticing.
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm lint
+      # The tests are four of this job's six minutes, most of it the recorder
+      # driving a real browser. They do not run on the Version Packages pull
+      # request: it changes versions, changelogs and the changeset files, and
+      # the code under them is what main's own run of this workflow tests when
+      # the change lands. Everything above still runs there, so the checks the
+      # main ruleset requires are reported. The branch must be this
+      # repository's own, so a fork cannot skip the tests by naming its branch
+      # the same.
+      - run: pnpm test
+        if: >-
+          ${{ !(github.event_name == 'pull_request'
+                && github.head_ref == 'changeset-release/main'
+                && github.event.pull_request.head.repo.full_name == github.repository) }}

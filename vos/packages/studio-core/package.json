@@ -1,0 +1,67 @@
+{
+  "name": "@vosjs/studio-core",
+  "version": "0.63.1",
+  "description": "The studio's editing model: the ProjectDoc schema, the element-aware auto-zoom planner and cursor smoothing, the lowering from a document to a vos composition, and the timeline lane adapters. Generic editing mechanisms live in @vosjs/editor.",
+  "license": "MIT",
+  "author": "vosso",
+  "homepage": "https://vos.so",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vosjs/vos.git",
+    "directory": "packages/studio-core"
+  },
+  "bugs": {
+    "url": "https://github.com/vosjs/vos/issues"
+  },
+  "keywords": [
+    "vos",
+    "screen-recording",
+    "auto-zoom",
+    "cursor",
+    "video-editing",
+    "timeline",
+    "product-video",
+    "document-model"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist node_modules"
+  },
+  "dependencies": {
+    "@vosjs/editor": "workspace:^",
+    "@vosjs/elements": "workspace:^",
+    "@vosjs/shared": "workspace:^",
+    "@vosjs/timeline": "workspace:^"
+  },
+  "peerDependencies": {
+    "@vosjs/core": ">=0.10.0 <0.32.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.182.0",
+    "@vosjs/core": "workspace:^",
+    "esbuild": "^0.27.0",
+    "three": "^0.182.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5",
+    "vitest": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
