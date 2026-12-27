@@ -1,0 +1,901 @@
+{
+  "format": "character-sketch-plan/1",
+  "title": "Tea",
+  "fps": 24,
+  "frames": 311,
+  "cast": [
+    {
+      "id": "mira",
+      "name": "Mira"
+    },
+    {
+      "id": "theo",
+      "name": "Theo"
+    }
+  ],
+  "cuts": [
+    {
+      "id": "s01",
+      "shot": "s01",
+      "scene": 0,
+      "from": 0,
+      "to": 141,
+      "set": "backdrop",
+      "staging": "GROUP",
+      "cast": {
+        "mira": {
+          "x": 315,
+          "y": 254,
+          "scale": 0.93,
+          "mirror": false
+        },
+        "theo": {
+          "x": 645,
+          "y": 246,
+          "scale": 0.96,
+          "mirror": true
+        }
+      },
+      "camera": [
+        177.3684210526316,
+        39.192499999999995,
+        605.2631578947369
+      ],
+      "backdrop": "cafe.svg",
+      "beats": [
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "performance",
+          "arg": "natural"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "performance",
+          "arg": "reserved"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "face",
+          "arg": "happy"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "hold",
+          "arg": "notepad"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "face",
+          "arg": "skeptical"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "hold",
+          "arg": "mug"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "mira",
+          "at": 0.5,
+          "action": "face",
+          "arg": "happy"
+        },
+        {
+          "id": "mira",
+          "at": 0.5,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "theo",
+          "at": 0.5,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "theo",
+          "at": 4.166666666666667,
+          "action": "face",
+          "arg": "skeptical"
+        },
+        {
+          "id": "theo",
+          "at": 4.166666666666667,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "mira",
+          "at": 4.166666666666667,
+          "action": "look",
+          "arg": "theo"
+        }
+      ],
+      "punches": [],
+      "move": null,
+      "frame": "group",
+      "on": [
+        "mira",
+        "theo"
+      ]
+    },
+    {
+      "id": "s02",
+      "shot": "s02",
+      "scene": 0,
+      "from": 141,
+      "to": 199,
+      "set": "backdrop",
+      "staging": "MEDIUM",
+      "cast": {
+        "mira": {
+          "x": 315,
+          "y": 254,
+          "scale": 0.93,
+          "mirror": false
+        },
+        "theo": {
+          "x": 645,
+          "y": 246,
+          "scale": 0.96,
+          "mirror": true
+        }
+      },
+      "camera": [
+        86.57894736842103,
+        55.15799999999999,
+        456.842105263158
+      ],
+      "backdrop": "cafe.svg",
+      "beats": [
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "performance",
+          "arg": "natural"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "performance",
+          "arg": "reserved"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "face",
+          "arg": "happy"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "hold",
+          "arg": "notepad"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "face",
+          "arg": "skeptical"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "hold",
+          "arg": "mug"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "mira",
+          "at": 0.25,
+          "action": "face",
+          "arg": "smug"
+        },
+        {
+          "id": "mira",
+          "at": 0.25,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "theo",
+          "at": 0.25,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "theo",
+          "at": 0.5499999999999998,
+          "action": "face",
+          "arg": "bored"
+        }
+      ],
+      "punches": [],
+      "move": null,
+      "frame": "medium",
+      "on": [
+        "mira"
+      ]
+    },
+    {
+      "id": "s03",
+      "shot": "s03",
+      "scene": 0,
+      "from": 199,
+      "to": 251,
+      "set": "backdrop",
+      "staging": "MEDIUM",
+      "cast": {
+        "mira": {
+          "x": 315,
+          "y": 254,
+          "scale": 0.93,
+          "mirror": false
+        },
+        "theo": {
+          "x": 645,
+          "y": 246,
+          "scale": 0.96,
+          "mirror": true
+        }
+      },
+      "camera": [
+        418.4135263157895,
+        41.775999999999996,
+        471.5789473684211
+      ],
+      "backdrop": "cafe.svg",
+      "beats": [
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "performance",
+          "arg": "natural"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "performance",
+          "arg": "reserved"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "face",
+          "arg": "smug"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "hold",
+          "arg": "notepad"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "face",
+          "arg": "bored"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "hold",
+          "arg": "mug"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "theo",
+          "at": 0.1999999999999993,
+          "action": "face",
+          "arg": "sideeye"
+        },
+        {
+          "id": "theo",
+          "at": 0.1999999999999993,
+          "action": "look",
+          "arg": "camera"
+        },
+        {
+          "id": "theo",
+          "at": 0.6999999999999993,
+          "action": "pose",
+          "arg": "sip"
+        },
+        {
+          "id": "theo",
+          "at": 0.6999999999999993,
+          "action": "look",
+          "arg": "down"
+        },
+        {
+          "id": "theo",
+          "at": 1.3499999999999996,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "theo",
+          "at": 1.3499999999999996,
+          "action": "look",
+          "arg": "mira"
+        }
+      ],
+      "punches": [],
+      "move": null,
+      "frame": "medium",
+      "on": [
+        "theo"
+      ]
+    },
+    {
+      "id": "s04",
+      "shot": "s04",
+      "scene": 0,
+      "from": 251,
+      "to": 311,
+      "set": "backdrop",
+      "staging": "GROUP",
+      "cast": {
+        "mira": {
+          "x": 315,
+          "y": 254,
+          "scale": 0.93,
+          "mirror": false
+        },
+        "theo": {
+          "x": 645,
+          "y": 246,
+          "scale": 0.96,
+          "mirror": true
+        }
+      },
+      "camera": [
+        177.3684210526316,
+        39.192499999999995,
+        605.2631578947369
+      ],
+      "backdrop": "cafe.svg",
+      "beats": [
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "performance",
+          "arg": "natural"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "performance",
+          "arg": "reserved"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "face",
+          "arg": "smug"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "hold",
+          "arg": "notepad"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "mira",
+          "at": 0,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "face",
+          "arg": "sideeye"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "hold",
+          "arg": "mug"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "pose",
+          "arg": "carry"
+        },
+        {
+          "id": "theo",
+          "at": 0,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "theo",
+          "at": 0.25,
+          "action": "face",
+          "arg": "tired"
+        },
+        {
+          "id": "theo",
+          "at": 0.25,
+          "action": "look",
+          "arg": "mira"
+        },
+        {
+          "id": "theo",
+          "at": 0.25,
+          "action": "nod"
+        },
+        {
+          "id": "mira",
+          "at": 0.25,
+          "action": "look",
+          "arg": "theo"
+        },
+        {
+          "id": "mira",
+          "at": 0.5500000000000007,
+          "action": "face",
+          "arg": "laugh"
+        }
+      ],
+      "punches": [],
+      "move": null,
+      "frame": "group",
+      "on": [
+        "mira",
+        "theo"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "s01-l01",
+      "character": "mira",
+      "text": "I made you tea. It took four minutes and all of my patience.",
+      "startFrame": 12,
+      "endFrame": 92,
+      "cues": [
+        [
+          0,
+          0.03,
+          "X"
+        ],
+        [
+          0.03,
+          0.07,
+          "C"
+        ],
+        [
+          0.07,
+          0.11,
+          "B"
+        ],
+        [
+          0.11,
+          0.19,
+          "A"
+        ],
+        [
+          0.19,
+          0.25,
+          "C"
+        ],
+        [
+          0.25,
+          0.44,
+          "F"
+        ],
+        [
+          0.44,
+          1.08,
+          "B"
+        ],
+        [
+          1.08,
+          1.36,
+          "F"
+        ],
+        [
+          1.36,
+          1.43,
+          "B"
+        ],
+        [
+          1.43,
+          1.5,
+          "G"
+        ],
+        [
+          1.5,
+          1.64,
+          "E"
+        ],
+        [
+          1.64,
+          1.72,
+          "A"
+        ],
+        [
+          1.72,
+          1.78,
+          "B"
+        ],
+        [
+          1.78,
+          1.91,
+          "C"
+        ],
+        [
+          1.91,
+          2.12,
+          "B"
+        ],
+        [
+          2.12,
+          2.33,
+          "E"
+        ],
+        [
+          2.33,
+          2.4,
+          "G"
+        ],
+        [
+          2.4,
+          2.48,
+          "A"
+        ],
+        [
+          2.48,
+          2.56,
+          "C"
+        ],
+        [
+          2.56,
+          2.64,
+          "A"
+        ],
+        [
+          2.64,
+          2.82,
+          "C"
+        ],
+        [
+          2.82,
+          2.96,
+          "B"
+        ],
+        [
+          2.96,
+          3.17,
+          "C"
+        ],
+        [
+          3.17,
+          3.31,
+          "B"
+        ],
+        [
+          3.31,
+          3.35,
+          "X"
+        ]
+      ],
+      "wav": "voice/921689f79cd0d7d3.wav",
+      "lips": "XDDAACIIIIFFBBIIIIIIIXXXXXIIBBRRRBBGGERRAIIBCCBBDDBBEEEHGGGADAAAAACIIQQCCBBBBBBX"
+    },
+    {
+      "id": "s01-l02",
+      "character": "theo",
+      "text": "This is coffee.",
+      "startFrame": 100,
+      "endFrame": 123,
+      "cues": [
+        [
+          0,
+          0.03,
+          "X"
+        ],
+        [
+          0.03,
+          0.37,
+          "B"
+        ],
+        [
+          0.37,
+          0.65,
+          "E"
+        ],
+        [
+          0.65,
+          0.72,
+          "G"
+        ],
+        [
+          0.72,
+          0.93,
+          "B"
+        ],
+        [
+          0.93,
+          0.97,
+          "X"
+        ]
+      ],
+      "wav": "voice/e507942894ce8c41.wav",
+      "lips": "XYIIBBIIBBBBEEEGGGIIIIX"
+    },
+    {
+      "id": "s02-l01",
+      "character": "mira",
+      "text": "It identifies as tea.",
+      "startFrame": 147,
+      "endFrame": 181,
+      "cues": [
+        [
+          0,
+          0.02,
+          "X"
+        ],
+        [
+          0.02,
+          0.08,
+          "B"
+        ],
+        [
+          0.08,
+          0.2,
+          "C"
+        ],
+        [
+          0.2,
+          0.27,
+          "B"
+        ],
+        [
+          0.27,
+          0.41,
+          "C"
+        ],
+        [
+          0.41,
+          0.48,
+          "B"
+        ],
+        [
+          0.48,
+          0.62,
+          "C"
+        ],
+        [
+          0.62,
+          0.69,
+          "G"
+        ],
+        [
+          0.69,
+          0.76,
+          "C"
+        ],
+        [
+          0.76,
+          0.9,
+          "B"
+        ],
+        [
+          0.9,
+          0.97,
+          "C"
+        ],
+        [
+          0.97,
+          1.39,
+          "B"
+        ],
+        [
+          1.39,
+          1.43,
+          "X"
+        ]
+      ],
+      "wav": "voice/d6c64cc51f446971.wav",
+      "lips": "BBBDDIBBCCBBBCGGDDIBBBCCBBBBIIIIIX"
+    },
+    {
+      "id": "s04-l01",
+      "character": "theo",
+      "text": "Fine. Good tea.",
+      "startFrame": 257,
+      "endFrame": 293,
+      "cues": [
+        [
+          0,
+          0.08,
+          "X"
+        ],
+        [
+          0.08,
+          0.13,
+          "G"
+        ],
+        [
+          0.13,
+          0.25,
+          "D"
+        ],
+        [
+          0.25,
+          0.53,
+          "B"
+        ],
+        [
+          0.53,
+          0.65,
+          "X"
+        ],
+        [
+          0.65,
+          0.74,
+          "B"
+        ],
+        [
+          0.74,
+          0.95,
+          "F"
+        ],
+        [
+          0.95,
+          1.44,
+          "B"
+        ],
+        [
+          1.44,
+          1.48,
+          "X"
+        ]
+      ],
+      "wav": "voice/d9ec4f9b532bb4b7.wav",
+      "lips": "XXGGDDIIBBBBBXXXXXBBBRRBBBBIIIIIIIIX"
+    }
+  ],
+  "sounds": [],
+  "music": null,
+  "warnings": [],
+  "cutout": {
+    "cast": {
+      "mira": {
+        "id": "mira",
+        "name": "Mira",
+        "description": "Barista in a green apron, mustard shirt and round glasses.",
+        "skin": "#c68359",
+        "hair": "#382735",
+        "style": "high-puff",
+        "lashes": true,
+        "glasses": "round",
+        "earrings": "#ffc255",
+        "top": "#f4b249",
+        "front": "tee",
+        "apron": "#26746b",
+        "legs": "#465261",
+        "shoe": "#fff3db",
+        "sleeve": 0.46,
+        "resting": "happy",
+        "skinShade": "#a16c4f",
+        "topShade": "#c18d44",
+        "legsShade": "#494b55",
+        "shoeShade": "#c9baa9",
+        "apronShade": "#33625c",
+        "hairShade": "#2d1f2a",
+        "inner": "#f1f2ee",
+        "innerShade": "#c1c2be",
+        "strand": "#543b50",
+        "height": 1,
+        "head": [
+          49,
+          60
+        ],
+        "waist": 54
+      },
+      "theo": {
+        "id": "theo",
+        "name": "Theo",
+        "description": "Ginger quiff, freckles and a blue varsity jacket with cream sleeves.",
+        "skin": "#efba94",
+        "hair": "#ac4f33",
+        "style": "pompadour",
+        "freckles": true,
+        "top": "#396584",
+        "inner": "#f5e7cd",
+        "front": "varsity",
+        "legs": "#52484d",
+        "shoe": "#f1e2ce",
+        "resting": "skeptical",
+        "skinShade": "#be9278",
+        "topShade": "#40586d",
+        "innerShade": "#c2b19f",
+        "legsShade": "#514447",
+        "shoeShade": "#bfaea0",
+        "hairShade": "#8a3f29",
+        "strand": "#ff774d",
+        "height": 1,
+        "head": [
+          49,
+          60
+        ],
+        "sleeve": 0.92,
+        "waist": 54
+      }
+    }
+  }
+}
